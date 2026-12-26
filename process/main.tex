@@ -72,7 +72,7 @@ Lean checks that a proof proves its statement. It cannot check that the statemen
 \section{What was obtained}\label{sec:results}
 
 \subsection{The formal proof}
-The work began with computer checks on 21 December 2026, and the last main theorem was merged on 26 December. The project has 42 modules and about 13\,000 lines of Lean, with Mathlib \cite{Mathlib} as the only dependency. All nine non-zero entries and all zeros of both tables are
+The work began with computer checks on 21 December 2026, and the last main theorem was merged on 26 December. The project has 48 modules and about 13\,000 lines of Lean, with Mathlib \cite{Mathlib} as the only dependency. All nine non-zero entries and all zeros of both tables are
 proved for $p>3$, and stated as one theorem. No gaps are left, and only the three standard axioms of Lean are used.
 
 \subsection{Corrections}
@@ -186,7 +186,7 @@ Other failures were more useful.
 This is one project, on a subject that suits the method: finite groups, explicit parameters, and a source that is almost entirely correct. The author knew the subject well. We did not compare it with a formalisation without agents, or with other ways to organise the agents. Each part was given to one agent, so the figures do not rank the providers.
 
 Some things are not formal. The theorems of Greither--Pareigis and Byott, which relate the counted objects to field extensions, are not proved in Lean: the formula that follows from them is used as the definition. For $p=2$ and $p=3$ only the two corrected values are proved. The family of larger groups for which the symmetry holds, the statement on equal orders for non-abelian additive groups, the section on geometry, and several smaller statements have proofs on paper only; \cite{NZ26} gives the complete list. The symmetry formulas are proved in Lean from the values in the tables, and on paper from the new theorem. The definitions were approved by the author and compared with the thesis by agents. No independent expert in Lean has reviewed them.
-The final formal proofs were checked by Lean, but not every line was read by a person. The longest file, with about 1\,000 lines, can certainly be shortened.
+The final formal proofs were checked by Lean, but not every line was read by a person. A last pass shortened the longest file from 1\,047 to 252 lines, because its main argument became a general one that other files use too. Other files can probably be shortened as well.
 
 Both papers are preprints. They have not been peer reviewed, and the author is still reviewing them. A formal proof shows that a statement is true, but a reader also wants to know why, and some arguments may still need a better explanation. \cite{NZ26} lists which statements are proved in Lean and which on paper only.
 Since the Lean files are public, another mathematician can run them, and can use an AI system to go through any step that is not clear. We see this as a new way to read a proof, but not as a substitute for a referee.
@@ -198,7 +198,7 @@ A doctoral thesis of 2018 could be formalised in six days in 2026, by its author
 tables are symmetric.
 
 \section*{Data, code and the use of AI}
-The Lean files, the checks, the corrections and the log of the runs are public at \url{https://github.com/zenouz-ai/skew-braces-p3}; version 1.0.0 is archived at \url{https://doi.org/10.5281/zenodo.25665169}. The task files and the reviews are not included. The agents wrote the formal proofs and helped to draft this paper from the records. The author takes full responsibility for its content.
+The Lean files, the checks, the corrections and the log of the runs are public at \url{https://github.com/zenouz-ai/skew-braces-p3}; all versions are archived at \url{https://doi.org/10.5281/zenodo.25665168}. The task files and the reviews are not included. The agents wrote the formal proofs and helped to draft this paper from the records. The author takes full responsibility for its content.
 This research received no funding.
 
 \bibliographystyle{amsplain}

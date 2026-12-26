@@ -3,8 +3,8 @@ import SkewBraces.Brace
 /-!
 # Duality of skew braces with `B / Ann(B)` an abelian trivial brace
 
-The annihilator `Ann(B)` of a skew brace, the bi-skew property (`swap`) when `B / Ann(B)` is an
-abelian trivial brace, the twisting construction (`Twist`, `twist`), and the dual skew brace `B̂`
+The annihilator `Ann(B)` of a skew brace, the criterion for bi-skew braces (`isBiSkew_iff`), the exchange of the two
+operations (`swap`) when `B / Ann(B)` is an abelian trivial brace, the twisting construction (`Twist`, `twist`), and the dual skew brace `B̂`
 for finite skew braces of odd order: `B̂` is isomorphic to `(B, ⊙, ⊕)`, keeps the same `λ`-maps,
 is an involution, and preserves skew brace isomorphisms and automorphisms.
 -/
@@ -40,41 +40,29 @@ structure AbelianModAnn : Prop where
   comm : ∀ a b, a * b * (b * a)⁻¹ ∈ S.annihilator
   circ : ∀ a b, S.circ a b * (a * b)⁻¹ ∈ S.annihilator
 
-/-! ## Part 2. Such a skew brace is bi-skew (Childs, Caranti). No finiteness, no parity. -/
+/-! ## Part 2. Bi-skew braces (Childs, Caranti). No finiteness, no parity. -/
+/-- `S` is bi-skew if `(B, ⊙, ⊕)` is a skew brace too. -/
+def IsBiSkew : Prop := ∃ T : SkewBrace (CircElem S), ∀ a b : B, T.circ ⟨a⟩ ⟨b⟩ = ⟨a * b⟩
+
 variable {S}
-private theorem lambdaAut_mul_ann {z : B} (hz : z ∈ S.annihilator) (x : B) :
-    S.lambdaAut (x * z) = S.lambdaAut x := by
-  have h : S.circ x z = x * z := by
-    have := congrArg (x * ·) (hz.2.2 x); simpa [lambdaAut_apply] using this
-  rw [← h, lambdaAut_circ, hz.2.1, mul_one]
-private theorem lambdaAut_eq_of_div {x y : B} (h : x * y⁻¹ ∈ S.annihilator) :
-    S.lambdaAut x = S.lambdaAut y := by
-  have h1 : x = y * (x * y⁻¹) := by
-    rw [Subgroup.mem_center_iff.mp h.1 y]; group
-  rw [h1, lambdaAut_mul_ann h]
-private theorem lambda_div (h : S.AbelianModAnn) (a b : B) : S.lambdaAut a b * b⁻¹ ∈ S.annihilator := by
-  have h1 := h.circ a b
-  have e : S.circ a b * (a * b)⁻¹ = a * (S.lambdaAut a b * b⁻¹) * a⁻¹ := by
-    simp [lambdaAut_apply, mul_assoc]
-  rw [e] at h1
-  have h2 := Subgroup.mem_center_iff.mp h1.1 a
-  have : S.lambdaAut a b * b⁻¹ = a * (S.lambdaAut a b * b⁻¹) * a⁻¹ := by
-    have h3 : a * (S.lambdaAut a b * b⁻¹) * a⁻¹ = a⁻¹ * (a * (a * (S.lambdaAut a b * b⁻¹) * a⁻¹)) := by group
-    rw [h3, h2]; group
-  rw [this]; exact h1
-private theorem lambda_comm (h : S.AbelianModAnn) (a b : B) :
-    S.lambdaAut a * S.lambdaAut b = S.lambdaAut b * S.lambdaAut a := by
-  rw [← lambdaAut_circ, ← lambdaAut_circ, lambdaAut_eq_of_div (h.circ a b),
-    lambdaAut_eq_of_div (h.circ b a), lambdaAut_eq_of_div (h.comm a b)]
 /-- The circle operation in terms of multiplication and `λ`. -/
 theorem circ_eq (a b : B) : S.circ a b = a * S.lambdaAut a b := by simp [lambdaAut_apply]
-private theorem lambda_circ (h : S.AbelianModAnn) (a b c : B) :
-    S.lambdaAut a (S.circ b c) = S.circ (S.lambdaAut a b) (S.lambdaAut a c) := by
-  rw [circ_eq, circ_eq, map_mul, lambdaAut_eq_of_div (lambda_div h a b)]
-  congr 1
-  exact congrArg (fun f : MulAut B => f c) (lambda_comm h a b)
-/-- If `B / Ann(B)` is an abelian trivial brace, then `(B, ⊙, ⊕)` is a skew brace too: the operations are exchanged. -/
-def swap (S : SkewBrace B) (h : S.AbelianModAnn) : SkewBrace (CircElem S) where
+
+/-- The condition of the criterion says that every `λ_a` is an automorphism of `(B, ⊙)`. -/
+theorem lambdaAut_mul_iff : (∀ a b, S.lambdaAut (a * b) = S.lambdaAut b * S.lambdaAut a) ↔
+    ∀ a b c, S.lambdaAut a (S.circ b c) = S.circ (S.lambdaAut a b) (S.lambdaAut a c) := by
+  -- Both sides are `λ_a(b) ⊕ _`, with `λ_a λ_b (c)` on the left and `λ_{λ_a(b)} λ_a (c)` on the right.
+  have key (a b c : B) : S.lambdaAut a (S.circ b c) = S.circ (S.lambdaAut a b) (S.lambdaAut a c) ↔
+      S.lambdaAut (a * S.lambdaAut a b) c = (S.lambdaAut (S.lambdaAut a b) * S.lambdaAut a) c := by
+    rw [circ_eq b, circ_eq (S.lambdaAut a b), map_mul, mul_right_inj, ← circ_eq a b, lambdaAut_circ]
+    rfl
+  refine ⟨fun h a b c => (key a b c).mpr (by rw [h]), fun h a b => MulEquiv.ext fun c => ?_⟩
+  obtain ⟨b, rfl⟩ := (S.lambdaAut a).surjective b
+  exact (key a b c).mp (h a b c)
+
+/-- The skew brace `(B, ⊙, ⊕)`, if `λ_{a ⊕ b} = λ_b λ_a`. -/
+def exchange (S : SkewBrace B) (h : ∀ a b, S.lambdaAut (a * b) = S.lambdaAut b * S.lambdaAut a) :
+    SkewBrace (CircElem S) where
   circ a b := ⟨a.val * b.val⟩
   circOne := ⟨1⟩
   circInv a := ⟨a.val⁻¹⟩
@@ -83,15 +71,38 @@ def swap (S : SkewBrace B) (h : S.AbelianModAnn) : SkewBrace (CircElem S) where
   circ_one a := by simp
   inv_circ a := by simp
   brace a b c := by
-    have key : ∀ x : B, (⟨a.val * x⟩ : CircElem S) = a * ⟨(S.lambdaAut a.val).symm x⟩ := by
-      intro x; apply CircElem.ext; rw [CircElem.val_mul, circ_eq]; simp
-    have hm : (S.lambdaAut a.val).symm (S.circ b.val c.val) =
-        S.circ ((S.lambdaAut a.val).symm b.val) ((S.lambdaAut a.val).symm c.val) := by
-      rw [MulEquiv.symm_apply_eq, lambda_circ h]; simp
-    rw [key, key, key, CircElem.val_mul, hm]
-    have : (⟨S.circ ((S.lambdaAut a.val).symm b.val) ((S.lambdaAut a.val).symm c.val)⟩ : CircElem S)
-      = ⟨(S.lambdaAut a.val).symm b.val⟩ * ⟨(S.lambdaAut a.val).symm c.val⟩ := rfl
-    rw [this]; group
+    have key (x : B) : (⟨a.val * S.lambdaAut a.val x⟩ : CircElem S) = a * ⟨x⟩ := CircElem.ext (circ_eq _ _).symm
+    obtain ⟨x, hx⟩ := (S.lambdaAut a.val).surjective b.val
+    obtain ⟨y, hy⟩ := (S.lambdaAut a.val).surjective c.val
+    have hxy : (b * c).val = S.lambdaAut a.val (S.circ x y) := by
+      rw [CircElem.val_mul, lambdaAut_mul_iff.mp h, hx, hy]
+    rw [hxy, ← hx, ← hy, key, key, key, mul_assoc, inv_mul_cancel_left, mul_assoc]
+    rfl
+
+/-- Lemma `lem:biskew`: `S` is bi-skew if and only if `λ_{a ⊕ b} = λ_b λ_a` for all `a`, `b`. -/
+theorem isBiSkew_iff : S.IsBiSkew ↔ ∀ a b, S.lambdaAut (a * b) = S.lambdaAut b * S.lambdaAut a := by
+  refine ⟨fun ⟨T, hT⟩ => lambdaAut_mul_iff.mpr fun a b c => ?_, fun h => ⟨S.exchange h, fun _ _ => rfl⟩⟩
+  -- The `λ`-map of `T` at `a` is the inverse of `λ_a`.
+  have hl (x : B) : T.lambdaAut ⟨a⟩ ⟨S.lambdaAut a x⟩ = ⟨x⟩ := by
+    rw [lambdaAut_apply, lambdaFun_apply, hT, ← circ_eq]
+    exact inv_mul_cancel_left (⟨a⟩ : CircElem S) ⟨x⟩
+  have h : (⟨S.lambdaAut a (S.circ b c)⟩ : CircElem S) = ⟨S.lambdaAut a b⟩ * ⟨S.lambdaAut a c⟩ :=
+    (T.lambdaAut ⟨a⟩).injective (by rw [map_mul, hl, hl, hl]; rfl)
+  exact congrArg CircElem.val h
+
+theorem lambdaAut_mul_ann {z : B} (hz : z ∈ S.annihilator) (x : B) :
+    S.lambdaAut (x * z) = S.lambdaAut x := by
+  have h : S.circ x z = x * z := by rw [circ_eq, hz.2.2]
+  rw [← h, lambdaAut_circ, hz.2.1, mul_one]
+private theorem lambdaAut_eq_of_div {x y : B} (h : x * y⁻¹ ∈ S.annihilator) :
+    S.lambdaAut x = S.lambdaAut y := by
+  have h1 : x = y * (x * y⁻¹) := by
+    rw [Subgroup.mem_center_iff.mp h.1 y]; group
+  rw [h1, lambdaAut_mul_ann h]
+/-- If `B / Ann(B)` is an abelian trivial brace, then `(B, ⊙, ⊕)` is a skew brace too: the operations are exchanged. -/
+def swap (S : SkewBrace B) (h : S.AbelianModAnn) : SkewBrace (CircElem S) :=
+  S.exchange fun a b => by
+    rw [lambdaAut_eq_of_div (h.comm a b), ← lambdaAut_eq_of_div (h.circ b a), lambdaAut_circ]
 
 /-! ## Part 3. The twisting lemma (Lemma 1) -/
 /-- A form `ω : B × B → Ann(B)` that is additive in each variable, alternating, `λ`-invariant, and trivial on its own values. -/
@@ -208,7 +219,11 @@ theorem half_mem_ann {z : B} (hz : z ∈ S.annihilator) : half z ∈ S.annihilat
 def circComm (S : SkewBrace B) (u v : B) : B := (⁅(⟨u⟩ : CircElem S), ⟨v⟩⁆ : CircElem S).val
 
 private def D (S : SkewBrace B) (u v : B) : B := S.lambdaFun u v * v⁻¹
-private theorem D_mem_ann (h : S.AbelianModAnn) (u v : B) : D S u v ∈ S.annihilator := lambda_div h u v
+private theorem D_mem_ann (h : S.AbelianModAnn) (u v : B) : D S u v ∈ S.annihilator := by
+  have h1 := h.circ u v
+  rw [show D S u v = u⁻¹ * (S.circ u v * (u * v)⁻¹) * u by simp [D, mul_assoc], mul_assoc, ← ann_mul_comm h1 u,
+    inv_mul_cancel_left]
+  exact h1
 private theorem lambdaFun_eq_mul_D (h : S.AbelianModAnn) (u v : B) : S.lambdaFun u v = v * D S u v := by
   rw [ann_mul_comm (D_mem_ann h u v), D, inv_mul_cancel_right]
 private theorem circ_eq_mul_D (h : S.AbelianModAnn) (u v : B) : S.circ u v = u * v * D S u v := by

@@ -30,7 +30,8 @@ private theorem commute_of_mem_center {H : Type*} [Group H] {c : H}
     (hc : c ∈ Subgroup.center H) (x : H) : Commute c x :=
   ((Subgroup.mem_center_iff.mp hc) x).symm
 
-private theorem mul_pow_of_commutator_central {H : Type*} [Group H] {a b : H}
+/-- `(ab)^n = a^n b^n [b,a]^(n(n-1)/2)`, if the commutator is central. -/
+theorem mul_pow_of_commutator_central {H : Type*} [Group H] {a b : H}
     (hc : ⁅b, a⁆ ∈ Subgroup.center H) (n : ℕ) :
     (a * b) ^ n = a ^ n * b ^ n * ⁅b, a⁆ ^ n.choose 2 := by
   let c := ⁅b, a⁆

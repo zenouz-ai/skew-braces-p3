@@ -14,7 +14,8 @@ variable (p : ℕ) [Fact p.Prime]
 
 private instance primeNeZero : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
 
-private def cycLift {H : Type*} [Group H] {n : ℕ} [NeZero n] (g : H)
+/-- The homomorphism `C_n → H` that sends the generator to `g`, if `g ^ n = 1`. -/
+def cycLift {H : Type*} [Group H] {n : ℕ} [NeZero n] (g : H)
     (hg : g ^ n = 1) : Cyc n →* H where
   toFun a := g ^ (Multiplicative.toAdd a).val
   map_one' := by
@@ -33,7 +34,7 @@ private theorem cycLift_natCast {H : Type*} [Group H] {n : ℕ} [NeZero n] {g : 
   rw [ZMod.val_natCast]
   exact pow_eq_pow_of_modEq (Nat.mod_mod _ _) hg
 
-private theorem cycLift_gen {H : Type*} [Group H] {n : ℕ} [NeZero n] {g : H}
+theorem cycLift_gen {H : Type*} [Group H] {n : ℕ} [NeZero n] {g : H}
     (hg : g ^ n = 1) : cycLift g hg (Multiplicative.ofAdd 1) = g := by
   simpa using cycLift_natCast hg 1
 

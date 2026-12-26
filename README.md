@@ -22,7 +22,8 @@ A skew brace is a set with two group operations linked by a weak distributive la
 - **Theorem A** (`main_table` in `TheoremA.lean`): the number of skew braces, up to isomorphism, and of Hopf–Galois structures for every pair of groups of order `p³`.
 - **Theorem B** (`exists_braceIsoClasses_equiv` in `TheoremB.lean`): a skew brace of order `p³` whose two groups are not isomorphic has exactly one dual, with the same λ-map and the
   two groups exchanged. This explains why the tables are symmetric.
-- **A limit** (`eTilde_CpFourth_M1xCp_lt` in `OrderP4.lean`): the symmetry fails at order `p⁴`, for the groups `C_p⁴` and `M₁ × C_p`. The paper also proves that it holds for `C_{pⁿ⁻¹} ⋊ C_p` and `C_{pⁿ⁻¹} × C_p`, `3 ≤ n < p` (not in Lean).
+- **A limit** (`eTilde_CpFourth_M1xCp_lt` in `OrderP4.lean`): the symmetry fails at order `p⁴`, for the groups `C_p⁴` and `M₁ × C_p`.
+- **A larger family** (`symmetry_of_cyclic_index_p` in `DualityCyclic.lean`): the symmetry holds for `C_{pⁿ⁻¹} × C_p` and `C_{pⁿ⁻¹} ⋊ C_p`, `3 ≤ n < p`.
 - **Two corrections at `p = 3`** (`PrimeThree.lean`): `e(M₁, M₁) = 318` and `e(C₃³, M₁) = 1326`. The thesis has 317 and 1300.
 
 The number of skew braces for each pair of groups, for `p > 3`. The table is symmetric, and Theorem B explains why.

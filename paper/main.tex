@@ -1314,6 +1314,7 @@ Let $p>3$, and let $(A,P)$ be $(C_p^3,M_1)$ or $(\Cpp,M_2)$. Let $\Omega$ be the
 \[
 e'(P,A)=|\Omega|\,e'(A,P),\qquad|\Omega|=\frac{|\Aut A|}{|\Aut P|}=\begin{cases}p^3-1&\text{if }A=C_p^3,\\p-1&\text{if }A=\Cpp.\end{cases}
 \]
+\lean{ePrime_M1_CpCubed_eq_card_altForms,ePrime_M2_Cp2xCp_eq_card_altForms}
 \end{proposition}
 \begin{proof}
 For $\omega\in\Omega$ let $A_\omega$ be the set $A$ with the addition $a+b+\omega(a,b)$. This is associative, because both ways to add $a,b,c$ give $a+b+c+\omega(a,b)+\omega(a,c)+\omega(b,c)$. The multiples of an element are the same as in $A$, because $\omega(a,a)=0$. So $A_\omega$ is a non-abelian group with the exponent of $A$, and $A_\omega\cong P$.
@@ -1340,6 +1341,7 @@ u\oplus u'&=\bigl(z+z'+\tfrac12(xy'-yx');\;x+x',\;y+y'\bigr),\\
 u\odot u'&=\bigl(z+z'+\tfrac12(xy'+yx'+xx');\;x+x',\;y+y'+xx'\bigr).
 \end{align*}
 The first is a Heisenberg group, and the second is visibly commutative. By Remark~\ref{rem:biskew} below, $B$ is not bi-skew.
+\lean{NotBiSkew.circ_pt,NotBiSkew.circComm_pt,NotBiSkew.circComm_twist_pt,NotBiSkew.circComm_not_additive,NotBiSkew.form_isDual,NotBiSkew.dual_mul_pt,NotBiSkew.dual_circ_pt,NotBiSkew.not_isBiSkew,NotBiSkew.nonempty_mulEquiv_M1}
 \end{example}
 
 \subsection{When the operations can simply be exchanged}
@@ -1350,6 +1352,7 @@ A skew brace $B$ is bi-skew if and only if
 \begin{equation}\label{eq:biskew}
 \lambda_{a+b}=\lambda_b\lambda_a\qquad(a,b\in B).
 \end{equation}
+\lean{isBiSkew_iff}
 \end{lemma}
 \begin{proof}
 Let $\bar a$ be the inverse of $a$ in $(B,\circ)$. The law \eqref{eq:brace} for $(B,\circ,+)$ says that the map $b\mapsto\bar a\circ(a+b)$ is an automorphism of $(B,\circ)$ for every $a$. Now
@@ -1480,6 +1483,7 @@ Let $3\le n<p$. Let $A=C_{p^{n-1}}\times C_p$, and let $P=C_{p^{n-1}}\rtimes C_p
 \[
 \et(A,P)=\et(P,A)\qquad\text{and}\qquad|\Aut P|\,e(A,P)=|\Aut A|\,e(P,A).
 \]
+\lean{symmetry_of_cyclic_index_p}
 \end{proposition}
 For $n=3$ this is the pair $\Cpp$, $M_2$ of Theorem~\ref{thm:duality}. So one half of Theorem~\ref{thm:duality} extends to larger groups. The other half does not extend in the same way, by Proposition~\ref{prop:fail}.
 
@@ -1626,7 +1630,7 @@ enumeration. These two values and the other values for $p\le3$ are not formalise
 \section{The formal proof}\label{sec:lean}
 
 The formalisation uses Lean~4 \cite{Lean4} and Mathlib \cite{Mathlib}.
-The files are public at \url{https://github.com/zenouz-ai/skew-braces-p3}. This paper describes version 1.0.0, which is archived at \url{https://doi.org/10.5281/zenodo.25665169}.
+The files are public at \url{https://github.com/zenouz-ai/skew-braces-p3}. This paper describes version 1.1.0. All versions are archived at \url{https://doi.org/10.5281/zenodo.25665168}.
 The versions are Lean 4.38.0-rc2 and the matching release of Mathlib.
 We state what it proves, and how the formal statements relate to the ones in this paper. These are the main formal theorems.
 \begin{center}\small
@@ -1644,8 +1648,12 @@ Theorem \ref{thm:families} & \nolinkurl{exists_fam_of_isRegular}, \nolinkurl{fam
  & \nolinkurl{famOne_injective}, \nolinkurl{famTwo_injective}, \nolinkurl{famOne_ne_famTwo}\\
 Proposition \ref{prop:orders}, $(B,+)$ abelian & \nolinkurl{orderOf_circElem}\\
 Proposition \ref{prop:form} & \nolinkurl{existsUnique_isDual}\\
+Proposition \ref{prop:fibre} & \nolinkurl{ePrime_M1_CpCubed_eq_card_altForms},\\
+ & \nolinkurl{ePrime_M2_Cp2xCp_eq_card_altForms}\\
+Lemma \ref{lem:biskew} & \nolinkurl{isBiSkew_iff}\\
 Proposition \ref{prop:dual} & \nolinkurl{exists_braceIso_swap_dual}\\
 Proposition \ref{prop:fail} & \nolinkurl{eTilde_CpFourth_M1xCp_lt}, \nolinkurl{card_mulAut_mul_hgsCount_lt}\\
+Proposition \ref{prop:cyclic} & \nolinkurl{symmetry_of_cyclic_index_p}\\
 Proposition \ref{prop:three} & \nolinkurl{hgs_M1_M1_three}, \nolinkurl{hgs_CpCubed_M1_three}\\
 \bottomrule
 \end{tabular}
@@ -1667,11 +1675,14 @@ axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
 \item Theorem~\ref{thm:main} is proved one additive group at a time, and then stated once for all $G$ and $N$ of order $p^3$. That the five groups are
 pairwise non-isomorphic is deduced from the orders of their automorphism groups.
 \item In Theorem~\ref{thm:duality}, the bijection and the properties of $\widehat B$ are proved in Lean as in Section~\ref{sec:duality}. The text uses Proposition~\ref{prop:orders} to see that the two groups have the same exponent. The formal proof takes this from the zero entries in
-Theorem~\ref{thm:main}. The formulas \eqref{eq:sym} are deduced in Lean from the values in Theorem~\ref{thm:main}, and not from the bijection.
-\item In Proposition~\ref{prop:form} the formal proof computes with coordinates in $B/Z$, and does not use that the forms are a group of order $p$. The formal statement is about alternating maps $B\times B\to\Ann(B)$ that vanish on their own values and are invariant under all $\lambda_a$. That $\omega\neq0$ is not stated separately.
-\item Lemma~\ref{lem:Zann} is used in Lean only in the form needed for Proposition~\ref{prop:form}, and is not stated separately. Lemma~\ref{lem:biskew}, Remark~\ref{rem:biskew} and Example~\ref{ex:notbiskew} are not formalised. Nor are the other remarks: the finer symmetry for each $m$ in Section~\ref{sec:duality}, and the examples in the introduction and in Section~\ref{sec:small}. Of the values for $p\le3$, exactly the two values of $e'$ and the two values of $e$ in Proposition~\ref{prop:three} are formalised. That $B$ is bi-skew in Proposition~\ref{prop:dual} is formalised.
+Theorem~\ref{thm:main}. The Lean theorems for \eqref{eq:sym} are deduced from the values in Theorem~\ref{thm:main}, as a check. A general theorem, that both formulas follow when all skew braces concerned have duals, is proved separately (\nolinkurl{hgsCount_eq_of_hasDuals}), and it is used for Propositions~\ref{prop:fibre} and~\ref{prop:cyclic}.
+\item In Proposition~\ref{prop:form} the formal proof does not use that the forms are a group of order $p$. For the existence it takes a class in $B/Z$ that is fixed by all $\lambda_a$, and chooses the form so that this class commutes with a second generator. For the uniqueness it uses the argument of the uniqueness statement in the proof of Proposition~\ref{prop:fail}. The formal statement is about alternating maps $B\times B\to\Ann(B)$ that vanish on their own values and are invariant under all $\lambda_a$. That $\omega\neq0$ is not stated separately.
+\item Lemma~\ref{lem:Zann} is used in Lean only in the form needed for Proposition~\ref{prop:form}, and is not stated separately. Remark~\ref{rem:biskew} is not formalised. Nor are the other remarks: the finer symmetry for each $m$ in Section~\ref{sec:duality}, and the examples in the introduction and in Section~\ref{sec:small}. Of the values for $p\le3$, exactly the two values of $e'$ and the two values of $e$ in Proposition~\ref{prop:three} are formalised. That $B$ is bi-skew in Proposition~\ref{prop:dual} is formalised.
 \item Proposition~\ref{prop:orders} is formalised if $(B,+)$ is abelian, and not in general. This case is what the formal proof of Proposition~\ref{prop:fail} uses. There the uniqueness statement is proved with a fixed point of the $p$-group $(B,\circ)$ on $B/R$, where $R$ is the radical of the form. The skew brace that is missed is given by an explicit formula for $\lambda$, and not by generators. The numbers for $p=5$ after the proof are not formalised.
-\item Propositions~\ref{prop:fibre} and~\ref{prop:cyclic}, Example~\ref{ex:p2} and Section~\ref{sec:geometry} are not formalised.
+\item In Proposition~\ref{prop:fibre} the text gives a bijection and counts $\Omega$ directly. The formal proof shows $|\Omega|\,|\Aut P|=|\Aut A|$ by counting isomorphisms, and then uses the duality and the orders of the automorphism groups.
+\item In Example~\ref{ex:notbiskew} the formulas are formalised, but not that $Z$ is the set of all $(z;0,0)$ and that $k$ is additive for $\circ$. That $B$ is not bi-skew is proved with Lemma~\ref{lem:biskew}.
+\item Proposition~\ref{prop:cyclic} is stated in Lean for every semidirect product $C_{p^{n-1}}\rtimes C_p$ that is not abelian. The uniqueness of $P$, which the text takes from \cite{Hup67}, is proved there. Proposition~\ref{prop:orders} is needed only if $(B,+)$ is abelian.
+\item Example~\ref{ex:p2} and Sections~\ref{sec:pairs}, \ref{sec:coh} and~\ref{sec:geometry} are not formalised.
 \item In the proof of Theorem~\ref{thm:family}, the formal proof does not form the quotient \eqref{eq:quot}. It works with elements of $H$
 whose left parts agree modulo $Z$.
 \item The Lean theorems behind Theorem~\ref{thm:orbits} state the numbers of orbits. The representatives in
@@ -1687,8 +1698,8 @@ member of family (II).
 \subsection*{Status of this paper}\label{sec:status}
 This paper is a preprint. It has not been peer reviewed, and its author is still reviewing it. As with other work done in this new way, some arguments may need to be explained better: Lean shows that a statement is true, but it does not show a reader why. The reader can rely on the following.
 \begin{enumerate}
-\item \emph{Proved in Lean:} Theorems \ref{thm:main} and \ref{thm:duality}, and every statement that is marked with the name of a Lean theorem, with the differences described above. For these, what remains to be judged is whether the formal statement says what is meant.
-\item \emph{Proved on paper only:} Proposition~\ref{prop:orders} if $(B,+)$ is not abelian, Lemmas~\ref{lem:Zann} and~\ref{lem:biskew}, Propositions~\ref{prop:fibre} and~\ref{prop:cyclic}, Sections~\ref{sec:pairs}, \ref{sec:coh} and~\ref{sec:geometry}, the representatives in Tables~\ref{tab:orbits} and~\ref{tab:elemorbits} and the invariants in Proposition~\ref{prop:M1two} (Lean proves the numbers of orbits), the two values $48$ and $96$ after Proposition~\ref{prop:three}, and the remarks and examples listed above. These arguments need the most care from a reader. Theorems \ref{thm:main} and \ref{thm:duality} do not depend on them in Lean.
+\item \emph{Proved in Lean:} Theorems \ref{thm:main} and \ref{thm:duality}, and every statement that is marked in the \LaTeX{} source with the name of a Lean theorem, with the differences described above. For these, what remains to be judged is whether the formal statement says what is meant.
+\item \emph{Proved on paper only:} Proposition~\ref{prop:orders} if $(B,+)$ is not abelian, Lemma~\ref{lem:Zann} as a separate statement, Example~\ref{ex:p2}, Sections~\ref{sec:pairs}, \ref{sec:coh} and~\ref{sec:geometry}, the representatives in Tables~\ref{tab:orbits} and~\ref{tab:elemorbits} and the invariants in Proposition~\ref{prop:M1two} (Lean proves the numbers of orbits), the two values $48$ and $96$ after Proposition~\ref{prop:three}, and the remarks and examples listed above. These arguments need the most care from a reader. Theorems \ref{thm:main} and \ref{thm:duality} do not depend on them in Lean.
 \item \emph{Computed only:} the numbers for $p=5$ at order $p^4$ (the longer proof that we mention there is not published, so it should not be relied on), and the values for $p\le3$ that are not in Section~\ref{sec:small}. The latter are also in \cite{NZ18}.
 \item \emph{Quoted from the literature:} Theorem~\ref{thm:byott}, which relates regular subgroups to field extensions, and the standard theorems that the paper proofs name, such as those of Hall, Lazard and Engel, and the table of Schur multipliers in Section~\ref{sec:coh}.
 \end{enumerate}

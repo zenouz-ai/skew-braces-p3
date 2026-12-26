@@ -115,43 +115,6 @@ private lemma form_det_of_mat {e : (ZMod p)ˣ} {X : GL (Fin 2) (ZMod p)}
     Fintype.card_fin] at hdet
   linear_combination hdet
 
-private lemma isAlt_iff_add_transpose (hp : 2 < p) (q : Cp2xCpParam p) :
-    IsAlt p q ↔ formMat p q + (formMat p q).transpose = 0 := by
-  have h2 := two_ne_zero_zmod p hp
-  constructor
-  · rintro ⟨ha, ht, hs⟩
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [formMat, ha, ht, hs, add_comm]
-  · intro h
-    have h00 : q.val.1 + q.val.1 = 0 := by simpa [formMat] using congrFun (congrFun h 0) 0
-    have h11 : q.val.2.2.2.2 + q.val.2.2.2.2 = 0 := by
-      simpa [formMat] using congrFun (congrFun h 1) 1
-    have h01 : q.val.2.2.1 + q.val.2.2.2.1 = 0 := by
-      simpa [formMat] using congrFun (congrFun h 0) 1
-    refine ⟨?_, ?_, h01⟩
-    · have h2a : (2 : ZMod p) * q.val.1 = 0 := by linear_combination h00
-      exact (mul_eq_zero.mp h2a).resolve_left h2
-    · have h2t : (2 : ZMod p) * q.val.2.2.2.2 = 0 := by linear_combination h11
-      exact (mul_eq_zero.mp h2t).resolve_left h2
-
-private lemma form_alt_iff_of_mat (hp : 2 < p) {e : (ZMod p)ˣ} {X : GL (Fin 2) (ZMod p)}
-    {q q' : Cp2xCpParam p}
-    (hD : X.val.transpose * formMat p q' * X.val = (e : ZMod p) • formMat p q) :
-    IsAlt p q ↔ IsAlt p q' := by
-  rw [isAlt_iff_add_transpose p hp, isAlt_iff_add_transpose p hp]
-  have hT : X.val.transpose * (formMat p q').transpose * X.val =
-      (e : ZMod p) • (formMat p q).transpose := by
-    simpa [Matrix.transpose_mul, Matrix.transpose_smul, Matrix.mul_assoc] using
-      congrArg Matrix.transpose hD
-  have hadd : X.val.transpose * (formMat p q' + (formMat p q').transpose) * X.val =
-      (e : ZMod p) • (formMat p q + (formMat p q).transpose) := by
-    rw [Matrix.mul_add, Matrix.add_mul, hD, hT, smul_add]
-  have hXt : IsUnit X.val.transpose :=
-    (Matrix.isUnit_iff_isUnit_det _).mpr
-      (by rw [Matrix.det_transpose]; exact Matrix.isUnits_det_units X)
-  rw [← smul_eq_zero_iff_right (Units.ne_zero e), ← hadd,
-    X.isUnit.mul_left_eq_zero, hXt.mul_right_eq_zero]
-
 private lemma formMat_mul_cols (q : Cp2xCpParam p) (xv yv xw yw : ZMod p) :
     (colsMat p xv yv xw yw).transpose * formMat p q * colsMat p xv yv xw yw =
       !![formEval p q xv yv xv yv, formEval p q xv yv xw yw;
@@ -185,6 +148,34 @@ private lemma exists_form_diag_ne_zero (q : Cp2xCpParam p) (hnalt : ¬ IsAlt p q
       simpa [formEval, ha, ht, add_comm] using hsum
     · exact ⟨0, 1, by simpa [formEval] using ht⟩
   · exact ⟨1, 0, by simpa [formEval] using ha⟩
+
+private lemma formEval_eq (q : Cp2xCpParam p) (v : Fin 2 → ZMod p) :
+    formEval p q (v 0) (v 1) (v 0) (v 1) = v ⬝ᵥ (formMat p q).mulVec v := by
+  simp [formEval, formMat, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  ring
+
+private lemma isAlt_iff (q : Cp2xCpParam p) :
+    IsAlt p q ↔ ∀ v : Fin 2 → ZMod p, v ⬝ᵥ (formMat p q).mulVec v = 0 := by
+  refine ⟨fun ⟨ha, ht, hs⟩ v => ?_, fun h => ?_⟩
+  · rw [← formEval_eq, formEval, ha, ht]
+    linear_combination v 0 * v 1 * hs
+  · by_contra hn
+    obtain ⟨x, y, hxy⟩ := exists_form_diag_ne_zero p q hn
+    exact hxy ((formEval_eq p q ![x, y]).trans (h _))
+
+/-- Whether the form is alternating does not change under `D' ↦ Xᵀ D' X / e`. -/
+private lemma form_alt_iff_of_mat {e : (ZMod p)ˣ} {X : GL (Fin 2) (ZMod p)} {q q' : Cp2xCpParam p}
+    (hD : X.val.transpose * formMat p q' * X.val = (e : ZMod p) • formMat p q) :
+    IsAlt p q ↔ IsAlt p q' := by
+  have h (v : Fin 2 → ZMod p) : X.val.mulVec v ⬝ᵥ (formMat p q').mulVec (X.val.mulVec v) =
+      e * (v ⬝ᵥ (formMat p q).mulVec v) := by
+    rw [← smul_eq_mul, ← dotProduct_smul, ← Matrix.smul_mulVec, ← hD, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
+      Matrix.dotProduct_mulVec _ X.val.transpose, Matrix.vecMul_transpose]
+  rw [isAlt_iff, isAlt_iff]
+  refine ⟨fun hq v => ?_, fun hq v => (mul_eq_zero.mp ((h v).symm.trans (hq _))).resolve_left e.ne_zero⟩
+  have hv : X.val.mulVec ((X⁻¹).val.mulVec v) = v := by
+    rw [Matrix.mulVec_mulVec, X.mul_inv, Matrix.one_mulVec]
+  rw [← hv, h, hq, mul_zero]
 
 private lemma famOneConj_form (hp : 2 < p) (e : (ZMod p)ˣ) (X : GL (Fin 2) (ZMod p))
     {q q' : Cp2xCpParam p} (hb : q.val.2.1 = 0) (hb' : q'.val.2.1 = 0)
@@ -243,7 +234,7 @@ private lemma neInvariant_conj (hp : 2 < p) {q q' : Cp2xCpParam p}
   · have hb' := (b_eq_zero_iff_conj p hp h).mp hb
     obtain ⟨g, e, X, f₁, f₂, hg, hmap⟩ := h
     have hD := (famOne_map_iff_formMat p hp hg q q' hb hb').mp hmap
-    have halt := form_alt_iff_of_mat p hp hD
+    have halt := form_alt_iff_of_mat p hD
     simp only [neInvariant, hb, hb', halt]
     split_ifs <;> simp [ratio_of_form p hD (sub_ne_zero.mpr hcs)]
   · obtain ⟨e, l, n, m, f₂, rfl⟩ := lower_of_conj p hp h hb

@@ -22,351 +22,54 @@ local instance : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
 theorem finite_of_card_p3 {H : Type*} [Group H] (hcard : Nat.card H = p ^ 3) : Finite H :=
   Nat.finite_of_card_ne_zero (hcard ▸ pow_ne_zero 3 (Fact.out : p.Prime).ne_zero)
 
-private theorem eq_pow_of_dvd_of_pow_lt {n m c : ℕ} (hm : m + 1 = n)
-    (hdvd : c ∣ p ^ n) (hgt : p ^ m < c) : c = p ^ n := by
-  rcases (Nat.dvd_prime_pow (Fact.out : p.Prime)).mp hdvd with ⟨k, hk, rfl⟩
-  have : m < k := (Nat.pow_lt_pow_iff_right (Fact.out : p.Prime).one_lt).mp hgt
-  have : k = n := le_antisymm hk (by omega)
-  rw [this]
+private theorem nonempty_linearEquiv_of_card {V : Type*} [AddCommGroup V] [Module (ZMod p) V]
+    (hcard : Nat.card V = p ^ 3) : Nonempty (V ≃ₗ[ZMod p] ZMod p × ZMod p × ZMod p) := by
+  have : Finite V := Nat.finite_of_card_ne_zero (hcard ▸ pow_ne_zero 3 (Fact.out : p.Prime).ne_zero)
+  refine FiniteDimensional.nonempty_linearEquiv_of_finrank_eq ?_
+  rw [Module.natCard_eq_pow_finrank (K := ZMod p), Nat.card_zmod] at hcard
+  simpa using Nat.pow_right_injective (Fact.out : p.Prime).two_le hcard
 
-private def cycLift {H : Type*} [Group H] {n : ℕ} [NeZero n] (g : H)
-    (hg : g ^ n = 1) : Cyc n →* H where
-  toFun a := g ^ (toAdd a).val
-  map_one' := by
-    change g ^ (0 : ZMod n).val = 1
-    simp
-  map_mul' a b := by
-    change g ^ (toAdd a + toAdd b).val = g ^ (toAdd a).val * g ^ (toAdd b).val
-    rw [ZMod.val_add, ← pow_add]
-    exact pow_eq_pow_of_modEq (Nat.mod_mod _ _) hg
-
-private theorem cycLift_gen {H : Type*} [Group H] {n : ℕ} [NeZero n] [Fact n.Prime] {g : H}
-    (hg : g ^ n = 1) : cycLift g hg (ofAdd 1) = g := by
-  change g ^ (1 : ZMod n).val = g
-  rw [ZMod.val_one'', pow_one]
-  exact (Fact.out : n.Prime).ne_one
-
-private theorem surjective_of_generators3 {A H : Type*} [Group A] [Group H] (f : A →* H)
-    {g h k : H} (hg : g ∈ f.range) (hh : h ∈ f.range) (hk : k ∈ f.range)
-    (hgen : Subgroup.closure {g, h, k} = ⊤) : Function.Surjective f := by
-  apply MonoidHom.range_eq_top.mp
-  apply top_unique
-  rw [← hgen, Subgroup.closure_le, Set.insert_subset_iff, Set.insert_subset_iff,
-    Set.singleton_subset_iff]
-  exact ⟨hg, hh, hk⟩
-
-private noncomputable def equivOfSurjective {A H : Type*} [Group A] [Group H] (f : A →* H)
-    (hf : Function.Surjective f) (hcard : Nat.card A = Nat.card H)
-    (hpos : Nat.card H ≠ 0) : H ≃* A := by
-  letI : Finite A := Nat.finite_of_card_ne_zero (hcard ▸ hpos)
-  exact (MulEquiv.ofBijective f ((Nat.bijective_iff_surjective_and_card f).mpr ⟨hf, hcard⟩)).symm
-
-private theorem equivOfSurjective_symm_apply {A H : Type*} [Group A] [Group H] (f : A →* H)
-    (hf : Function.Surjective f) (hcard : Nat.card A = Nat.card H)
-    (hpos : Nat.card H ≠ 0) (a : A) :
-    (equivOfSurjective f hf hcard hpos).symm a = f a := by
-  dsimp [equivOfSurjective]
-  rfl
-
-private theorem card_closure_pair {H : Type*} [Group H] [Finite H] {a b : H}
-    (ha : a ^ p = 1) (hb : b ^ p = 1) (hcomm : a * b = b * a) (hb' : b ∉ Subgroup.zpowers a)
-    (ha1 : a ≠ 1) : Nat.card (Subgroup.closure ({a, b} : Set H)) = p ^ 2 := by
-  let f : Cyc p × Cyc p →* H :=
-    (cycLift a ha).noncommCoprod (cycLift b hb) fun u v ↦
-      (show Commute a b from hcomm).pow_pow _ _
-  have hfa : f (ofAdd 1, 1) = a := by
-    change cycLift a ha (ofAdd 1) * cycLift b hb 1 = a
-    rw [cycLift_gen, map_one, mul_one]
-  have hfb : f (1, ofAdd 1) = b := by
-    change cycLift a ha 1 * cycLift b hb (ofAdd 1) = b
-    rw [map_one, cycLift_gen, one_mul]
-  have hle : Subgroup.closure ({a, b} : Set H) ≤ f.range := by
-    rw [Subgroup.closure_le, Set.insert_subset_iff, Set.singleton_subset_iff]
-    exact ⟨⟨_, hfa⟩, ⟨_, hfb⟩⟩
-  have hge : f.range ≤ Subgroup.closure ({a, b} : Set H) := by
-    rintro _ ⟨⟨u, v⟩, rfl⟩
-    change cycLift a ha u * cycLift b hb v ∈ _
-    exact Subgroup.mul_mem _
-      (Subgroup.pow_mem _ (Subgroup.subset_closure (by simp)) _)
-      (Subgroup.pow_mem _ (Subgroup.subset_closure (by simp)) _)
-  have hrange : f.range = Subgroup.closure ({a, b} : Set H) := le_antisymm hge hle
-  have hza : Nat.card (Subgroup.zpowers a) = p := by
-    rw [Nat.card_zpowers, orderOf_eq_prime ha ha1]
-  have hlt : Subgroup.zpowers a < f.range := by
-    refine lt_of_le_of_ne ?_ ?_
-    · rw [Subgroup.zpowers_le]
-      exact ⟨(ofAdd 1, 1), hfa⟩
-    · intro heq
-      exact hb' (heq ▸ ⟨(1, ofAdd 1), hfb⟩)
-  have hcardf : Nat.card (Cyc p × Cyc p) = p ^ 2 := by
-    rw [Nat.card_prod]
-    simp [Cyc, sq]
-  have hdvd : Nat.card f.range ∣ p ^ 2 := hcardf ▸ Subgroup.card_range_dvd f
-  have hgt : p < Nat.card f.range := by
-    simpa [hza] using Subgroup.card_lt_of_lt hlt
-  have hp2 : Nat.card f.range = p ^ 2 :=
-    eq_pow_of_dvd_of_pow_lt p (m := 1) (by decide) hdvd (by simpa using hgt)
-  rwa [← hrange]
-
-/-- An abelian group of order `p³` and exponent `p` is isomorphic to `C_p³`. -/
+/-- An abelian group of order `p³` and exponent `p` is isomorphic to `C_p³`, because it is a vector space over
+`ZMod p` of dimension `3`. -/
 theorem nonempty_mulEquiv_CpCubed {H : Type*} [Group H] (hcard : Nat.card H = p ^ 3)
     (hcomm : ∀ a b : H, a * b = b * a) (hexp : ∀ a : H, a ^ p = 1) :
     Nonempty (H ≃* CpCubed p) := by
-  haveI := finite_of_card_p3 p hcard
-  have hp1 : 1 < p := (Fact.out : p.Prime).one_lt
-  have hnt : Nontrivial H :=
-    Finite.one_lt_card_iff_nontrivial.mp (by rw [hcard]; exact Nat.one_lt_pow (by decide) hp1)
-  obtain ⟨a, ha1⟩ := exists_ne (1 : H)
-  have hza : Nat.card (Subgroup.zpowers a) = p := by
-    rw [Nat.card_zpowers, orderOf_eq_prime (hexp a) ha1]
-  obtain ⟨b, hb⟩ : ∃ b : H, b ∉ Subgroup.zpowers a := by
-    by_contra h
-    push Not at h
-    have htop : (Subgroup.zpowers a : Subgroup H) = ⊤ := (Subgroup.eq_top_iff' _).2 h
-    have : p ^ 3 = p := by
-      rw [← hcard, ← Subgroup.card_top, ← htop, hza]
-    exact (show p ≠ p ^ 3 from by simpa using
-      (Nat.pow_lt_pow_right hp1 (by decide : 1 < 3)).ne) this.symm
-  have hpair : Nat.card (Subgroup.closure ({a, b} : Set H)) = p ^ 2 :=
-    card_closure_pair p (hexp a) (hexp b) (hcomm a b) hb ha1
-  obtain ⟨c, hc⟩ : ∃ c : H, c ∉ Subgroup.closure ({a, b} : Set H) := by
-    by_contra h
-    push Not at h
-    have htop : Subgroup.closure ({a, b} : Set H) = ⊤ := (Subgroup.eq_top_iff' _).2 h
-    have : p ^ 3 = p ^ 2 := by
-      rw [← hcard, ← Subgroup.card_top, ← htop, hpair]
-    exact (show p ^ 2 ≠ p ^ 3 from
-      (Nat.pow_lt_pow_right hp1 (by decide : 2 < 3)).ne) this.symm
-  let f : CpCubed p →* H :=
-    { toFun := fun g ↦
-        cycLift a (hexp a) g.1 * cycLift b (hexp b) g.2.1 * cycLift c (hexp c) g.2.2
-      map_one' := by simp
-      map_mul' := fun g h ↦ by
-        simp only [Prod.fst_mul, Prod.snd_mul, map_mul]
-        set ag := cycLift a (hexp a) g.1
-        set ah := cycLift a (hexp a) h.1
-        set bg := cycLift b (hexp b) g.2.1
-        set bh := cycLift b (hexp b) h.2.1
-        set cg := cycLift c (hexp c) g.2.2
-        set ch := cycLift c (hexp c) h.2.2
-        calc
-          ag * ah * (bg * bh) * (cg * ch)
-              = ag * (ah * bg) * (bh * cg) * ch := by simp [mul_assoc]
-          _ = ag * (bg * ah) * (bh * cg) * ch := by rw [hcomm ah bg]
-          _ = ag * bg * (ah * (bh * (cg * ch))) := by
-                simp [mul_assoc]
-          _ = ag * bg * (cg * (ah * (bh * ch))) := by
-                refine congrArg (fun z ↦ ag * bg * z) ?_
-                calc
-                  ah * (bh * (cg * ch)) = ah * bh * cg * ch := by simp [mul_assoc]
-                  _ = cg * (ah * bh) * ch := by rw [hcomm (ah * bh) cg]
-                  _ = cg * (ah * (bh * ch)) := by simp [mul_assoc]
-        simp [mul_assoc] }
-  have hfa : f (ofAdd 1, 1, 1) = a := by
-    simp [f, cycLift_gen]
-  have hfb : f (1, ofAdd 1, 1) = b := by
-    simp [f, cycLift_gen]
-  have hfc : f (1, 1, ofAdd 1) = c := by
-    simp [f, cycLift_gen]
-  have hle : Subgroup.closure ({a, b} : Set H) ≤ f.range := by
-    rw [Subgroup.closure_le, Set.insert_subset_iff, Set.singleton_subset_iff]
-    exact ⟨⟨_, hfa⟩, ⟨_, hfb⟩⟩
-  have hlt : Subgroup.closure ({a, b} : Set H) < f.range :=
-    lt_of_le_of_ne hle fun heq ↦ hc (heq ▸ ⟨(1, 1, ofAdd 1), hfc⟩)
-  have hcardC : Nat.card (CpCubed p) = p ^ 3 := card_CpCubed p
-  have hdvd : Nat.card f.range ∣ p ^ 3 := hcardC ▸ Subgroup.card_range_dvd f
-  have hgt : p ^ 2 < Nat.card f.range := by
-    simpa [hpair] using Subgroup.card_lt_of_lt hlt
-  have hrange : Nat.card f.range = p ^ 3 :=
-    eq_pow_of_dvd_of_pow_lt p (m := 2) (by decide) hdvd hgt
-  have hsurj : Function.Surjective f := by
-    rw [← MonoidHom.range_eq_top, ← Subgroup.card_eq_iff_eq_top, hrange, hcard]
-  exact ⟨equivOfSurjective f hsurj (hcardC.trans hcard.symm)
-    (hcard ▸ pow_ne_zero 3 (Fact.out : p.Prime).ne_zero)⟩
-
-private theorem conj_pow_of_comm {H : Type*} [Group H] {x t : H} (hxt : t * x = x * t) (k : ℕ) :
-    t ^ k * x * (t ^ k)⁻¹ = x := by
-  have hc : Commute t x := hxt
-  rw [(hc.pow_left k).eq, mul_inv_cancel_right]
-
-private theorem conj_pow_y {H : Type*} [Group H] {x y t : H}
-    (hxt : t * x = x * t) (hconj : t * y * t⁻¹ = x * y) (k : ℕ) :
-    t ^ k * y * (t ^ k)⁻¹ = x ^ k * y := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    calc
-      t ^ (k + 1) * y * (t ^ (k + 1))⁻¹
-          = t * (t ^ k * y * (t ^ k)⁻¹) * t⁻¹ := by
-            simp [pow_succ', mul_assoc]
-      _ = t * (x ^ k * y) * t⁻¹ := by rw [ih]
-      _ = (t * x ^ k * t⁻¹) * (t * y * t⁻¹) := by simp [mul_assoc]
-      _ = x ^ k * (x * y) := by
-            have hxk : t * x ^ k * t⁻¹ = x ^ k := by
-              simpa using conj_pow_of_comm (x := x ^ k)
-                ((show Commute t x from hxt).pow_right k).eq 1
-            rw [hxk, hconj]
-      _ = x ^ (k + 1) * y := by
-            simp [pow_succ, mul_assoc]
-
-private theorem xy_pow {H : Type*} [Group H] {x y : H} (hxy : x * y = y * x) (m n : ℕ) :
-    (x ^ m * y) ^ n = x ^ (m * n) * y ^ n := by
-  rw [((show Commute x y from hxy).pow_left m).mul_pow, ← pow_mul]
-
-private def xyLift {H : Type*} [Group H] {x y : H}
-    (hx : x ^ p = 1) (hy : y ^ p = 1) (hxy : x * y = y * x) : Cyc p × Cyc p →* H :=
-  (cycLift x hx).noncommCoprod (cycLift y hy) fun _ _ ↦
-    (show Commute x y from hxy).pow_pow _ _
-
-private theorem m1_lift_compat {H : Type*} [Group H] {x y t : H}
-    (hx : x ^ p = 1) (hy : y ^ p = 1) (ht : t ^ p = 1) (hxy : x * y = y * x)
-    (hxt : t * x = x * t) (hconj : t * y * t⁻¹ = x * y) :
-    ∀ g, (xyLift p hx hy hxy).comp (actM1 p g).toMonoidHom =
-      (MulAut.conj (cycLift t ht g)).toMonoidHom.comp (xyLift p hx hy hxy) := by
-  intro g
-  apply MonoidHom.ext
-  rintro ⟨a, b⟩
-  let i := (toAdd a).val
-  let j := (toAdd b).val
-  let k := (toAdd g).val
-  have hg : cycLift t ht g = t ^ k := rfl
-  have hL : xyLift p hx hy hxy (a, b) = x ^ i * y ^ j := rfl
-  have hact : actM1 p g (a, b) = (ofAdd (toAdd a + toAdd g * toAdd b), b) := by
-    apply Prod.ext <;> simp [actM1, shearAut]
-  change xyLift p hx hy hxy (actM1 p g (a, b)) =
-    cycLift t ht g * xyLift p hx hy hxy (a, b) * (cycLift t ht g)⁻¹
-  rw [hact, hg, hL]
-  change x ^ (toAdd a + toAdd g * toAdd b).val * y ^ j =
-    t ^ k * (x ^ i * y ^ j) * (t ^ k)⁻¹
-  have hmod : (toAdd a + toAdd g * toAdd b).val ≡ i + k * j [MOD p] := by
-    rw [← ZMod.natCast_eq_natCast_iff, ZMod.natCast_zmod_val, Nat.cast_add, Nat.cast_mul,
-      ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val]
-  rw [pow_eq_pow_of_modEq hmod hx]
-  have hR : t ^ k * (x ^ i * y ^ j) * (t ^ k)⁻¹ = x ^ i * (x ^ k * y) ^ j := by
-    calc
-      t ^ k * (x ^ i * y ^ j) * (t ^ k)⁻¹
-          = (t ^ k * x ^ i * (t ^ k)⁻¹) * (t ^ k * y ^ j * (t ^ k)⁻¹) := by
-            simp [mul_assoc]
-      _ = x ^ i * (t ^ k * y * (t ^ k)⁻¹) ^ j := by
-            rw [show t ^ k * x ^ i * (t ^ k)⁻¹ = x ^ i from
-              conj_pow_of_comm (x := x ^ i) ((show Commute t x from hxt).pow_right i).eq k]
-            congr 1
-            simp only [← MulAut.conj_apply]
-            rw [← map_pow]
-      _ = x ^ i * (x ^ k * y) ^ j := by rw [conj_pow_y hxt hconj]
-  rw [hR, xy_pow hxy, ← mul_assoc, ← pow_add, add_comm i]
-
-private def m1Lift {H : Type*} [Group H] {x y t : H}
-    (hx : x ^ p = 1) (hy : y ^ p = 1) (ht : t ^ p = 1) (hxy : x * y = y * x)
-    (hxt : t * x = x * t) (hconj : t * y * t⁻¹ = x * y) : M1 p →* H :=
-  SemidirectProduct.lift (xyLift p hx hy hxy) (cycLift t ht)
-    (m1_lift_compat p hx hy ht hxy hxt hconj)
-
-/-- Generators of order `p` with the Heisenberg relations recognise `M₁`. -/
-theorem nonempty_mulEquiv_M1 {H : Type*} [Group H] (hcard : Nat.card H = p ^ 3) {x y t : H}
-    (hx : x ^ p = 1) (hy : y ^ p = 1) (ht : t ^ p = 1) (hxy : x * y = y * x)
-    (hxt : t * x = x * t) (hconj : t * y * t⁻¹ = x * y)
-    (hgen : Subgroup.closure {x, y, t} = ⊤) : Nonempty (H ≃* M1 p) := by
-  let f := m1Lift p hx hy ht hxy hxt hconj
-  refine ⟨equivOfSurjective f (surjective_of_generators3 f ?_ ?_ ?_ hgen)
-    ((card_M1 p).trans hcard.symm)
-    (hcard ▸ pow_ne_zero 3 (Fact.out : p.Prime).ne_zero)⟩
-  · refine ⟨SemidirectProduct.inl (ofAdd 1, 1), ?_⟩
-    dsimp [f, m1Lift]
-    rw [SemidirectProduct.lift_inl]
-    change cycLift x hx (ofAdd 1) * cycLift y hy 1 = x
-    rw [cycLift_gen, map_one, mul_one]
-  · refine ⟨SemidirectProduct.inl (1, ofAdd 1), ?_⟩
-    dsimp [f, m1Lift]
-    rw [SemidirectProduct.lift_inl]
-    change cycLift x hx 1 * cycLift y hy (ofAdd 1) = y
-    rw [map_one, cycLift_gen, one_mul]
-  · exact ⟨SemidirectProduct.inr (ofAdd 1), by simp [f, m1Lift, cycLift_gen]⟩
+  let : CommGroup H := { ‹Group H› with mul_comm := hcomm }
+  let : Module (ZMod p) (Additive H) := AddCommGroup.zmodModule fun a => hexp a.toMul
+  obtain ⟨e⟩ := nonempty_linearEquiv_of_card p (V := Additive H) hcard
+  let ofV : ZMod p × ZMod p × ZMod p ≃ CpCubed p := ofAdd.prodCongr (ofAdd.prodCongr ofAdd)
+  exact ⟨{ toEquiv := (Additive.ofMul.trans e.toEquiv).trans ofV
+           map_mul' := fun a b => congrArg ofV (e.map_add (Additive.ofMul a) (Additive.ofMul b)) }⟩
 
 /-- The centre of a non-abelian group of order `p³` has order `p`. -/
 theorem card_center_eq_prime {H : Type*} [Group H] (hcard : Nat.card H = p ^ 3)
     (hnc : ¬ ∀ a b : H, a * b = b * a) : Nat.card (Subgroup.center H) = p := by
-  haveI := finite_of_card_p3 p hcard
+  have := finite_of_card_p3 p hcard
   obtain ⟨k, hk0, hk⟩ := IsPGroup.card_center_eq_prime_pow (G := H) hcard (by decide)
-  have hdvd : p ^ k ∣ p ^ 3 := by
-    rw [← hk, ← hcard]
-    exact Subgroup.card_subgroup_dvd_card _
-  have hk3 : k ≤ 3 := (Nat.pow_dvd_pow_iff_le_right (Fact.out : p.Prime).one_lt).mp hdvd
-  have hquot : Nat.card (H ⧸ Subgroup.center H) = p ^ (3 - k) := by
-    have hmul := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center H)
-    rw [hcard, hk] at hmul
-    have hpow : p ^ 3 = p ^ (3 - k) * p ^ k := by
-      rw [← pow_add, Nat.sub_add_cancel hk3]
-    exact Nat.eq_of_mul_eq_mul_right (pow_pos (Fact.out : p.Prime).pos k) (hmul.symm.trans hpow)
-  have hk1 : k = 1 := by
-    by_contra hne
-    have hdiv : Nat.card (H ⧸ Subgroup.center H) ∣ p := by
-      rw [hquot]
-      have : 3 - k ≤ 1 := by omega
-      simpa using pow_dvd_pow p this
-    haveI : IsCyclic (H ⧸ Subgroup.center H) := isCyclic_of_card_dvd_prime hdiv
-    exact hnc (isMulCommutative_iff.mp (isMulCommutative_of_isCyclic_quotient_center_self H))
-  rw [hk, hk1, pow_one]
+  obtain rfl | hk2 : k = 1 ∨ 2 ≤ k := by omega
+  · rw [hk, pow_one]
+  -- Otherwise the quotient by the centre has order dividing `p`, so it is cyclic.
+  have hdiv : Nat.card (H ⧸ Subgroup.center H) ∣ p := by
+    have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center H)
+    refine Nat.dvd_of_mul_dvd_mul_left (pow_pos (Fact.out : p.Prime).pos 2)
+      ((mul_dvd_mul_right (pow_dvd_pow p hk2) _).trans (dvd_of_eq ?_))
+    rw [← hk, mul_comm, ← h, hcard, pow_succ]
+  have := isCyclic_of_card_dvd_prime hdiv
+  exact (hnc (isMulCommutative_iff.mp (isMulCommutative_of_isCyclic_quotient_center_self H))).elim
 
 /-- In a group of order `p³` every commutator is central. -/
 theorem commutator_mem_center {H : Type*} [Group H] (hcard : Nat.card H = p ^ 3) (t y : H) :
     t * y * t⁻¹ * y⁻¹ ∈ Subgroup.center H := by
   by_cases hnc : ∀ a b : H, a * b = b * a
   · simp [hnc t y]
-  have hZ := card_center_eq_prime p hcard hnc
   have hquot : Nat.card (H ⧸ Subgroup.center H) = p ^ 2 := by
-    have hmul := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center H)
-    rw [hcard, hZ] at hmul
-    exact Nat.eq_of_mul_eq_mul_right (Fact.out : p.Prime).pos (by
-      convert hmul.symm using 1
-      ring)
-  have hcomm := IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := p) hquot
-  have hmk : QuotientGroup.mk' (Subgroup.center H) (t * y * t⁻¹ * y⁻¹) = 1 := by
-    simp only [map_mul, map_inv]
-    rw [isMulCommutative_iff.mp hcomm
-      (QuotientGroup.mk' (Subgroup.center H) t) (QuotientGroup.mk' (Subgroup.center H) y)]
-    simp [mul_assoc]
-  exact (QuotientGroup.eq_one_iff _).mp hmk
-
-private theorem closure_eq_top_of_not_commute {H : Type*} [Group H] (hcard : Nat.card H = p ^ 3)
-    {x y t : H} (hyt : y * t ≠ t * y) :
-    Subgroup.closure ({x, y, t} : Set H) = ⊤ := by
-  haveI := finite_of_card_p3 p hcard
-  let K := Subgroup.closure ({x, y, t} : Set H)
-  have hKnc : ¬ ∀ a b : K, a * b = b * a := by
-    intro hcomm
-    have hy : y ∈ K := Subgroup.subset_closure (by simp)
-    have ht : t ∈ K := Subgroup.subset_closure (by simp)
-    exact hyt (congrArg Subtype.val (hcomm ⟨y, hy⟩ ⟨t, ht⟩))
-  have hdvd : Nat.card K ∣ p ^ 3 := hcard ▸ Subgroup.card_subgroup_dvd_card K
-  have hcardK : Nat.card K = p ^ 3 := by
-    rcases (Nat.dvd_prime_pow (Fact.out : p.Prime)).mp hdvd with ⟨k, hk, hkcard⟩
-    have hk3 : k ≤ 3 := hk
-    interval_cases k
-    · exact (hKnc fun a b ↦ by
-        have : Subsingleton K := (Nat.card_eq_one_iff_unique.mp (by simpa using hkcard)).1
-        exact Subsingleton.elim _ _).elim
-    · haveI : IsCyclic K := isCyclic_of_prime_card (by simpa using hkcard)
-      exact (hKnc (isMulCommutative_iff.mp IsCyclic.isMulCommutative)).elim
-    · exact (hKnc (isMulCommutative_iff.mp
-        (IsPGroup.isMulCommutative_of_card_eq_prime_sq (by simpa using hkcard)))).elim
-    · simpa using hkcard
-  exact (Subgroup.card_eq_iff_eq_top K).mp (hcardK.trans hcard.symm)
-
-/-- A nonabelian group of order `p³` and exponent `p` is isomorphic to `M₁`. -/
-theorem nonempty_mulEquiv_M1_of_exponent {H : Type*} [Group H] (hcard : Nat.card H = p ^ 3)
-    (hnc : ¬ ∀ a b : H, a * b = b * a) (hexp : ∀ a : H, a ^ p = 1) :
-    Nonempty (H ≃* M1 p) := by
-  push Not at hnc
-  obtain ⟨y, t, hyt⟩ := hnc
-  let x := t * y * t⁻¹ * y⁻¹
-  have hxZ : x ∈ Subgroup.center H := commutator_mem_center p hcard t y
-  have hxy : x * y = y * x := ((Subgroup.mem_center_iff.mp hxZ) y).symm
-  have hxt : t * x = x * t := (Subgroup.mem_center_iff.mp hxZ) t
-  have hconj : t * y * t⁻¹ = x * y := by
-    simp [x, mul_assoc]
-  exact nonempty_mulEquiv_M1 p hcard (hexp x) (hexp y) (hexp t) hxy hxt hconj
-    (closure_eq_top_of_not_commute p hcard hyt)
+    have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center H)
+    rw [hcard, card_center_eq_prime p hcard hnc, pow_succ] at h
+    exact (Nat.eq_of_mul_eq_mul_right (Fact.out : p.Prime).pos h).symm
+  have hcomm := isMulCommutative_iff.mp (IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := p) hquot)
+  rw [← QuotientGroup.eq_one_iff]
+  simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
+  rw [hcomm (t : H ⧸ Subgroup.center H) y, mul_inv_cancel_right, mul_inv_cancel]
 
 private abbrev m1Mk (a b c : ZMod p) : M1 p :=
   ⟨(ofAdd a, ofAdd b), ofAdd c⟩
@@ -422,9 +125,8 @@ theorem isEmpty_mulEquiv_CpCubed_M1 : IsEmpty (CpCubed p ≃* M1 p) := by
   have hc := congrArg e (mul_comm (e.symm a) (e.symm b))
   simpa only [map_mul, MulEquiv.apply_symm_apply] using hc
 
-private abbrev m1x : M1 p := SemidirectProduct.inl (ofAdd 1, 1)
-private abbrev m1y : M1 p := SemidirectProduct.inl (1, ofAdd 1)
-private abbrev m1t : M1 p := SemidirectProduct.inr (ofAdd 1)
+private abbrev m1y : M1 p := m1Mk p 0 1 0
+private abbrev m1t : M1 p := m1Mk p 0 0 1
 
 private theorem m1_coords_commute (a b c a' b' c' : ZMod p) :
     Commute (m1Mk p a b c) (m1Mk p a' b' c') ↔ b * c' = b' * c := by
@@ -445,122 +147,91 @@ private theorem m1_coords_commute (a b c a' b' c' : ZMod p) :
     · exact add_comm _ _
     · exact add_comm _ _
 
-private theorem m1y_eq : m1y p = m1Mk p 0 1 0 := rfl
-private theorem m1t_eq : m1t p = m1Mk p 0 0 1 := rfl
-private theorem m1x_eq : m1x p = m1Mk p 1 0 0 := rfl
+private theorem m1_not_commute : ¬ Commute (m1y p) (m1t p) := by
+  rw [m1_coords_commute]; simp
 
-private theorem m1y_m1t_not_commute : ¬ Commute (m1y p) (m1t p) := by
-  rw [m1y_eq, m1t_eq, m1_coords_commute]
-  simp
+/-- Two elements that do not commute generate a group of order `p³`, because groups of order `p²` are abelian. -/
+private theorem closure_eq_top_of_not_commute {H : Type*} [Group H] (hcard : Nat.card H = p ^ 3)
+    {y t : H} (hyt : ¬ Commute y t) : Subgroup.closure ({y, t} : Set H) = ⊤ := by
+  have := finite_of_card_p3 p hcard
+  let K := Subgroup.closure ({y, t} : Set H)
+  have hKnc : ¬ IsMulCommutative K := fun h => hyt <| congrArg Subtype.val <| isMulCommutative_iff.mp h
+    ⟨y, Subgroup.subset_closure (by simp)⟩ ⟨t, Subgroup.subset_closure (by simp)⟩
+  obtain ⟨k, hk, hK⟩ := (Nat.dvd_prime_pow (Fact.out : p.Prime)).mp (hcard ▸ K.card_subgroup_dvd_card)
+  refine (Subgroup.card_eq_iff_eq_top K).mp ?_
+  rcases (by omega : k ≤ 1 ∨ k = 2 ∨ k = 3) with h | rfl | rfl
+  · have : IsCyclic K := isCyclic_of_card_dvd_prime (p := p) (by simpa [hK] using pow_dvd_pow p h)
+    exact (hKnc IsCyclic.isMulCommutative).elim
+  · exact (hKnc (IsPGroup.isMulCommutative_of_card_eq_prime_sq hK)).elim
+  · exact hK.trans hcard.symm
 
-private theorem m1x_eq_commutator : m1t p * m1y p * (m1t p)⁻¹ * (m1y p)⁻¹ = m1x p := by
-  have h := m1_conj_y p
-  change m1t p * m1y p * (m1t p)⁻¹ = m1x p * m1y p at h
-  rw [h, mul_inv_cancel_right]
+/-- In a group of order `p³` and exponent `p`, the generators of `M₁` can be sent to any two elements that do not
+commute. -/
+private theorem exists_mulEquiv_M1 {H : Type*} [Group H] (hcard : Nat.card H = p ^ 3)
+    (hexp : ∀ a : H, a ^ p = 1) {y t : H} (hyt : ¬ Commute y t) :
+    ∃ e : M1 p ≃* H, e (m1y p) = y ∧ e (m1t p) = t := by
+  have := finite_of_card_p3 p hcard
+  let x := t * y * t⁻¹ * y⁻¹
+  have hx (g : H) : Commute x g := (Subgroup.mem_center_iff.mp (commutator_mem_center p hcard t y) g).symm
+  have hconj (k : ℕ) : t ^ k * y * (t ^ k)⁻¹ = x ^ k * y := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      calc t ^ (k + 1) * y * (t ^ (k + 1))⁻¹ = t * (t ^ k * y * (t ^ k)⁻¹) * t⁻¹ := by simp [pow_succ', mul_assoc]
+        _ = x ^ k * (t * y * t⁻¹) := by rw [ih, ← mul_assoc, ← ((hx t).pow_left k).eq]; simp only [mul_assoc]
+        _ = x ^ (k + 1) * y := by simp [x, pow_succ, mul_assoc]
+  have hswap (k j : ℕ) : t ^ k * y ^ j = x ^ (k * j) * y ^ j * t ^ k := by
+    rw [pow_mul, ← ((hx y).pow_left k).mul_pow, ← hconj, conj_pow, inv_mul_cancel_right]
+  let X := cycLift x (hexp x)
+  let Y := cycLift y (hexp y)
+  let T := cycLift t (hexp t)
+  have hTY (c b : ZMod p) : T (ofAdd c) * Y (ofAdd b) = X (ofAdd (c * b)) * Y (ofAdd b) * T (ofAdd c) := by
+    refine (hswap c.val b.val).trans ?_
+    congr 2
+    exact pow_eq_pow_of_modEq (by rw [toAdd_ofAdd, ZMod.val_mul]; exact (Nat.mod_modEq _ _).symm) (hexp x)
+  let f : M1 p →* H := MonoidHom.mk' (fun g => X g.left.1 * Y g.left.2 * T g.right) fun g h => by
+    have hX (a : Cyc p) (g : H) : Commute (X a) g := (hx g).pow_left _
+    obtain ⟨⟨a, b⟩, c⟩ := g
+    obtain ⟨⟨a', b'⟩, c'⟩ := h
+    let z := X (ofAdd (toAdd c * toAdd b'))
+    change X (a * (a' * ofAdd (toAdd c * toAdd b'))) * Y (b * b') * T (c * c') = X a * Y b * T c * (X a' * Y b' * T c')
+    calc _ = X a * X a' * (z * Y b) * Y b' * T c * T c' := by simp only [map_mul, z, mul_assoc]
+      _ = X a * X a' * Y b * (z * Y b' * T c) * T c' := by rw [show z * Y b = Y b * z from hX _ _]; simp only [mul_assoc]
+      _ = X a * (X a' * (Y b * T c)) * Y b' * T c' := by
+        rw [show z * Y b' * T c = _ from (hTY (toAdd c) (toAdd b')).symm]; simp only [ofAdd_toAdd, mul_assoc]
+      _ = _ := by rw [(hX a' (Y b * T c)).eq]; simp only [mul_assoc]
+  have hy : f (m1y p) = y := by simp [f, Y, cycLift_gen]
+  have ht : f (m1t p) = t := by simp [f, T, cycLift_gen]
+  have hf : Function.Surjective f := by
+    rw [← MonoidHom.range_eq_top, ← top_le_iff, ← closure_eq_top_of_not_commute p hcard hyt, Subgroup.closure_le]
+    rintro _ (rfl | rfl)
+    exacts [⟨_, hy⟩, ⟨_, ht⟩]
+  exact ⟨MulEquiv.ofBijective f
+    ((Nat.bijective_iff_surjective_and_card f).mpr ⟨hf, (card_M1 p).trans hcard.symm⟩), hy, ht⟩
 
-private theorem m1_decomp (g : M1 p) :
-    g = m1x p ^ (toAdd g.left.1).val * m1y p ^ (toAdd g.left.2).val *
-      m1t p ^ (toAdd g.right).val := by
-  rw [m1x_eq, m1y_eq, m1t_eq, m1Mk_pow, m1Mk_pow, m1Mk_pow, m1Mk_mul, m1Mk_mul, m1Mk_eta p g]
-  simp
+/-- A nonabelian group of order `p³` and exponent `p` is isomorphic to `M₁`. -/
+theorem nonempty_mulEquiv_M1_of_exponent {H : Type*} [Group H] (hcard : Nat.card H = p ^ 3)
+    (hnc : ¬ ∀ a b : H, a * b = b * a) (hexp : ∀ a : H, a ^ p = 1) :
+    Nonempty (H ≃* M1 p) := by
+  push Not at hnc
+  obtain ⟨y, t, hyt⟩ := hnc
+  obtain ⟨e, -⟩ := exists_mulEquiv_M1 p hcard hexp hyt
+  exact ⟨e.symm⟩
 
-private theorem hom_eq_of_yt {f g : M1 p →* M1 p}
-    (hy : f (m1y p) = g (m1y p)) (ht : f (m1t p) = g (m1t p)) : f = g := by
-  have hx : f (m1x p) = g (m1x p) := by
-    rw [← m1x_eq_commutator, map_mul, map_mul, map_mul, map_inv, map_inv, hy, ht,
-      map_mul, map_mul, map_mul, map_inv, map_inv]
-  apply MonoidHom.ext
-  intro z
-  rw [m1_decomp p z, map_mul, map_mul, map_pow, map_pow, map_pow, hx, hy, ht,
-    map_mul, map_mul, map_pow, map_pow, map_pow]
-
-private theorem m1_not_commute_of_coords {y' t' : M1 p}
-    (h : ¬ Commute y' t') :
-    (toAdd y'.left.2) * (toAdd t'.right) ≠ (toAdd t'.left.2) * (toAdd y'.right) := by
-  intro he
-  apply h
-  rw [m1Mk_eta p y', m1Mk_eta p t', m1_coords_commute]
-  exact he
-
-private noncomputable def m1AutOf (hp : 2 < p) (y' t' : M1 p) (h : ¬ Commute y' t') :
-    MulAut (M1 p) := by
-  let x' := t' * y' * t'⁻¹ * y'⁻¹
-  have hnc : ¬ ∀ a b : M1 p, a * b = b * a := m1_not_comm p
-  have hxZ : x' ∈ Subgroup.center (M1 p) :=
-    commutator_mem_center p (card_M1 p) t' y'
-  have hxy : x' * y' = y' * x' := ((Subgroup.mem_center_iff.mp hxZ) y').symm
-  have hxt : t' * x' = x' * t' := (Subgroup.mem_center_iff.mp hxZ) t'
-  have hconj : t' * y' * t'⁻¹ = x' * y' := by simp [x', mul_assoc]
-  have hyt : y' * t' ≠ t' * y' := h
-  let f := m1Lift p (m1_pow_prime p hp x') (m1_pow_prime p hp y') (m1_pow_prime p hp t')
-    hxy hxt hconj
-  have hfx : f (SemidirectProduct.inl (ofAdd 1, 1)) = x' := by
-    dsimp [f, m1Lift]
-    rw [SemidirectProduct.lift_inl]
-    change cycLift x' _ (ofAdd 1) * cycLift y' _ 1 = x'
-    rw [cycLift_gen, map_one, mul_one]
-  have hfy : f (SemidirectProduct.inl (1, ofAdd 1)) = y' := by
-    dsimp [f, m1Lift]
-    rw [SemidirectProduct.lift_inl]
-    change cycLift x' _ 1 * cycLift y' _ (ofAdd 1) = y'
-    rw [map_one, cycLift_gen, one_mul]
-  have hft : f (SemidirectProduct.inr (ofAdd 1)) = t' := by
-    dsimp [f, m1Lift]
-    simp [cycLift_gen]
-  exact (equivOfSurjective f
-    (surjective_of_generators3 f ⟨_, hfx⟩ ⟨_, hfy⟩ ⟨_, hft⟩
-      (closure_eq_top_of_not_commute p (card_M1 p) hyt))
-    rfl (by rw [card_M1]; exact pow_ne_zero 3 (Fact.out : p.Prime).ne_zero)).symm
-
-private theorem m1Lift_y {H : Type*} [Group H] {x y t : H}
-    (hx : x ^ p = 1) (hy : y ^ p = 1) (ht : t ^ p = 1) (hxy : x * y = y * x)
-    (hxt : t * x = x * t) (hconj : t * y * t⁻¹ = x * y) :
-    m1Lift p hx hy ht hxy hxt hconj (m1y p) = y := by
-  dsimp [m1Lift, m1y]
-  rw [SemidirectProduct.lift_inl]
-  change cycLift x hx 1 * cycLift y hy (ofAdd 1) = y
-  rw [map_one, cycLift_gen, one_mul]
-
-private theorem m1Lift_t {H : Type*} [Group H] {x y t : H}
-    (hx : x ^ p = 1) (hy : y ^ p = 1) (ht : t ^ p = 1) (hxy : x * y = y * x)
-    (hxt : t * x = x * t) (hconj : t * y * t⁻¹ = x * y) :
-    m1Lift p hx hy ht hxy hxt hconj (m1t p) = t := by
-  dsimp [m1Lift, m1t]
-  rw [SemidirectProduct.lift_inr, cycLift_gen]
-
-private theorem m1AutOf_y (hp : 2 < p) (y' t' : M1 p) (h : ¬ Commute y' t') :
-    m1AutOf p hp y' t' h (m1y p) = y' := by
-  dsimp [m1AutOf]
-  rw [equivOfSurjective_symm_apply, m1Lift_y]
-
-private theorem m1AutOf_t (hp : 2 < p) (y' t' : M1 p) (h : ¬ Commute y' t') :
-    m1AutOf p hp y' t' h (m1t p) = t' := by
-  dsimp [m1AutOf]
-  rw [equivOfSurjective_symm_apply, m1Lift_t]
-
-private theorem m1AutOf_bijective (hp : 2 < p) :
-    Function.Bijective (fun q : { q : M1 p × M1 p // ¬ Commute q.1 q.2 } ↦
-      m1AutOf p hp q.val.1 q.val.2 q.property) := by
-  constructor
-  · intro q r he
-    have hy := congrArg (fun e : MulAut (M1 p) ↦ e (m1y p)) he
-    have ht := congrArg (fun e : MulAut (M1 p) ↦ e (m1t p)) he
-    simp only [m1AutOf_y, m1AutOf_t] at hy ht
-    exact Subtype.ext (Prod.ext hy ht)
-  · intro φ
-    have hφ : ¬ Commute (φ (m1y p)) (φ (m1t p)) := by
-      intro hc
-      apply m1y_m1t_not_commute p
-      rw [commute_iff_eq]
-      apply φ.injective
-      simpa [map_mul] using hc.eq
-    refine ⟨⟨(φ (m1y p), φ (m1t p)), hφ⟩, ?_⟩
-    apply MulEquiv.ext
-    intro z
-    have := hom_eq_of_yt p
-      (f := (m1AutOf p hp (φ (m1y p)) (φ (m1t p)) hφ).toMonoidHom)
-      (g := φ.toMonoidHom) (m1AutOf_y p hp _ _ hφ) (m1AutOf_t p hp _ _ hφ)
-    exact DFunLike.congr_fun this z
+/-- An automorphism of `M₁` is determined by the images of `y` and `t`, which can be any two elements that do not
+commute. -/
+private theorem mulAut_M1_bijective (hp : 2 < p) : Function.Bijective
+    (fun φ : MulAut (M1 p) => (⟨(φ (m1y p), φ (m1t p)), fun h => m1_not_commute p (φ.injective (by
+      rw [map_mul, map_mul]; exact h))⟩ :
+        {q : M1 p × M1 p // ¬ Commute q.1 q.2})) := by
+  refine ⟨fun φ ψ h => ?_, fun ⟨⟨y, t⟩, h⟩ => ?_⟩
+  · obtain ⟨hy, ht⟩ := Prod.mk.inj (congrArg Subtype.val h)
+    refine MulEquiv.toMonoidHom_injective (MonoidHom.eq_of_eqOn_dense
+      (closure_eq_top_of_not_commute p (card_M1 p) (m1_not_commute p)) ?_)
+    rintro _ (rfl | rfl)
+    exacts [hy, ht]
+  · obtain ⟨e, hy, ht⟩ := exists_mulEquiv_M1 p (card_M1 p) (m1_pow_prime p hp) h
+    exact ⟨e, Subtype.ext (Prod.ext hy ht)⟩
 
 private def m1Mat (y' t' : M1 p) : Matrix (Fin 2) (Fin 2) (ZMod p) :=
   !![toAdd y'.left.2, toAdd t'.left.2; toAdd y'.right, toAdd t'.right]
@@ -576,7 +247,8 @@ private noncomputable def noncommEquivGL :
   toFun q :=
     (Matrix.GeneralLinearGroup.mkOfDetNeZero (m1Mat p q.val.1 q.val.2) <| by
       rw [m1Mat_det]
-      exact sub_ne_zero.mpr (m1_not_commute_of_coords p q.property),
+      exact sub_ne_zero.mpr fun h => q.property (by
+        rw [m1Mk_eta p q.val.1, m1Mk_eta p q.val.2, m1_coords_commute]; exact h),
       toAdd q.val.1.left.1, toAdd q.val.2.left.1)
   invFun q :=
     ⟨(m1Mk p q.2.1 (q.1 0 0) (q.1 1 0), m1Mk p q.2.2 (q.1 0 1) (q.1 1 1)), by
@@ -601,11 +273,8 @@ private noncomputable def noncommEquivGL :
 /-- `|Aut(M₁)| = p³(p − 1)(p² − 1)` for odd `p` (Thesis Lemma L5). -/
 theorem card_mulAut_M1 (hp : 2 < p) :
     Nat.card (MulAut (M1 p)) = p ^ 3 * (p - 1) * (p ^ 2 - 1) := by
-  have hcard :
-      Nat.card (MulAut (M1 p)) =
-        Nat.card { q : M1 p × M1 p // ¬ Commute q.1 q.2 } :=
-    Nat.card_congr (Equiv.ofBijective _ (m1AutOf_bijective p hp)).symm
-  rw [hcard, Nat.card_congr (noncommEquivGL p), Nat.card_prod, Nat.card_prod, Nat.card_zmod]
+  rw [Nat.card_eq_of_bijective _ (mulAut_M1_bijective p hp), Nat.card_congr (noncommEquivGL p), Nat.card_prod,
+    Nat.card_prod, Nat.card_zmod]
   have hGL : Nat.card (Matrix.GeneralLinearGroup (Fin 2) (ZMod p)) =
       (p ^ 2 - 1) * (p ^ 2 - p) := by
     rw [Matrix.card_GL_field, Fin.prod_univ_two]

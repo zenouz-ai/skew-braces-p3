@@ -98,10 +98,11 @@ theorem isNilpotent_sub_one {V : Type*} [AddCommGroup V] {p n k : ℕ} (hp : p.P
     exact card_nsmul_eq_zero'
   exact ⟨p ^ k * n, by rw [pow_mul, hpow, (Nat.cast_commute p _).mul_pow, hpn, zero_mul]⟩
 
-/-- **Proposition 2.4 for abelian `(B, +)`.** In a skew brace of order `pⁿ`, `n < p`, with abelian additive group,
-every element has the same order in both groups. -/
-theorem orderOf_circElem {N : Type*} [CommGroup N] {p n : ℕ} (hp : p.Prime) (hn : n < p)
-    (hcard : Nat.card N = p ^ n) (S : SkewBrace N) (a : CircElem S) : orderOf a = orderOf a.val := by
+/-- In a skew brace of order `pⁿ`, `n < p`, with abelian additive group, the `pᵏ`-th power of `a` for `∘` is the image of
+the `pᵏ`-th multiple of `a` under an injective endomorphism of `(B, +)`. -/
+theorem exists_circ_pow_eq {N : Type*} [CommGroup N] {p n : ℕ} (hp : p.Prime) (hn : n < p)
+    (hcard : Nat.card N = p ^ n) (S : SkewBrace N) (a : CircElem S) (k : ℕ) :
+    ∃ u : N →* N, Function.Injective u ∧ (a ^ p ^ k).val = u (a.val ^ p ^ k) := by
   have hpow : ∀ m : ℕ, S.holEmbedding (a ^ m).val = S.holEmbedding a.val ^ m := fun m =>
     congrArg Subtype.val (map_pow S.circHom a m)
   have hcirc : Nat.card (CircElem S) = p ^ n :=
@@ -120,24 +121,32 @@ theorem orderOf_circElem {N : Type*} [CommGroup N] {p n : ℕ} (hp : p.Prime) (h
   have hf : f ^ p ^ n = 1 := AddMonoidHom.ext fun x => (hiter _ x.toMul).trans (by rw [hα]; rfl)
   have hcard' : Nat.card (Additive N) = p ^ n := hcard
   have hd := pow_eq_zero_of_card hp hcard' (isNilpotent_sub_one hp hcard' hf)
-  -- a power of `a` in the second group is an invertible image of the same power in the first
+  obtain ⟨u, hu, hsum⟩ := exists_isUnit_geom_sum hp hn hd k
+  rw [sub_add_cancel, (Nat.cast_commute _ u).eq] at hsum
+  have hleft : Additive.ofMul (a ^ p ^ k).val = u (Additive.ofMul (a.val ^ p ^ k)) := by
+    have h := congrArg SemidirectProduct.left (hpow (p ^ k))
+    rw [hol_pow_left] at h
+    have h2 := DFunLike.congr_fun hsum (Additive.ofMul a.val)
+    have h3 : (∑ i ∈ range (p ^ k), f ^ i) (Additive.ofMul a.val) =
+        ∑ i ∈ range (p ^ k), (f ^ i) (Additive.ofMul a.val) :=
+      map_sum (AddMonoidHom.eval (Additive.ofMul a.val) :
+        (Additive N →+ Additive N) →+ Additive N) (fun i => f ^ i) _
+    refine (congrArg Additive.ofMul h).trans (Eq.trans ?_ (h3.symm.trans h2))
+    exact (ofMul_prod _ _).trans (Finset.sum_congr rfl fun i _ => (hiter i a.val).symm)
+  have hinj : Function.Injective u := by
+    obtain ⟨v, hv⟩ := hu.exists_left_inv
+    exact Function.LeftInverse.injective (g := v) fun x => DFunLike.congr_fun hv x
+  exact ⟨AddMonoidHom.toMultiplicative u, hinj, hleft⟩
+
+/-- **Proposition 2.4 for abelian `(B, +)`.** In a skew brace of order `pⁿ`, `n < p`, with abelian additive group,
+every element has the same order in both groups. -/
+theorem orderOf_circElem {N : Type*} [CommGroup N] {p n : ℕ} (hp : p.Prime) (hn : n < p)
+    (hcard : Nat.card N = p ^ n) (S : SkewBrace N) (a : CircElem S) : orderOf a = orderOf a.val := by
+  have hcirc : Nat.card (CircElem S) = p ^ n :=
+    (Nat.card_congr ⟨CircElem.val, CircElem.mk, fun _ => rfl, fun _ => rfl⟩).trans hcard
   have key : ∀ k : ℕ, a ^ p ^ k = 1 ↔ a.val ^ p ^ k = 1 := fun k => by
-    obtain ⟨u, hu, hsum⟩ := exists_isUnit_geom_sum hp hn hd k
-    rw [sub_add_cancel, (Nat.cast_commute _ u).eq] at hsum
-    have hleft : Additive.ofMul (a ^ p ^ k).val = u (Additive.ofMul (a.val ^ p ^ k)) := by
-      have h := congrArg SemidirectProduct.left (hpow (p ^ k))
-      rw [hol_pow_left] at h
-      have h2 := DFunLike.congr_fun hsum (Additive.ofMul a.val)
-      have h3 : (∑ i ∈ range (p ^ k), f ^ i) (Additive.ofMul a.val) =
-          ∑ i ∈ range (p ^ k), (f ^ i) (Additive.ofMul a.val) :=
-        map_sum (AddMonoidHom.eval (Additive.ofMul a.val) :
-          (Additive N →+ Additive N) →+ Additive N) (fun i => f ^ i) _
-      refine (congrArg Additive.ofMul h).trans (Eq.trans ?_ (h3.symm.trans h2))
-      exact (ofMul_prod _ _).trans (Finset.sum_congr rfl fun i _ => (hiter i a.val).symm)
-    have hinj : Function.Injective u := by
-      obtain ⟨v, hv⟩ := hu.exists_left_inv
-      exact Function.LeftInverse.injective (g := v) fun x => DFunLike.congr_fun hv x
-    rw [← (map_eq_zero_iff u hinj).trans ofMul_eq_zero, ← hleft, ofMul_eq_zero, ← S.circOne_eq_one]
+    obtain ⟨u, hinj, hu⟩ := exists_circ_pow_eq hp hn hcard S a k
+    rw [← map_eq_one_iff u hinj, ← hu, ← S.circOne_eq_one]
     exact CircElem.ext_iff
   obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow hp).mp (hcirc ▸ orderOf_dvd_natCard a)
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp).mp (hcard ▸ orderOf_dvd_natCard a.val)
