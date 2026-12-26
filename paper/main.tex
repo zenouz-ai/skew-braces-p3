@@ -629,88 +629,55 @@ and $\et(G,M_2)=e(G,M_2)=0$ for every other group $G$.
 \lean{eTilde_Cp2xCp_M2,eTilde_M2_M2,hgs_Cp2xCp_M2,hgs_M2_M2,eTilde_eq_zero_M2,hgsCount_eq_zero_M2}
 \end{theorem}
 
-We do not start again from the beginning. The idea is that $M_2$ and $\Cpp$ can be put on the same set, so that their holomorphs almost agree. Concretely, let $N^+$ be abelian, and let $*$ be the non-abelian addition $u*v=u+v+\frac12\omega(u,v)$ on the same set, where $\omega$ is its commutator. Then
-$u*v=u+D_u(v)$, where $D_u(v)=v+\frac12\omega(u,v)$ is an automorphism of $N^+$. So the left translations of $*$ are contained in $\Hol(N^+)$. An automorphism of $*$ preserves the commutator $\omega$, and so also $u+v=u*v-\frac12\omega(u,v)$. So the automorphisms of $*$ are contained in $\Hol(N^+)$ too. Hence a regular subgroup for $*$ is also a regular subgroup of $\Hol(N^+)$, and these are known from Section~\ref{sec:mixed}. Only the notion of isomorphism
-changes, because fewer automorphisms preserve $*$. So there are more orbits, and we have to count again.
+We do not start again from the beginning, because $M_2$ and $\Cpp$ can be put on the same set. The proof has three steps.
+\begin{enumerate}[leftmargin=2em]
+\item We write the product of $M_2$ as the addition of $\Cpp$ plus half of a commutator. Then the holomorphs of $M_2$ and of $\Cpp$ have the same regular subgroups (Lemma~\ref{lem:transport} and Proposition~\ref{prop:M2transport}). We know them from Section~\ref{sec:mixed}, so this gives $e'$ and $e$.
+\item For $\et$ we need orbits. Fewer automorphisms preserve the product of $M_2$ than the addition of $\Cpp$. So an orbit of Section~\ref{sec:mixed} can split into several orbits, and we have to see into how many.
+\item The number $\delta=c-s$, which measures the commutator of $\circ$, answers this. The automorphisms of $\Cpp$ can rescale $\delta$, and those of $M_2$ cannot. We show that for each of the $p$ values of $\delta$ there are equally many orbits (Proposition~\ref{prop:M2orbits}).
+\end{enumerate}
 
-Two general lemmas make this precise. Both are used again for $M_1$. The first transports regular subgroups to a second group
-structure on the same set.
+\subsection{Two additions on one set}
+We treat $M_2$ and $M_1$ together, since the same lemma is needed in Section~\ref{sec:M1}. Let $N^+$ be one of the groups $\Cpp$ and $C_p^3$, written additively. In the first case let $z_0=pe_1$. In the second case let $z_0=(1;0,0)$, where we write the elements of $\F^3$ as $(z;x,y)$. Let $Z=\langle z_0\rangle$. In both cases an element $u$ has a class $(x,y)\in\F^2=N^+/Z$. For $u,u'$ with classes $(x,y)$, $(x',y')$ put
+\begin{equation}\label{eq:star}
+\omega(u,u')=yx'-xy'\in\F,\qquad u*u'=u+u'+\tfrac12\,\omega(u,u')\,z_0 .
+\end{equation}
 
-\begin{lemma}[Transport]\label{lem:transport}
-Let $N$ and $N^+$ be finite groups, with $N^+$ written additively. Suppose that there are a bijection $\theta:N\to N^+$, a map
-$D:N\to\Aut(N^+)$, a subgroup $A\le\Aut(N^+)$ and an isomorphism $\psi:A\to\Aut(N)$ such that, for all $u,v\in N$ and $\beta\in A$,
-\[
-\theta(uv)=\theta(u)+D_u\theta(v),\qquad \theta(\psi(\beta)(u))=\beta(\theta(u)),\qquad D_u\in A .
-\]
-Then $[u,\psi(\beta)]\mapsto[\theta(u),D_u\beta]$ is an isomorphism $\Hol(N)\to N^+\rtimes A$. It matches regular subgroups with
-regular subgroups, and conjugation by $\psi(\beta)$ with conjugation by $\beta$.
+\begin{lemma}[Two additions]\label{lem:transport}
+Let $p$ be odd.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $(N^+,*)$ is a group. It is isomorphic to $M_2$ if $N^+=\Cpp$, and to $M_1$ if $N^+=C_p^3$.
+\item Its automorphism group is the group $K$ of all $\alpha\in\Aut(N^+)$ with $\alpha(Z)=Z$ for which the factor $e$ in $\alpha(z_0)=e\,z_0$ is equal to the determinant of $\alpha$ on $N^+/Z$.
+\item $\Hol(N^+,*)$ and $N^+\rtimes K$ are the same group of permutations of the set $N^+$.
+\end{enumerate}
 \lean{exists_holTransport,exists_regSubTransport}
 \end{lemma}
 \begin{proof}
-Call the map $\Phi$. For $h=[u,\psi(\beta)]$ and $v\in N$ the hypotheses give
-\begin{equation}\label{eq:transport}
-\Phi(h)\cdot\theta(v)=\theta(u)+D_u\beta\theta(v)=\theta(u)+D_u\theta(\psi(\beta)(v))=\theta\bigl(u\,\psi(\beta)(v)\bigr)=\theta(h\cdot v).
+(i) The map $\omega$ is additive in each variable, and it is $0$ if one argument is in $Z$. So both ways to multiply $u,v,w$ give $u+v+w+\frac12(\omega(u,v)+\omega(u,w)+\omega(v,w))z_0$. As $\omega(u,u)=0$, the multiples $ku$ are the same for $*$ and for $+$. So $*$ is a group operation, with the exponent of $N^+$. We have
+\begin{equation}\label{eq:starcomm}
+u*v=v*u+\omega(u,v)\,z_0,
 \end{equation}
-A holomorph acts faithfully, so $\Phi$ is an injective homomorphism. Its image lies in $N^+\rtimes A$, because $D_u\in A$. It is all
-of $N^+\rtimes A$: the element $[w,\gamma]$ is the image of $[u,\psi(D_u^{-1}\gamma)]$, where $\theta(u)=w$.
+so the commutator of $u$ and $v$ is $\omega(u,v)z_0$, and $*$ is not commutative. There is only one non-abelian group of order $p^3$ with exponent $p^2$, namely $M_2$, and only one with exponent $p$, namely $M_1$.
 
-By \eqref{eq:transport}, a subgroup $H$ acts regularly on $N$ exactly when $\Phi(H)$ acts regularly on $N^+$. The first hypothesis
-with $u=v=1$ gives $\theta(1)=0$, and then with $u=1$ it gives $D_1=1$. So $\Phi[1,\psi(\beta)]=[0,\beta]$. As $\Phi$ is an isomorphism, it
-carries conjugation by $[1,\psi(\beta)]$ to conjugation by $[0,\beta]$.
+(ii) Let $\alpha$ be an automorphism of $*$. It maps commutators to commutators, so $\alpha(Z)=Z$ and $\alpha(\omega(u,v)z_0)=\omega(\alpha(u),\alpha(v))z_0$. As $u+v=u*v-\frac12\omega(u,v)z_0$, the map $\alpha$ also preserves $+$. Conversely, let $\alpha\in\Aut(N^+)$ with $\alpha(Z)=Z$. It multiplies $\omega$ by its determinant on $N^+/Z$, and it multiplies $z_0$ by $e$. By \eqref{eq:star} it preserves $*$ exactly when these factors agree.
+
+(iii) For $u\in N^+$ let $D_u(v)=v+\frac12\omega(u,v)z_0$. This is an automorphism of $N^+$. It is the identity on $Z$ and on $N^+/Z$, so $D_u\in K$. By \eqref{eq:star}, $u*v=u+D_u(v)$. An element of $\Hol(N^+,*)$ is a map $v\mapsto u*\beta(v)=u+D_u\beta(v)$ with $\beta\in K$. This is the element $[u,D_u\beta]$ of $N^+\rtimes K$. For fixed $u$, both $\beta$ and $D_u\beta$ run through all of $K$, so the two groups are equal.
 \end{proof}
 
-The second lemma compares two equivalence relations on the same set. In the application, $\sim$ is conjugacy under the larger group $\Aut(N^+)$, $\approx$ is conjugacy under the smaller group, and $\delta=c-s$. The larger group can rescale $\delta$, and the smaller one cannot. The lemma says that then each value of $\delta$ contributes
-the same number of classes.
-
-\begin{lemma}[Counting]\label{lem:count}
-Let $X$ be a finite set with a map $\delta:X\to\F$ and equivalence relations $\sim$ and $\approx$, such that
-\begin{enumerate}[label=\textup{(\roman*)}]
-\item $x\approx y$ implies $\delta(x)=\delta(y)$, and if $\delta(x)=\delta(y)\neq0$, then $x\approx y$ exactly when $x\sim y$;
-\item if $\delta(x)\ne0$ and $d\neq0$, then $\delta(y)=d$ for some $y\sim x$;
-\item for each $d\in\F$ there is a bijection $\tau_d:X\to X$ that preserves $\approx$ in both directions and satisfies $\delta(\tau_d(x))=\delta(x)+d$.
-\end{enumerate}
-Let $\kappa$ be the number of $\sim$-classes on $\{\delta\ne0\}$. Then for every $d\in\F$, including $d=0$, the set $\{\delta=d\}$ has
-exactly $\kappa$ classes for $\approx$. Hence the set $\{\delta\neq0\}$ has $(p-1)\kappa$ classes for $\approx$.
-\lean{card_quot_fiber,card_quot_ne_zero}
-\end{lemma}
-\begin{proof}
-Let $d\ne0$. Send the $\approx$-class of an element of $\{\delta=d\}$ to its $\sim$-class. By (i) this is well defined and injective, and by
-(ii) it is onto the set of $\sim$-classes on $\{\delta\ne0\}$. For $d=0$, the bijection $\tau_1$ maps $\{\delta=0\}$ onto $\{\delta=1\}$ and
-matches the classes of $\approx$. The last statement follows, because $\delta$ is constant on the classes of $\approx$.
-\end{proof}
+Whether a group of permutations is regular does not depend on how we write its elements. So by (iii) the two holomorphs have the same regular subgroups, as long as these lie in $N^+\rtimes K$.
 
 \subsection{The classification}
-Write $N^+=\Z/p^2\times\Z/p$ for the group of Section~\ref{sec:mixed}, and use the notation of that section for its automorphisms.
-Let $K\le\Aut(N^+)$ be the subgroup of the automorphisms \eqref{eq:aut} with $n=1$. It has order $p^3(p-1)$ and contains $P$.
+Now let $N^+=\Cpp$, with the notation of Section~\ref{sec:mixed}, and let $M_2$ be the group $(N^+,*)$. An automorphism \eqref{eq:aut} multiplies $z_0=pe_1$ by $l$, and it has determinant $ln$ on $N^+/Z$. So
+\[
+K=\Aut(M_2)\ \text{ is the group of the automorphisms \eqref{eq:aut} with } n=1,
+\]
+and it contains $P$.
 
 \begin{proposition}\label{prop:M2transport}
-For every group $G$ there is a bijection from the regular subgroups of $\Hol(M_2)$ isomorphic to $G$ to the regular subgroups of
-$\Hol(N^+)$ isomorphic to $G$. Two subgroups of $\Hol(M_2)$ are conjugate under $\Aut(M_2)$ exactly when their images are conjugate
-under $K$. \lean{exists_regSub_M2_equiv}
+The regular subgroups of $\Hol(M_2)$ are the regular subgroups of $\Hol(N^+)$. Two of them are conjugate under $\Aut(M_2)$ exactly when they are conjugate under $K$.
+\lean{exists_regSub_M2_equiv}
 \end{proposition}
 \begin{proof}
-We apply Lemma~\ref{lem:transport} with $N=M_2$ and $A=K$. The relation $\tau\sigma=\sigma^{1+p}\tau$ gives
-\begin{equation}\label{eq:M2mul}
-\sigma^X\tau^y\cdot\sigma^{X'}\tau^{y'}=\sigma^{X+X'+pyX'}\tau^{y+y'}.
-\end{equation}
-Write $x=X\bmod p$. For $u=\sigma^X\tau^y$ put
-\[
-\theta(u)=Xe_1-\tfrac12xy\,pe_1+y\,e_2,\qquad D_u=\bigl(\tfrac y2,\;0,\;-\tfrac x2\bigr)\in P\le K .
-\]
-The map $\theta$ is a bijection. By \eqref{eq:act} and \eqref{eq:M2mul}, the equation $\theta(uu')=\theta(u)+D_u\theta(u')$ amounts to
-\[
-yx'-\tfrac12(x+x')(y+y')=-\tfrac12xy-\tfrac12x'y'+\tfrac12(yx'-xy')\quad\text{in }\F,
-\]
-which is true. So $\theta$ carries the product of $M_2$ to the operation
-\[
-v*v'=v+v'+\tfrac12\,\omega(v,v')\,pe_1,\qquad \omega(v,v')=v_2v'_1-v_1v'_2 .
-\]
-An automorphism \eqref{eq:aut} multiplies $\omega$ by its determinant $ln$, and it multiplies $pe_1$ by $l$. If $n=1$, these factors agree. So
-every $\beta\in K$ preserves $*$, and $\psi(\beta)=\theta^{-1}\beta\theta$ is an automorphism of $M_2$. The homomorphism
-$\psi:K\to\Aut(M_2)$ is injective, and it is onto because $|K|=p^3(p-1)=|\Aut(M_2)|$.
-
-Lemma~\ref{lem:transport} now gives the statement for the regular subgroups of $\Hol(N^+)$ that lie in $N^+\rtimes K$. These are all of
-them, because every regular subgroup lies in $N^+\rtimes P$ by Lemma~\ref{lem:sylow}.
+By Lemma~\ref{lem:sylow}, every regular subgroup of $\Hol(N^+)$ lies in $N^+\rtimes P$, and so in $N^+\rtimes K=\Hol(M_2)$. The second statement holds because $\Aut(M_2)=K$.
 \end{proof}
 
 By Corollary~\ref{cor:eprime} we get $e'(\Cpp,M_2)=(2p-1)p^2$ and $e'(M_2,M_2)=(2p-1)(p-1)p^2$, and $e'(G,M_2)=0$ for every other
@@ -718,37 +685,40 @@ $G$. \lean{ePrime_M2} Together with Theorem~\ref{thm:byott} and $|\Aut(\Cpp)|=(p
 Theorem~\ref{thm:M2}, and that $\et(G,M_2)=0$ for every other $G$.
 
 \subsection{Counting the orbits}
-By Theorem~\ref{thm:family} the regular subgroups of $\Hol(N^+)$ correspond to the set $X$ of all $(a,b,c,s,t)\in\F^5$ with $bt=0$. For
-$q,q'\in X$ write $q\sim q'$ if the two subgroups are conjugate under $\Aut(N^+)$, and $q\approx q'$ if they are conjugate under $K$.
+The regular subgroups are the $H(a,b,c,s,t)$ of Theorem~\ref{thm:family}. Put $\delta=c-s$. By \eqref{eq:inv}, the automorphism \eqref{eq:aut} divides $\delta$ by $n$. So conjugation by $K$ does not change $\delta$.
 
 \begin{proposition}\label{prop:M2orbits}
-There are $4p+1$ classes of $\approx$ with $c=s$, and $(p-1)(4p+1)$ classes with $c\neq s$.
-\lean{card_m2Orbits_of_eq,card_m2Orbits_of_ne}
+For each $d\in\F$, the regular subgroups with $\delta=d$ form $4p+1$ orbits under $K$. So there are $4p+1$ orbits with $c=s$, and $(p-1)(4p+1)$ orbits with $c\neq s$.
+\lean{card_m2Orbits_of_eq,card_m2Orbits_of_ne,card_quot_fiber,card_quot_ne_zero}
 \end{proposition}
 \begin{proof}
-We check the hypotheses of Lemma~\ref{lem:count} for $\delta=c-s$. By \eqref{eq:inv}, the automorphism \eqref{eq:aut} divides $\delta$ by $n$.
-\begin{enumerate}[label=\textup{(\roman*)}]
-\item Automorphisms in $K$ have $n=1$, so they do not change $\delta$. Conversely, if an automorphism takes $q$ to $q'$ and
-$\delta(q)=\delta(q')\neq0$, then $n=1$, so it is in $K$.
-\item Take $l=1$, $r=m=0$ and $n=\delta(q)/d$.
-\item Put
-\begin{equation}\label{eq:twist}
-\tau_d(a,b,c,s,t)=\Bigl(a+\frac{bd}2,\;b,\;c+\frac d2,\;s-\frac d2,\;t\Bigr).
-\end{equation}
-This is a bijection of $X$ with inverse $\tau_{-d}$, and it adds $d$ to $\delta$. (On skew braces, $\tau_d$ keeps $+$ and adds $\frac d2(xy''-yx'')\,pe_1$ to $u\circ v$, where $(x,y)$ and $(x'',y'')$ are the classes of $u$ and $\lambda_u(v)$.) We show that it commutes with \eqref{eq:conj} when $n=1$.
-This is clear for $b$, $c$, $s$ and $t$. In the formula for $a'$ the sum $c+s$ does not change. Replacing $a$ by $a+\frac{bd}2$ and
-$c-s$ by $c-s+d$ adds
+\emph{The case $d\neq0$.} By Theorem~\ref{thm:orbits} there are $4p+1$ orbits of $\Aut(N^+)$ with $\delta\neq0$. We show that each of them contains exactly one orbit of $K$ with $\delta=d$. It contains a subgroup with $\delta=d$, because we can rescale $\delta$ by the choice of $n$. If it contains two such subgroups, then an automorphism $\alpha$ takes one to the other. It divides $\delta=d\neq0$ by $n$ and does not change it. So $n=1$ and $\alpha\in K$.
+
+\emph{The case $d=0$.} The argument above fails, because now $\alpha$ can have any $n$. Instead, we give a bijection from the subgroups with $\delta=0$ to those with $\delta=1$ that respects conjugation by $K$. The idea is to keep $+$ and to add a multiple of $\omega$ to $\circ$. For $d\in\F$ and $H=\{[u,\lambda_u]\}$ put
 \[
-\frac{bd}{2l}+\frac{bd}{2l}\Bigl(\frac1l-1\Bigr)=\frac{bd}{2l^2}=\frac{b'd}2
+\tau_d(H)=\{[u,\lambda'_u]\},\qquad \lambda'_u(v)=\lambda_u(v)-\tfrac d2\,\omega\bigl(u,\lambda_u(v)\bigr)\,pe_1 .
 \]
-to $a'$, as required. \lean{twistParam_val,twistParam_conjParam}
-\end{enumerate}
-By Theorem~\ref{thm:orbits}, there are $\kappa=4p+1$ classes of $\sim$ with $c\ne s$. Lemma~\ref{lem:count} gives the result.
+\begin{itemize}
+\item \emph{This is again a regular subgroup.} Every $\lambda_u$ is the identity on $Z$ and has determinant $1$ on $N^+/Z$, so $\omega(\lambda_u(v),\lambda_u(w))=\omega(v,w)$. Hence
+\[
+\lambda'_u\lambda'_v(w)=\lambda_u\lambda_v(w)-\tfrac d2\,\omega\bigl(u+\lambda_u(v),\,\lambda_u\lambda_v(w)\bigr)\,pe_1=\lambda'_{u\circ v}(w).
+\]
+The points $u\circ v$ and $u+\lambda'_u(v)$ differ by an element of $Z$. As $\lambda_u$ and $\omega(u,\cdot)$ depend only on the class of $u$, so does $\lambda'_u$. So $\lambda'_u\lambda'_v=\lambda'_{u+\lambda'_u(v)}$, as required.
+\item \emph{It adds $d$ to $\delta$.} The values of $\lambda'$ at $e_1$ and $e_2$ give the new parameters:
+\begin{equation}\label{eq:twist}
+\tau_d:\ (a,b,c,s,t)\mapsto\Bigl(a+\frac{bd}2,\;b,\;c+\frac d2,\;s-\frac d2,\;t\Bigr).
+\end{equation}
+\item \emph{It is a bijection}, with inverse $\tau_{-d}$.
+\item \emph{It commutes with conjugation by $K$.} By Lemma~\ref{lem:transport}(ii), the elements of $K$ preserve $+$ and the map $(u,v)\mapsto\omega(u,v)\,pe_1$, and nothing else is used to define $\tau_d$. \lean{twistParam_val,twistParam_conjParam}
+\end{itemize}
+So $\tau_1$ gives a bijection from the orbits of $K$ with $\delta=0$ to those with $\delta=1$, and there are $4p+1$ of the latter.
 \end{proof}
 
 By Proposition~\ref{prop:types}, the subgroups with $c=s$ are isomorphic to $\Cpp$ and those with $c\neq s$ to $M_2$. So
 Propositions~\ref{prop:M2transport} and~\ref{prop:M2orbits} give $\et(\Cpp,M_2)=4p+1$ and $\et(M_2,M_2)=(p-1)(4p+1)=4p^2-3p-1$. This
 completes the proof of Theorem~\ref{thm:M2}.
+
+The proof also shows why $4p+1$ appears both here and in Theorem~\ref{thm:mixed}: the skew braces with groups $(\Cpp,M_2)$ and those with groups $(M_2,\Cpp)$ are matched through the subgroups with $\delta=1$. This is a first sign of the symmetry that we explain in Section~\ref{sec:duality}.
 
 \section{Additive group \texorpdfstring{$C_p^3$}{C(p)3}}\label{sec:elem}
 
@@ -1057,36 +1027,23 @@ and $\et(G,M_1)=e(G,M_1)=0$ for every other group $G$.
 \lean{eTilde_CpCubed_M1,eTilde_M1_M1,hgs_CpCubed_M1,hgs_M1_M1,eTilde_eq_zero_M1,hgsCount_eq_zero_M1}
 \end{theorem}
 
-As in Section~\ref{sec:M2}, we put $M_1$ and $C_p^3$ on the same set and use the transport lemma. This leads back to the two families of Theorem~\ref{thm:families}. The new point is that the line $Z$ is now special, because it is the centre of the additive group. Let $K$ be the group of the linear maps that come from automorphisms of $M_1$. We have to distinguish the regular subgroups that fix $Z$, and so contain the translations by $Z$, from the others. The first are
+As in Section~\ref{sec:M2}, we put $M_1$ and $C_p^3$ on the same set and use Lemma~\ref{lem:transport}. This leads back to the two families of Theorem~\ref{thm:families}. The new point is that the line $Z$ is now special, because it is the centre of the additive group. Let $K$ be the group of the linear maps that come from automorphisms of $M_1$. We have to distinguish the regular subgroups that fix $Z$, and so contain the translations by $Z$, from the others. The first are
 the $K$-conjugates of family (I), and the others are the $K$-conjugates of family (II).
 
 \subsection{The classification}
-We keep the notation of Section~\ref{sec:elem}. Let $K\le\GL_3(\F)$ be the subgroup of the maps \eqref{eq:stab} with $e=\det X$. Since
-$(A,B,C)\in P$ is the map with $X=\begin{pmatrix}1&0\\B&1\end{pmatrix}$, $f_1=A$, $f_2=C$ and $e=1$, we have $P\le K$.
-\lean{mem_autM1Lin,triAut_mem_autM1Lin}
-
-\begin{proposition}\label{prop:M1transport}
-Let $p$ be odd. For every group $G$ there is a bijection from the regular subgroups of $\Hol(M_1)$ isomorphic to $G$ to the regular subgroups of
-$V\rtimes K$ isomorphic to $G$. Two subgroups of $\Hol(M_1)$ are conjugate under $\Aut(M_1)$ exactly when their images are conjugate under $K$.
-\lean{exists_regSub_M1_equiv}
-\end{proposition}
-\begin{proof}
-We apply Lemma~\ref{lem:transport} with $N=M_1$ and $A=K$. The group $M_1$ is generated by $\rho,\sigma,\tau$ of order $p$, with $\rho$ central and
-$\tau\sigma=\rho\sigma\tau$. So
-\[
-\rho^z\sigma^x\tau^y\cdot\rho^{z'}\sigma^{x'}\tau^{y'}=\rho^{z+z'+yx'}\sigma^{x+x'}\tau^{y+y'}.
-\]
-For $u=\rho^z\sigma^x\tau^y$ put
-\[
-\theta(u)=\bigl(z-\tfrac12xy;\,x,\,y\bigr),\qquad D_u=\bigl(\tfrac y2,\;0,\;-\tfrac x2\bigr)\in P\le K .
-\]
-As in the proof of Proposition~\ref{prop:M2transport}, $\theta(uu')=\theta(u)+D_u\theta(u')$, and $\theta$ carries the product of $M_1$ to the operation
+We keep the notation of Section~\ref{sec:elem}, and let $M_1$ be the group $(V,*)$ of Lemma~\ref{lem:transport}, that is,
 \[
 v*v'=v+v'+\tfrac12(yx'-xy')\,\rho .
 \]
-A map \eqref{eq:stab} multiplies the form $yx'-xy'$ by $\det X$, and $\rho$ by $e$. If $e=\det X$, these factors agree. So every $\beta\in K$ preserves $*$, and
-$\psi(\beta)=\theta^{-1}\beta\theta$ is an automorphism of $M_1$. The homomorphism $\psi:K\to\Aut(M_1)$ is injective, and it is onto because
-$|K|=p^2\,|\GL_2(\F)|=p^3(p-1)(p^2-1)=|\Aut(M_1)|$. \lean{card_mulAut_M1}
+A linear map \eqref{eq:stab} multiplies $\rho$ by $e$, and it has determinant $\det X$ on $V/Z$. So $K=\Aut(M_1)$ is the group of the maps \eqref{eq:stab} with $e=\det X$. It contains $P$, because the elements of $P$ have $e=\det X=1$.
+\lean{mem_autM1Lin,triAut_mem_autM1Lin,card_mulAut_M1}
+
+\begin{proposition}\label{prop:M1transport}
+Let $p$ be odd. The regular subgroups of $\Hol(M_1)$ are the regular subgroups of $\Hol(V)$ that lie in $V\rtimes K$. Two of them are conjugate under $\Aut(M_1)$ exactly when they are conjugate under $K$.
+\lean{exists_regSub_M1_equiv}
+\end{proposition}
+\begin{proof}
+This is Lemma~\ref{lem:transport}(ii) and (iii). In contrast to Proposition~\ref{prop:M2transport}, not every regular subgroup of $\Hol(V)$ lies in $V\rtimes K$, because $P$ is not normal in $\GL_3(\F)$.
 \end{proof}
 
 \begin{proposition}\label{prop:M1fam}
@@ -1138,23 +1095,11 @@ Under $K$, family \textup{(I)} has $2p+1$ classes with $c=s$ and $(p-1)(2p+1)$ c
 \lean{card_famOneOrbitsA_of_eq,card_famOneOrbitsA_of_ne}
 \end{proposition}
 \begin{proof}
-Let $\mathcal Q$ be the set of all $(a,b,c,s,t)\in\F^5$ with $bt=0$. For $q,q'\in\mathcal Q$ write $q\sim q'$ if the two members of family (I) are conjugate by a map
-\eqref{eq:stab}, and $q\approx q'$ if they are conjugate under $K$. We check the hypotheses of Lemma~\ref{lem:count} for $\delta=c-s$. By
-Lemma~\ref{lem:elemconj}, a map \eqref{eq:stab} multiplies $\delta$ by $e/\det X$.
-\begin{enumerate}[label=\textup{(\roman*)}]
-\item Maps in $K$ have $e=\det X$, so they do not change $\delta$. Conversely, if a map \eqref{eq:stab} takes $q$ to $q'$ and $\delta(q)=\delta(q')\neq0$,
-then $e=\det X$, so it is in $K$.
-\item Take $X=1$, $f_1=f_2=0$ and $e=d/\delta(q)$.
-\item Let $\tau_d$ be the bijection \eqref{eq:twist} of $\mathcal Q$, which adds $d$ to $\delta$. We show that it commutes with the formulas of
-Lemma~\ref{lem:elemconj} when $e=\det X$. If $b=0$, it adds $\frac d2J$ to $D$, where $J=\begin{pmatrix}0&1\\-1&0\end{pmatrix}$, and
-$(\det X)\,X^{-\mathsf T}JX^{-1}=J$. If $b\neq0$, then $e=ln$, so $c'=c$ and $s'=s$. In the formula for $a'$ the sum $c+s$ does not change,
-and the other terms add
-\[
-\frac nl\Bigl(\frac{bd}2+\frac{bd}2\Bigl(\frac1l-1\Bigr)\Bigr)=\frac{bnd}{2l^2}=\frac{b'd}2 ,
-\]
-as required. \lean{famOneConjA_twistParam}
-\end{enumerate}
-By the proof of Theorem~\ref{thm:elemorbits}, there are $2p+1$ classes of $\sim$ with $c\neq s$. Lemma~\ref{lem:count} gives the result.
+We argue as for Proposition~\ref{prop:M2orbits}. Put $\delta=c-s$. By Lemma~\ref{lem:elemconj}, a map \eqref{eq:stab} multiplies $\delta$ by $e/\det X$. So the maps in $K$ do not change $\delta$. By the proof of Theorem~\ref{thm:elemorbits}, the members of family (I) with $\delta\neq0$ form $2p+1$ classes under the maps \eqref{eq:stab}.
+
+Let $d\neq0$. Each of these classes contains a member with $\delta=d$: take $X=1$, $f_1=f_2=0$ and a suitable $e$. If a map \eqref{eq:stab} takes one member with $\delta=d$ to another, then $e=\det X$, so it is in $K$. Hence there are $2p+1$ classes under $K$ with $\delta=d$.
+
+For $d=0$ we use $\tau_1$ again, with $\rho$ in place of $pe_1$. As in Section~\ref{sec:M2}, every $\lambda_u$ in family (I) is the identity on $Z$, has determinant $1$ on $V/Z$, and depends only on the class of $u$. So $\tau_d(H)$ is a regular subgroup. It lies in $V\rtimes P$ and contains $[\rho,1]$, so it is in family (I), with the parameters \eqref{eq:twist}. The elements of $K$ preserve $+$ and $(u,v)\mapsto\omega(u,v)\rho$, so $\tau_d$ commutes with conjugation by $K$. \lean{famOneConjA_twistParam} Hence there are as many classes with $\delta=0$ as with $\delta=1$.
 \end{proof}
 
 \begin{proposition}\label{prop:M1two}
@@ -1195,11 +1140,11 @@ $\et(M_1,M_1)=(p-1)(2p+1)+4=2p^2-p+3$.
 
 \section{The symmetry of the tables}\label{sec:duality}
 
-We prove Theorem~\ref{thm:duality}, derive the formula for $e$ from it, and show where the symmetry stops.
+We prove Theorem~\ref{thm:duality}, derive the formula for $e$ from it, and show where the symmetry stops. Section~\ref{sec:pairs} describes which groups are exchanged, and Section~\ref{sec:coh} explains the same in the language of cohomology. A reader who wants only the proof needs Lemmas~\ref{lem:twist} and~\ref{lem:Zann} and Proposition~\ref{prop:form}: we can change the addition by a form, the form lives on a quotient of order $p^2$, and exactly one form exchanges the two groups.
 
 \subsection{Pairs of groups}\label{sec:pairs}
 We first explain which groups are exchanged. Let $p$ be odd, and let $E$ be a non-cyclic group of order $p^3$, written additively. It has a central subgroup $Z$ of order $p$ with $E/Z\cong C_p^2$. Two maps describe $E$: the power map $\pi:E/Z\to Z$, which sends the class of $x$ to $px$, and the commutator
-$c:E/Z\times E/Z\to Z$. The first is linear, because $p(x+y)$ and $px+py$ differ by $\binom p2c(x,y)=0$ up to sign, and the second is an alternating form. Whether they are zero determines the group:
+$c:E/Z\times E/Z\to Z$. The first is linear, because $p(x+y)$ and $px+py$ differ by $\pm\binom p2c(x,y)=0$, and the second is an alternating form. Whether they are zero determines the group:
 \begin{center}
 \begin{tabular}{lll}
 \toprule
@@ -1210,10 +1155,67 @@ $\pi\neq0$ (exponent $p^2$) & $\Cpp$ & $M_2$\\
 \bottomrule
 \end{tabular}
 \end{center}
-In the language of cohomology, the central extensions of $C_p^2$ by $C_p$ are classified by $H^2(C_p^2,\F)$. This space has dimension $3$: two dimensions for $\pi$, given by the $p$-th multiples of two generators, and one for $c$, given by their commutator.
-
 So each row consists of a non-abelian group and its abelian version, in which the commutator is removed and the power map is kept. A skew brace consists of two groups on one set. Let $p>3$, and suppose that the two groups are not cyclic. By Proposition~\ref{prop:orders} they lie in the same row. If they are different, one is abelian and one is not.
 The duality keeps the row and exchanges the two columns: it makes the non-abelian operation abelian, and the abelian one non-abelian. The method is to keep the maps $\lambda_a$ of the skew brace and to change its addition by an alternating form.
+
+\subsection{The cohomology behind the pairs}\label{sec:coh}
+This subsection is for orientation. It assumes no knowledge of cohomology, and the proofs below do not use it. All coefficients are in $\F$, with trivial action.
+
+\emph{Extensions and cocycles.} Let $Q$ be a finite group, written multiplicatively. We want to describe all groups $E$ with a central subgroup $\F$ and $E/\F\cong Q$. If we choose a representative in $E$ for each element of $Q$, then every element of $E$ is a pair $(z,q)$ with $z\in\F$ and $q\in Q$, and
+\[
+(z,q)(z',q')=\bigl(z+z'+f(q,q'),\;qq'\bigr)
+\]
+for some function $f:Q\times Q\to\F$. The product is associative exactly when
+\[
+f(q,q')+f(qq',q'')=f(q',q'')+f(q,q'q'').
+\]
+Such a function is called a \emph{cocycle}. Other representatives, which differ by a function $h:Q\to\F$, change $f$ by $h(q)+h(q')-h(qq')$. A function of this form is called a \emph{coboundary}.
+
+\emph{The groups $H^1$ and $H^2$.} The sum of two cocycles is a cocycle, and the sum of two coboundaries is a coboundary. So we can form the quotient
+\[
+H^2(Q,\F)=\{\text{cocycles}\}/\{\text{coboundaries}\}.
+\]
+This is why it is a group, and even a vector space over $\F$. Its elements are the central extensions of $Q$ by $\F$, and its zero element is the direct product $\F\times Q$. In the same way $H^1(Q,\F)$ is the group of homomorphisms $Q\to\F$. Its dimension is the smallest number of generators of $Q$, if $Q$ is a $p$-group.
+
+\emph{The case that we need.} Let $Q=C_p^2=\F^2$, now written additively, with $p$ odd. The maps $\pi$ and $c$ of Section~\ref{sec:pairs} can be computed from a cocycle:
+\[
+\pi(q)=\sum_{i=0}^{p-1}f(iq,q),\qquad c(q,q')=f(q,q')-f(q',q).
+\]
+Both are $0$ for a coboundary, and both are additive in $f$. So $f\mapsto(\pi,c)$ is a homomorphism from $H^2(C_p^2,\F)$ to the pairs of a linear map and an alternating form. It is an isomorphism:
+\begin{itemize}
+\item If $\pi=0$ and $c=0$, then $E$ is elementary abelian. So the subgroup $\F$ has a complement, $E$ is the direct product, and the class of $f$ is $0$.
+\item For $q=(x,y)$, $q'=(x',y')$, the cocycle $f=yx'$ has $\pi=0$ and $c\neq0$. The cocycle that is $1$ if there is a carry in the addition $x+x'$ modulo $p$, and $0$ if not, has $c=0$ and $\pi(q)=x$. The carry in $y+y'$ gives $\pi(q)=y$.
+\end{itemize}
+So $H^2(C_p^2,\F)$ has dimension $3$: two dimensions for $\pi$ and one for $c$. Different classes can give isomorphic groups. Among the $p^3$ classes, $1$ gives $C_p^3$, $p-1$ give $M_1$, $p^2-1$ give $\Cpp$, and $(p^2-1)(p-1)$ give $M_2$.
+
+\emph{Which of these groups are trivial?} For a $p$-group $Q\neq1$, neither $H^1(Q,\F)$ nor $H^2(Q,\F)$ is ever zero. What can be zero is the part of $H^2$ that comes from commutators. It is measured by the \emph{Schur multiplier} $H_2(Q,\mathbb Z)$, a finite abelian group with
+\[
+\dim H^2(Q,\F)=\dim H^1(Q,\F)+\operatorname{rank}H_2(Q,\mathbb Z)
+\]
+for a $p$-group $Q$, where the rank is the smallest number of generators. For $p$ odd the values for the groups of order $p^2$ and $p^3$ are known, see \cite{Kar87}; for $p=3$ and $p=5$ we also checked them with GAP:
+\begin{center}
+\begin{tabular}{lcccl}
+\toprule
+$Q$ & $\dim H^1(Q,\F)$ & $\dim H^2(Q,\F)$ & $H_2(Q,\mathbb Z)$ & \\
+\midrule
+$C_{p^2}$, $C_{p^3}$ & $1$ & $1$ & $0$ & only a power map\\
+$C_p^2$ & $2$ & $3$ & $C_p$ & one commutator form\\
+\addlinespace
+$\Cpp$ & $2$ & $3$ & $C_p$ & one commutator form\\
+$C_p^3$ & $3$ & $6$ & $C_p^3$ & three independent commutator forms\\
+$M_1$ & $2$ & $4$ & $C_p^2$ & \\
+$M_2$ & $2$ & $2$ & $0$ & \\
+\bottomrule
+\end{tabular}
+\end{center}
+The remarks in the last column are for abelian $Q$. In that case the commutator of an extension is an alternating form $Q\times Q\to\F$, and these forms are a vector space whose dimension is the rank of $H_2(Q,\mathbb Z)$.
+
+\emph{How this helps.} For order $p^3$ we need only the row of $C_p^2$; the rows for groups of order $p^3$ matter for extensions of order $p^4$.
+\begin{itemize}
+\item If $Q$ is cyclic, then every alternating form on $Q$ is $0$, and there is nothing that we could add. This fits with the fact that $C_{p^3}$ has no partner in the tables.
+\item For $Q=C_p^2$ the alternating forms have dimension $1$. If we add such a form $\omega$ to the addition of $E$, then $\pi$ does not change, and $c$ becomes $c+2\omega$. So exactly one form makes $E$ abelian. This is the reason for the uniqueness in Proposition~\ref{prop:form}, as far as the addition is concerned. For the second operation there is more to prove, because its cocycle changes by $\omega(a,\lambda_a(b))$ and not by $\omega(a,b)$.
+\item For $Q=C_p^3$ the alternating forms have dimension $3$, and the maps $\lambda_a$ need not preserve them. So the argument does not carry over to order $p^4$, and Proposition~\ref{prop:fail} shows that the symmetry can indeed fail there.
+\end{itemize}
 
 \subsection{Changing the addition}
 Let $B$ be a skew brace, and write $\lambda_a(b)=-a+a\circ b$. Then $\lambda_a\in\Aut(B,+)$ and $\lambda_{a\circ b}=\lambda_a\lambda_b$. The \emph{annihilator} $\Ann(B)$ is the set of all $z$ in the centre of
@@ -1286,15 +1288,15 @@ $\oplus$ is not $0$.
 For the form $\omega$ in Proposition~\ref{prop:form} we write $\widehat B=B^\omega$ and call it the \emph{dual} of $B$.
 
 \begin{proof}[Proof of Theorem~\ref{thm:duality}]
-Let $B$ be a skew brace with $(B,\circ)\cong G$ and $(B,+)\cong N$. By Lemma~\ref{lem:twist}, $\widehat B$ is a skew brace on the same set with the same maps $\lambda_a$. Since $\omega(a,a)=0$, multiples $na$ are the same for $\oplus$ and for $+$. So
+\emph{The two groups are exchanged.} Let $B$ be a skew brace with $(B,\circ)\cong G$ and $(B,+)\cong N$. By Lemma~\ref{lem:twist}, $\widehat B$ is a skew brace on the same set with the same maps $\lambda_a$. Since $\omega(a,a)=0$, multiples $na$ are the same for $\oplus$ and for $+$. So
 $(\widehat B,+)$ has the exponent of $(B,+)$. Exactly one group of $\widehat B$ is abelian, so the two are not isomorphic, and they have the same exponent as well. Therefore all four groups have the same exponent. Of the groups in question, there is one abelian and one non-abelian group with this exponent, so
 $(\widehat B,\circ)\cong N$ and $(\widehat B,+)\cong G$.
 
-The subgroup $Z$ is contained in $\Ann(\widehat B)$. So it is also the centre of the non-abelian group of $\widehat B$, and the forms of $\widehat B$ are those of $B$. The form $-\omega$ changes $\widehat B$ back to $B$, where the non-abelian operation
+\emph{The map $B\mapsto\widehat B$ is a bijection.} The subgroup $Z$ is contained in $\Ann(\widehat B)$. So it is also the centre of the non-abelian group of $\widehat B$, and the forms of $\widehat B$ are those of $B$. The form $-\omega$ changes $\widehat B$ back to $B$, where the non-abelian operation
 of $\widehat B$ is abelian. By the uniqueness in Proposition~\ref{prop:form}, $\widehat{\widehat B}=B$. An isomorphism $f:B\to C$ of skew braces maps $Z$ and $\omega$ to the subgroup and the form of $C$, again by uniqueness. So $f$ is also an isomorphism
 $\widehat B\to\widehat C$. As $\widehat{\widehat B}=B$, the converse holds too. Hence $B\mapsto\widehat B$ is a bijection of isomorphism classes, and $\Aut(\widehat B)=\Aut(B)$.
 
-For \eqref{eq:sym} we may assume $G\not\cong N$. The first formula is the bijection. For the second, let $H$ be the regular subgroup of $\Hol(N)$ that belongs to $B$. An
+\emph{The formulas.} For \eqref{eq:sym} we may assume $G\not\cong N$. The first formula is the bijection. For the second, let $H$ be the regular subgroup of $\Hol(N)$ that belongs to $B$. An
 automorphism $\alpha$ of $N$ sends $[u,\lambda_u]$ to $[\alpha(u),\alpha\lambda_u\alpha^{-1}]$. So it stabilises $H$ if and only if $\alpha\lambda_u=\lambda_{\alpha(u)}\alpha$ for all $u$, that is, if $\alpha\in\Aut(B)$. Hence the orbit of $H$ has $|\Aut N|/|\Aut B|$ elements, and by Theorem~\ref{thm:byott}
 \[
 |\Aut N|\,e(G,N)=|\Aut G|\,e'(G,N)=|\Aut G|\,|\Aut N|\sum_B\frac1{|\Aut B|},
@@ -1667,13 +1669,14 @@ pairwise non-isomorphic is deduced from the orders of their automorphism groups.
 \item In Theorem~\ref{thm:duality}, the bijection and the properties of $\widehat B$ are proved in Lean as in Section~\ref{sec:duality}. The text uses Proposition~\ref{prop:orders} to see that the two groups have the same exponent. The formal proof takes this from the zero entries in
 Theorem~\ref{thm:main}. The formulas \eqref{eq:sym} are deduced in Lean from the values in Theorem~\ref{thm:main}, and not from the bijection.
 \item In Proposition~\ref{prop:form} the formal proof computes with coordinates in $B/Z$, and does not use that the forms are a group of order $p$. The formal statement is about alternating maps $B\times B\to\Ann(B)$ that vanish on their own values and are invariant under all $\lambda_a$. That $\omega\neq0$ is not stated separately.
-\item Lemma~\ref{lem:Zann} is used in Lean only in the form needed for Proposition~\ref{prop:form}, and is not stated separately. Lemma~\ref{lem:biskew}, Remark~\ref{rem:biskew} and Example~\ref{ex:notbiskew} are not formalised. Nor are the other remarks: the meaning of $\tau_d$ for skew braces in Section~\ref{sec:M2}, the finer symmetry for each $m$ in Section~\ref{sec:duality}, and the examples in the introduction and in Section~\ref{sec:small}. Of the values for $p\le3$, exactly the two values of $e'$ and the two values of $e$ in Proposition~\ref{prop:three} are formalised. That $B$ is bi-skew in Proposition~\ref{prop:dual} is formalised.
+\item Lemma~\ref{lem:Zann} is used in Lean only in the form needed for Proposition~\ref{prop:form}, and is not stated separately. Lemma~\ref{lem:biskew}, Remark~\ref{rem:biskew} and Example~\ref{ex:notbiskew} are not formalised. Nor are the other remarks: the finer symmetry for each $m$ in Section~\ref{sec:duality}, and the examples in the introduction and in Section~\ref{sec:small}. Of the values for $p\le3$, exactly the two values of $e'$ and the two values of $e$ in Proposition~\ref{prop:three} are formalised. That $B$ is bi-skew in Proposition~\ref{prop:dual} is formalised.
 \item Proposition~\ref{prop:orders} is formalised if $(B,+)$ is abelian, and not in general. This case is what the formal proof of Proposition~\ref{prop:fail} uses. There the uniqueness statement is proved with a fixed point of the $p$-group $(B,\circ)$ on $B/R$, where $R$ is the radical of the form. The skew brace that is missed is given by an explicit formula for $\lambda$, and not by generators. The numbers for $p=5$ after the proof are not formalised.
 \item Propositions~\ref{prop:fibre} and~\ref{prop:cyclic}, Example~\ref{ex:p2} and Section~\ref{sec:geometry} are not formalised.
 \item In the proof of Theorem~\ref{thm:family}, the formal proof does not form the quotient \eqref{eq:quot}. It works with elements of $H$
 whose left parts agree modulo $Z$.
 \item The Lean theorems behind Theorem~\ref{thm:orbits} state the numbers of orbits. The representatives in
 Table~\ref{tab:orbits} are the normal forms used in their proofs. The same holds for Theorem~\ref{thm:elemorbits} and Table~\ref{tab:elemorbits}.
+\item Lemma~\ref{lem:transport} is proved in Lean in a more general form, for two groups with a bijection between them. The groups $M_1$ and $M_2$ are given there by their usual coordinates, and not by \eqref{eq:star}. The counting argument in Propositions~\ref{prop:M2orbits} and~\ref{prop:M1one} is proved for an arbitrary finite set with two equivalence relations. There $\tau_d$ is defined by \eqref{eq:twist}, and it is checked with the formulas for the parameters that it commutes with $K$.
 \item In Lemma~\ref{lem:linecount} the text uses the action of $H$ on $V/Z$ and its fixed lines. The formal proof writes every subgroup that fixes $Z$ as
 one of $p+1$ explicit conjugates of a member of family (I). In Proposition~\ref{prop:elemeprime}, the formal proof also counts the
 subgroups with $|T|=p^2$ by pairs $(H,L)$, and does not use \eqref{eq:plane}.
@@ -1685,9 +1688,9 @@ member of family (II).
 This paper is a preprint. It has not been peer reviewed, and its author is still reviewing it. As with other work done in this new way, some arguments may need to be explained better: Lean shows that a statement is true, but it does not show a reader why. The reader can rely on the following.
 \begin{enumerate}
 \item \emph{Proved in Lean:} Theorems \ref{thm:main} and \ref{thm:duality}, and every statement that is marked with the name of a Lean theorem, with the differences described above. For these, what remains to be judged is whether the formal statement says what is meant.
-\item \emph{Proved on paper only:} Proposition~\ref{prop:orders} if $(B,+)$ is not abelian, Lemmas~\ref{lem:Zann} and~\ref{lem:biskew}, Propositions~\ref{prop:fibre} and~\ref{prop:cyclic}, Sections~\ref{sec:pairs} and~\ref{sec:geometry}, the representatives in Tables~\ref{tab:orbits} and~\ref{tab:elemorbits} and the invariants in Proposition~\ref{prop:M1two} (Lean proves the numbers of orbits), the two values $48$ and $96$ after Proposition~\ref{prop:three}, and the remarks and examples listed above. These arguments need the most care from a reader. Theorems \ref{thm:main} and \ref{thm:duality} do not depend on them in Lean.
+\item \emph{Proved on paper only:} Proposition~\ref{prop:orders} if $(B,+)$ is not abelian, Lemmas~\ref{lem:Zann} and~\ref{lem:biskew}, Propositions~\ref{prop:fibre} and~\ref{prop:cyclic}, Sections~\ref{sec:pairs}, \ref{sec:coh} and~\ref{sec:geometry}, the representatives in Tables~\ref{tab:orbits} and~\ref{tab:elemorbits} and the invariants in Proposition~\ref{prop:M1two} (Lean proves the numbers of orbits), the two values $48$ and $96$ after Proposition~\ref{prop:three}, and the remarks and examples listed above. These arguments need the most care from a reader. Theorems \ref{thm:main} and \ref{thm:duality} do not depend on them in Lean.
 \item \emph{Computed only:} the numbers for $p=5$ at order $p^4$ (the longer proof that we mention there is not published, so it should not be relied on), and the values for $p\le3$ that are not in Section~\ref{sec:small}. The latter are also in \cite{NZ18}.
-\item \emph{Quoted from the literature:} Theorem~\ref{thm:byott}, which relates regular subgroups to field extensions, and the standard theorems that the paper proofs name, such as those of Hall, Lazard and Engel.
+\item \emph{Quoted from the literature:} Theorem~\ref{thm:byott}, which relates regular subgroups to field extensions, and the standard theorems that the paper proofs name, such as those of Hall, Lazard and Engel, and the table of Schur multipliers in Section~\ref{sec:coh}.
 \end{enumerate}
 The Lean files are public, so every formal proof can be run and studied step by step, also with the help of an AI system. Corrections, questions and simpler proofs are welcome at the address above.
 
