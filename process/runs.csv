@@ -1,0 +1,167 @@
+date,name,agent,model,effort,seconds,input,cached,output,list_usd,result
+2026-12-24 09:52,node7-agy,agy,gemini-4-neon-high,,221,992541,859368,26256,,stopped
+2026-12-24 09:52,node7-agy,check,,,0,,,,,PASS
+2026-12-24 09:56,node7-codex,codex,gpt-6.2-sol,high,503,2742578,2641724,20843,,finished
+2026-12-24 09:57,node7-codex,check,,,0,,,,,PASS
+2026-12-24 10:01,node7-agy,agy,gemini-4-neon-high,,525,1570787,1417713,75413,,finished
+2026-12-24 10:01,node7-agy,check,,,0,,,,,PASS
+2026-12-24 10:09,node7-grok,grok,grok-4.7,high,448,1341934,1172352,70110,,finished
+2026-12-24 10:09,node7-grok,check,,,0,,,,,PASS
+2026-12-24 13:59,node7-shared,grok,grok-4.6,high,357,4580721,4389376,47690,,finished
+2026-12-24 13:59,node7-shared,check,,,17,,,,,PASS
+2026-12-24 14:22,node7-c,codex,gpt-6.2-sol,high,482,2244232,2155927,21215,,finished
+2026-12-24 14:22,node7-b,grok,grok-4.7,high,491,7549189,7313024,86017,,finished
+2026-12-24 14:22,node7-c,check,,,20,,,,,PASS
+2026-12-24 14:23,node7-b,check,,,22,,,,,PASS
+2026-12-24 14:37,node7-b,codex,gpt-6.2-sol,high,440,1962426,1881875,19676,,finished
+2026-12-24 14:37,node7-b,check,,,24,,,,,PASS
+2026-12-24 14:47,node7-d1,grok,grok-4.7,high,241,2138149,2030592,35493,,finished
+2026-12-24 14:48,node7-d1,check,,,27,,,,,PASS
+2026-12-24 14:49,node7-d2,codex,gpt-6.2-sol,high,317,2222381,2136330,11989,,finished
+2026-12-24 14:49,node7-d2,check,,,25,,,,,PASS
+2026-12-24 16:05,node7-e,grok,grok-4.7,high,196,2323929,2229120,29914,,finished
+2026-12-24 16:05,node7-e,check,,,28,,,,,PASS
+2026-12-24 16:07,node7-g,agy,gemini-4-neon-high,,324,1842071,1723634,30051,,finished
+2026-12-24 16:08,node7-g,check,,,27,,,,,PASS
+2026-12-24 17:00,node7-f,claude,opus,high,153,1120426,978185,18972,1.713,finished
+2026-12-24 17:01,node7-f,check,,,33,,,,,PASS
+2026-12-24 17:04,node7-h1,codex,gpt-6.2-sol,high,400,1289893,1216463,16602,,finished
+2026-12-24 17:05,node7-h1,check,,,32,,,,,PASS
+2026-12-24 18:06,shared-gl3,agy,claude-opus-5-5-high,,217,879616,795811,19935,,finished
+2026-12-24 18:06,shared-gl3,check,,,0,,,,,FAIL
+2026-12-24 18:10,n8-codex,codex,gpt-6.2-sol,high,487,1540187,1432835,22599,,finished
+2026-12-24 18:10,n8-codex,check,,,0,,,,,PASS
+2026-12-24 18:11,n8-agy,agy,gemini-4-neon-high,,536,1825546,1646543,80477,,finished
+2026-12-24 18:11,n8-agy,check,,,0,,,,,PASS
+2026-12-24 18:12,n9-codex,codex,gpt-6.2-sol,high,608,1498552,1398791,28534,,finished
+2026-12-24 18:12,n9-codex,check,,,0,,,,,PASS
+2026-12-24 18:12,n10-claude,claude,opus,high,621,1639195,1394213,76803,3.775,finished
+2026-12-24 18:12,n10-claude,check,,,0,,,,,PASS
+2026-12-24 18:14,n10-agy,agy,gemini-4-neon-high,,689,2540550,2320804,102503,,finished
+2026-12-24 18:14,n10-agy,check,,,0,,,,,PASS
+2026-12-24 18:14,shared-m1,grok,grok-4.7,high,719,13100495,12778752,112808,,finished
+2026-12-24 18:15,shared-m1,check,,,45,,,,,PASS
+2026-12-24 18:32,n9-grok,grok,grok-4.7,high,1800,,,,,out of time
+2026-12-24 18:32,n9-grok,check,,,0,,,,,PASS
+2026-12-24 18:32,wave,wave,,,1916,,,,,6/8 passed
+2026-12-24 18:33,shared-gl3,check,,,42,,,,,PASS
+2026-12-24 18:47,n9-agy,agy,gemini-4-neon-high,,817,3296046,3065774,113977,,finished
+2026-12-24 18:47,n9-agy,check,,,0,,,,,PASS
+2026-12-24 18:47,wave1b,wave,,,854,,,,,1/1 passed
+2026-12-24 18:51,r8-grok,grok,grok-4.7,high,197,605834,514944,30029,,finished
+2026-12-24 18:51,r8-grok,check,,,0,,,,,PASS
+2026-12-24 18:51,r10-codex,codex,gpt-6.2-sol,high,212,416524,360745,9802,,finished
+2026-12-24 18:51,r10-codex,check,,,0,,,,,PASS
+2026-12-24 18:52,r9-grok,grok,grok-4.7,high,262,922051,820480,41477,,finished
+2026-12-24 18:52,r9-grok,check,,,0,,,,,PASS
+2026-12-24 18:52,wave,wave,,,309,,,,,3/3 passed
+2026-12-24 20:16,d1-grok,grok,grok-4.7,high,377,1160238,1037056,63854,,finished
+2026-12-24 20:16,d1-grok,check,,,0,,,,,PASS
+2026-12-24 20:18,d1-codex,codex,gpt-6.2-sol,high,458,1140250,1060428,21343,,finished
+2026-12-24 20:18,d1-codex,check,,,0,,,,,PASS
+2026-12-24 20:18,wave,wave,,,516,,,,,2/2 passed
+2026-12-24 20:26,d2-codex,codex,gpt-6.2-sol,high,329,672521,602162,15353,,finished
+2026-12-24 20:26,d2-codex,check,,,0,,,,,PASS
+2026-12-24 20:26,wave_changes,wave,,,366,,,,,1/1 passed
+2026-12-24 20:43,d3-codex,codex,gpt-6.2-sol,high,271,1331750,1245909,11623,,finished
+2026-12-24 20:43,d3-codex,check,,,0,,,,,PASS
+2026-12-24 20:43,wave_plans,wave,,,307,,,,,1/1 passed
+2026-12-24 21:06,five-groups,grok,grok-4.7,high,371,5278952,5117440,54458,,finished
+2026-12-24 21:06,five-groups,check,,,53,,,,,PASS
+2026-12-24 21:06,wave_five_groups,wave,,,484,,,,,1/1 passed
+2026-12-24 21:35,n8-t,codex,gpt-6.2-sol,high,211,1005316,960492,7899,,finished
+2026-12-24 21:35,n8-b,grok,grok-4.7,high,212,1593800,1508736,32055,,finished
+2026-12-24 21:36,n8-t,check,,,51,,,,,PASS
+2026-12-24 21:36,n8-b,check,,,53,,,,,FAIL
+2026-12-24 21:36,n8-d,agy,gemini-4-neon-high,,292,1009661,919455,27653,,finished
+2026-12-24 21:37,n8-d,check,,,50,,,,,PASS
+2026-12-24 21:37,wave_a,wave,,,415,,,,,2/3 passed
+2026-12-24 21:38,n8-d,check,,,54,,,,,PASS
+2026-12-24 21:39,n8-b,check,,,59,,,,,PASS
+2026-12-24 21:48,n8-a,codex,gpt-6.2-sol,high,280,1375238,1310886,11426,,finished
+2026-12-24 21:49,n8-a,check,,,57,,,,,PASS
+2026-12-24 21:49,wave_b,wave,,,394,,,,,1/1 passed
+2026-12-24 21:57,n8-c,codex,gpt-6.2-sol,high,287,2072369,2016378,9855,,finished
+2026-12-24 21:58,n8-c,check,,,66,,,,,PASS
+2026-12-24 21:58,wave_c,wave,,,413,,,,,1/1 passed
+2026-12-24 22:45,n9-s1,codex,gpt-6.2-sol,high,428,2142041,2071366,16920,,finished
+2026-12-24 22:46,n9-s1,check,,,62,,,,,PASS
+2026-12-24 22:46,wave_a,wave,,,573,,,,,1/1 passed
+2026-12-24 23:22,n9-s3,agy,gemini-4-neon-high,,187,1007722,908374,18220,,finished
+2026-12-24 23:23,n9-s3,check,,,68,,,,,PASS
+2026-12-24 23:24,n9-s2,codex,gpt-6.2-sol,high,349,1253510,1192653,15187,,finished
+2026-12-24 23:26,n9-s2,check,,,64,,,,,PASS
+2026-12-24 23:26,n9-s4,grok,grok-4.7,high,466,9393289,9196672,67620,,finished
+2026-12-24 23:28,n9-s4,check,,,64,,,,,PASS
+2026-12-24 23:28,wave_b,wave,,,614,,,,,3/3 passed
+2026-12-24 23:29,n9-s4,check,,,68,,,,,PASS
+2026-12-24 23:44,n9-e1,grok,grok-4.7,high,613,10896405,10683136,92613,,finished
+2026-12-24 23:46,n9-e1,check,,,76,,,,,PASS
+2026-12-24 23:53,n9-d,codex,gpt-6.2-sol,high,1100,5161947,5018296,48192,,finished
+2026-12-24 23:54,n9-d,check,,,85,,,,,PASS
+2026-12-24 23:54,wave_c,wave,,,1275,,,,,2/2 passed
+2026-12-25 00:04,n9-e1,agy,gemini-4-neon-high,,525,3393942,3195245,59791,,finished
+2026-12-25 00:05,n9-e1,check,,,75,,,,,PASS
+2026-12-25 00:08,n9-d,grok,grok-4.7,high,762,16425545,16060544,111262,,finished
+2026-12-25 00:09,n9-d,check,,,87,,,,,PASS
+2026-12-25 08:04,n9-e2,codex,gpt-6.2-sol,high,619,4361277,4244913,25417,,finished
+2026-12-25 08:06,n9-e2,check,,,96,,,,,PASS
+2026-12-25 08:06,wave_d,wave,,,811,,,,,1/1 passed
+2026-12-25 09:51,n10-prep,check,,,91,,,,,PASS
+2026-12-25 15:00,n10-a,codex,gpt-6.2-sol,high,274,1405652,1335189,11049,,finished
+2026-12-25 15:01,n10-a,check,,,108,,,,,PASS
+2026-12-25 15:01,wave_a,wave,,,485,,,,,1/1 passed
+2026-12-25 15:51,n10-c,agy,gemini-4-neon-high,,331,1998052,1859226,34891,,finished
+2026-12-25 15:53,n10-c,check,,,109,,,,,PASS
+2026-12-25 16:04,n10-b,grok,grok-4.7,high,1078,19801841,19528576,86860,,finished
+2026-12-25 16:05,n10-b,check,,,109,,,,,PASS
+2026-12-25 16:05,wave_b,wave,,,1303,,,,,2/2 passed
+2026-12-25 16:11,n10-int,check,,,0,,,,,FAIL
+2026-12-25 16:14,n10-int,check,,,130,,,,,PASS
+2026-12-25 17:28,dual-rev-grok,grok,grok-4.7,high,223,668469,570624,33101,,finished
+2026-12-25 17:28,dual-rev-grok,check,,,0,,,,,PASS
+2026-12-25 17:33,dual-rev-agy,agy,gemini-4-neon-high,,509,847530,700864,72451,,finished
+2026-12-25 17:33,dual-rev-agy,check,,,0,,,,,PASS
+2026-12-25 17:33,wave_review,wave,,,647,,,,,2/2 passed
+2026-12-25 18:02,thm-a,grok,grok-4.7,high,310,3835566,3698048,47240,,finished
+2026-12-25 18:04,thm-a,check,,,123,,,,,PASS
+2026-12-25 18:17,dual,agy,gemini-4-neon-high,,1235,8071518,7764332,167010,,finished
+2026-12-25 18:19,dual,check,,,113,,,,,PASS
+2026-12-25 18:19,wave_proof,wave,,,1489,,,,,2/2 passed
+2026-12-25 18:25,step2-int,check,,,196,,,,,PASS
+2026-12-25 18:42,secb-grok,grok,grok-4.7,high,240,770723,668032,31531,,finished
+2026-12-25 18:45,secb-agy,agy,gemini-4-neon-high,,378,454203,325284,58739,,finished
+2026-12-25 20:38,three,agy,gemini-4-neon-high,,587,2946184,2773494,44703,,finished
+2026-12-25 20:38,direct-agy,agy,gemini-4-neon-high,,458,651349,518410,69198,,finished
+2026-12-25 20:42,three,check,,,257,,,,,PASS
+2026-12-25 20:42,wave,wave,,,1006,,,,,1/1 passed
+2026-12-25 20:46,direct-grok,grok,grok-4.7,high,931,3396026,3264384,50535,,finished
+2026-12-26 00:01,thmb,agy,gemini-4-neon-high,,1847,15065772,14292381,255620,,finished
+2026-12-26 00:01,thmb,check,,,12,,,,,FAIL
+2026-12-26 00:01,wave_theoremB,wave,,,1987,,,,,0/1 passed
+2026-12-26 00:04,thmb,check,,,146,,,,,PASS
+2026-12-26 11:05,final-agy,agy,gemini-4-neon-high,,570,4128864,3852950,71975,,finished
+2026-12-26 11:05,final-agy,check,,,0,,,,,PASS
+2026-12-26 11:06,final-codex,codex,gpt-6.2-sol,high,644,3510275,3378745,24835,,finished
+2026-12-26 11:06,final-codex,check,,,0,,,,,PASS
+2026-12-26 11:06,wave_final,wave,,,946,,,,,2/2 passed
+2026-12-26 14:15,chg-codex,codex,gpt-6.2-sol,high,241,1305303,1186762,10566,,finished
+2026-12-26 14:15,chg-codex,check,,,0,,,,,PASS
+2026-12-26 14:20,chg-agy,agy,gemini-4-neon-high,,493,1839584,1634202,70399,,finished
+2026-12-26 14:20,chg-agy,check,,,0,,,,,PASS
+2026-12-26 14:20,wave_changes,wave,,,662,,,,,2/2 passed
+2026-12-26 14:28,new-codex,codex,gpt-6.2-sol,high,213,1054967,939309,9131,,finished
+2026-12-26 14:28,new-codex,check,,,0,,,,,PASS
+2026-12-26 14:34,new-agy,agy,gemini-4-neon-high,,619,785045,690744,95696,,finished
+2026-12-26 14:34,new-agy,check,,,0,,,,,PASS
+2026-12-26 14:34,wave_new,wave,,,775,,,,,2/2 passed
+2026-12-26 15:50,p4-codex,codex,gpt-6.2-sol,high,341,1275150,1177784,14814,,finished
+2026-12-26 15:50,p4-codex,check,,,0,,,,,PASS
+2026-12-26 15:55,p4-agy,agy,gemini-4-neon-high,,678,844700,732735,103179,,finished
+2026-12-26 15:55,p4-agy,check,,,0,,,,,PASS
+2026-12-26 15:55,wave_p4,wave,,,863,,,,,2/2 passed
+2026-12-26 16:04,cyc-codex,codex,gpt-6.2-sol,high,123,276968,227676,5486,,finished
+2026-12-26 16:04,cyc-codex,check,,,0,,,,,PASS
+2026-12-26 16:09,cyc-agy,agy,gemini-4-neon-high,,420,1094150,954908,57884,,finished
+2026-12-26 16:09,cyc-agy,check,,,0,,,,,PASS
+2026-12-26 16:09,wave_cyclic,wave,,,601,,,,,2/2 passed

@@ -1,0 +1,61 @@
+# Skew braces of order p³: a formal classification and a duality
+
+Lean 4 proofs, computer checks and two papers. This is an independent research project.
+
+A skew brace is a set with two group operations linked by a weak distributive law. For a prime `p > 3` this repository proves in Lean:
+
+- **Theorem A** (`main_table` in `TheoremA.lean`): the number of skew braces, up to isomorphism, and of Hopf–Galois structures for every pair of groups of order `p³`.
+- **Theorem B** (`exists_braceIsoClasses_equiv` in `TheoremB.lean`): a skew brace of order `p³` whose two groups are not isomorphic has exactly one dual, with the same λ-map and the
+  two groups exchanged. This explains why the tables are symmetric.
+- **A limit** (`eTilde_CpFourth_M1xCp_lt` in `OrderP4.lean`): the symmetry fails at order `p⁴`, for the groups `C_p⁴` and `M₁ × C_p`. The paper also proves that it holds for `C_{pⁿ⁻¹} ⋊ C_p` and `C_{pⁿ⁻¹} × C_p`, `3 ≤ n < p` (not in Lean).
+- **Two corrections at `p = 3`** (`PrimeThree.lean`): `e(M₁, M₁) = 318` and `e(C₃³, M₁) = 1326`. The thesis has 317 and 1300.
+
+No proof uses `sorry`, and only the axioms `propext`, `Classical.choice` and `Quot.sound` are used.
+
+**What is not formalised:** the theorem of Greither and Pareigis, which relates the second count to field extensions (Lean uses Byott's formula as the definition), the other values for `p ≤ 3`
+(checked by GAP), and the statements listed in Section 11 of the first paper.
+
+## Contents
+
+| Folder | |
+|---|---|
+| `paper/` | *Skew braces of order p³: a uniform classification, a duality, and a formal proof* |
+| `process/` | *From a thesis to Lean and back*, on how this was done with AI agents, and the log of all agent runs (`runs.csv`) |
+| `lean_src/` | the Lean project |
+| `gap/`, `data/` | enumeration of all cases of order 8, 27 and 125; `gap/order_p4/` counts the pairs of groups of order 5⁴ |
+| `corrections/` | errors found in the thesis and later slides. "Thesis line" means a line of its LaTeX source |
+| `scripts/` | checks |
+
+## Check it yourself
+
+You need [elan](https://github.com/leanprover/elan). GAP 4 with SmallGrp and Python 3 are needed for the other checks.
+
+```bash
+bash scripts/verify.sh
+```
+
+This downloads the compiled Mathlib (several GB), builds the project, and checks that every theorem named in the paper exists and uses only the three standard axioms.
+`bash scripts/verify.sh --full` also repeats the enumeration, which takes several minutes.
+
+The count for the groups of order 5⁴ is separate. It needs a C compiler and takes a few minutes:
+
+```bash
+mkdir -p /tmp/p4 && clang -O3 -o /tmp/count_p4 gap/order_p4/regular_types.c
+echo 'P4:=5;; OUT:="/tmp/p4/";; KS:=[2..15];; Read("gap/groups_p4.g"); Read("gap/order_p4/groups_table.g");' | gap -q
+for f in /tmp/p4/*; do /tmp/count_p4 "$f" all 6; done
+```
+
+Here `N` is the additive group and `R` the multiplicative group, and the column `all` is the number of regular subgroups.
+
+## Sources
+
+The classification was first obtained in the author's thesis, [*On Hopf–Galois structures and skew braces of order p³*](https://ore.exeter.ac.uk/repository/handle/10871/32248) (Exeter, 2018), and for the
+Heisenberg group in [J. Algebra 524 (2019)](https://doi.org/10.1016/j.jalgebra.2019.01.012).
+
+## Use of AI
+
+The formal proofs were written by AI agents (Claude, Codex, Gemini and Grok) under the author's direction, and are checked by Lean. The second paper describes the process.
+
+## Licence
+
+The code is under the [Apache License 2.0](LICENSE). The two papers are © the author.

@@ -1,0 +1,26 @@
+order,id,name,notes
+8,1,C8,
+8,2,C4xC2,
+8,3,D8,
+8,4,Q8,
+8,5,C2^3,
+p^3,1,C_p3,cyclic
+p^3,2,C_p2xC_p,
+p^3,3,M1,Heisenberg exponent p (p odd)
+p^3,4,M2,C_p2 x| C_p exponent p^2 (p odd)
+p^3,5,C_p3_elem,elementary abelian
+625,3,A6,(C_p2 x C_p) x| C_p class 2
+625,4,A5,C_p2 x| C_p2
+625,6,A4,C_p3 x| C_p (M_eps family n=3)
+625,7,B1,C_p^3 x| C_p exponent p maximal class
+625,8,B4,maximal class d of order p^2
+625,9,B2,(C_p2 x C_p) x| C_p residue twist
+625,10,B3,(C_p2 x C_p) x| C_p non-residue twist
+625,12,A1,Heis x C_p
+625,13,A2,M2 x C_p
+625,14,A3,Heis o C_p2 central product
+625,1,C_p4,
+625,2,C_p2xC_p2,
+625,5,C_p3xC_p,
+625,11,C_p2xC_pxC_p,
+625,15,C_p^4,

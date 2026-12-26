@@ -1,0 +1,203 @@
+% The process paper. Every figure comes from notes/runs.md, notes/runs.csv, notes/corrections/ or the git history.
+\documentclass[11pt]{amsart}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,enumitem,xcolor}
+\usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
+\emergencystretch=4em
+\newcommand{\et}{\widetilde e}
+\newcommand{\Cpp}{C_{p^2}\times C_p}
+
+\title[From a thesis to Lean and back]{From a thesis to Lean and back:\\ formalising a classification with AI agents, and what it taught us}
+\author{Kayvan Nejabati Zenouz}
+\subjclass[2020]{68V20, 68V35, 68T07, 20D15}
+\keywords{Formal proof, Lean, AI agents, mathematical practice, case study, skew braces}
+
+\begin{document}
+\begin{abstract}
+We describe how one mathematician and a group of AI agents formalised the main results of a doctoral thesis in the Lean theorem prover. The thesis classifies skew braces of order $p^3$. The work
+took six days. It gave a complete formal proof for all primes $p>3$ in about 13\,000 lines, a proof on paper that is less than a third as long as the original, corrections to two numbers in the thesis, and a new
+theorem that answers a question of the thesis. We describe the process, and report the time, the tokens, the errors and the failed runs. In our case the formal proof was not the slow part. Agents were running for one seventh of the elapsed time
+in the phase where we measured it. The rest was planning, review and merging. The main gain was not the certificate but the pressure to find a shorter argument.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+A classification in algebra is often proved by a long list of cases. Such proofs are hard to referee, and a missing case can stay unnoticed for years. They are good candidates for a formal proof. But a formal proof of a long list of
+cases is also long, and few authors have had the time to write one for their own work.
+
+This paper is a case study of doing this with AI agents. The object is the author's thesis \cite{NZ18}, which finds all skew braces and Hopf--Galois structures of order $p^3$. The mathematics is in a separate paper \cite{NZ26},
+and the reader needs none of it here. We ask four questions.
+\begin{enumerate}[leftmargin=2em]
+\item Can a single researcher, with commercially available agents, formalise a thesis-length classification?
+\item What does it cost in time and tokens, and where does the time go?
+\item Which errors are found, by whom, and which errors do the agents make?
+\item Does the mathematics itself change?
+\end{enumerate}
+The answer to the first question is yes, with the limits in Section~\ref{sec:limits}. The answer to the last one surprised us most.
+
+\subsection*{Related work}
+In the last months of 2026, AI systems found proofs of famous open problems, and Lean was used to check them. A proof of the Riemann hypothesis was released as a Lean library of $17$ million lines, and certified by the Lean and Mathlib communities \cite{LeanRH}. A proof of the main part of the conjecture of Birch and Swinnerton-Dyer was announced with $2.1$ million lines of Lean, which were checked independently \cite{QuantaBSD}. Lean proofs of the $abc$ conjecture and of Beal's conjecture were also released and checked \cite{SutherlandABC,SutherlandBeal}.
+Experts are still working to understand these proofs. Our question is different: can a formal proof help an author to find a shorter argument that people can read?
+
+Large systems of agents have formalised a graduate textbook \cite{Textbook} and a library of 26 textbooks \cite{Atlas}. LeanFlow \cite{LeanFlow} and LeanMarathon \cite{Marathon} formalise research papers, and study which parts of the workflow matter.
+Numina Fuse \cite{Fuse} is built around human supervision, because a file can compile without saying what was meant. Ilin and Nugent \cite{Sorries} let experts review a formalisation without gaps, and found that the weak points were definitions and design,
+not proofs. Our study is much smaller. It differs in one respect: the source is the author's own work, so the author could judge every statement, and could change the mathematics when the formal proof suggested it.
+
+\section{The task}\label{sec:task}
+Let $G$ and $N$ be groups of the same finite order. A skew brace is a set with two group operations that are linked by a weak distributive law. The task is to count, for each pair $(G,N)$ of groups of order $p^3$, the skew braces with these two groups up to isomorphism, $\et(G,N)$, and the related number $e(G,N)$ of Hopf--Galois structures.
+There are five groups of order $p^3$ for odd $p$, so there are two tables with $25$ entries each, of which nine are not zero. Behind each entry is a classification of certain subgroups, which depends on up to five parameters modulo $p$. A typical value is $\et(M_2,M_2)=4p^2-3p-1$.
+
+The result must hold for every prime $p>3$. A computer enumeration can check it for $p=5$, but cannot prove it. For $p=2$ and $p=3$ the thesis has separate tables.
+
+\section{The process}\label{sec:process}
+
+\subsection{Roles}
+The author chose the goals, and approved every main statement, every plan and every merge. One Claude session was the \emph{coordinator}: it wrote plans and task files, compared results with the agreed statements, merged them, and kept the records.
+The \emph{workers} were command-line agents of four providers (OpenAI Codex, Google Antigravity with Gemini models, xAI Grok, and Claude). One further run used a Claude model through Antigravity. Each worked alone in its own copy of the repository, with a limit of about 30 minutes. Lean decided whether a proof was correct.
+
+\subsection{One cycle}
+Four of the five columns went through the same steps. The first and easiest one, for the cyclic group, was proved before this process existed.
+\begin{enumerate}[leftmargin=2em]
+\item \emph{Plan.} One or two agents wrote a proof on paper, from the thesis. The coordinator compared the plans, and looked for a shorter proof.
+\item \emph{Review.} An agent of a provider that had not written the plan tried to break it.
+\item \emph{Freeze.} The exact Lean statements were written, without proofs, and had to compile together. Where possible, a test file showed that the final theorem follows from them. The author approved them. After this nobody could change them.
+\item \emph{Prove.} The work was divided into parts that use different files. Each task named the statements, the allowed files and a suggested route.
+\item \emph{Check.} A script compared the result with the state before the run. It failed if an old statement had changed, if another file had been touched, if a gap or an axiom had been added, or if the project did not build. The coordinator compared the new statements with the frozen ones.
+\item \emph{Merge and write.} The coordinator removed repetitions, and the proof was written up in the paper. A second script checks that every Lean name in the paper exists and is proved.
+\end{enumerate}
+
+\subsection{Why the statements are frozen}
+Lean checks that a proof proves its statement. It cannot check that the statement is the intended one. This is where a person is needed, and freezing the statements puts this decision at one point, before any time is spent on proofs. It also makes the check of a finished run a comparison.
+
+\section{What was obtained}\label{sec:results}
+
+\subsection{The formal proof}
+The work began with computer checks on 21 December 2026, and the last main theorem was merged on 26 December. The project has 42 modules and about 13\,000 lines of Lean, with Mathlib \cite{Mathlib} as the only dependency. All nine non-zero entries and all zeros of both tables are
+proved for $p>3$, and stated as one theorem. No gaps are left, and only the three standard axioms of Lean are used.
+
+\subsection{Corrections}
+Table~\ref{tab:errors} lists what was wrong in the earlier sources: the thesis, the published paper on one of the five columns, and slides of later talks. The two numbers in the first row are the only wrong entries in the main tables. They were found by a direct enumeration in GAP, on the first two days, and were later proved in Lean.
+The cause was one parameter with the range $1,\dots,p-1$ instead of $0,\dots,p-1$. The small slips were found by the planning agents. Each of two agents that read the same section missed one slip that the other found.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lll}
+\toprule
+Source & What was wrong & Effect\\
+\midrule
+Thesis, $p=3$ & $e(M_1,M_1)$ is $318$, not $317$; $e(C_3^3,M_1)$ is $1326$, not $1300$ & two results\\
+Later slides & a count is $5p-6$, not $5p-7$ & one result\\
+Thesis, discussion & an extra factor $p-1$ in one refined formula & none on the tables\\
+Thesis and paper & one remark holds for the other group operation & none\\
+Thesis, one section & six slips in formulas and ranges & none\\
+Thesis, three sections & small misprints & none\\
+\bottomrule
+\end{tabular}
+\caption{Errors in the earlier sources. All were found during this work.}\label{tab:errors}
+\end{table}
+
+\subsection{A shorter proof}
+The thesis divides the subgroups for the additive group $\Cpp$ into fourteen families. During the planning they were replaced by one family with five parameters and one equation. The columns for the two non-abelian groups were then derived from the abelian ones by a change of the group
+operation. In the source files, the classification for $p>3$ takes about 21\,500 words in the thesis and about 6\,300 in the new paper (commands included), with full proofs in both. It was about 5\,600 before the author asked for more explanation.
+
+The formal proofs became shorter in the same way. The first formal proof for the cyclic group had 1\,388 lines, because it followed the generators and binomial sums of the thesis. When the proof was rewritten for the paper, the formal proof was rewritten to match, and had 372 lines.
+A pass over the whole project at that time reduced it from 9\,946 to 8\,811 lines without changing a statement.
+
+\subsection{A new theorem}
+The table for $\et$ is symmetric. The thesis observed this, explained it in part, and asked how general it is. The change of operation above suggested a reason, and the author asked the coordinator whether it explains the symmetry. The history of the answer is instructive.
+\begin{enumerate}[leftmargin=2em]
+\item The coordinator wrote a first proof by changing the addition. It covered all cases, but it was long and depended on choices of coordinates. Two agents reviewed it. They found gaps, but no false result.
+\item For the paper, the coordinator replaced it by a shorter proof that used a known correspondence with Lie rings. This needs more theory than the statement.
+\item The author asked for an argument by group theory alone. The new proof returned to the first idea, without the choices, and takes one page. It keeps one of the maps that define the skew brace, and changes the addition by an alternating form. Exactly one form exchanges the two groups.
+\item Two agents reviewed the new proof. Both found the same false sentence in a side remark. The proof itself was correct after small gaps were filled.
+\item The theorem was then proved in Lean.
+\end{enumerate}
+To our knowledge the theorem is new. The question came from the thesis, the first idea from the attempt to avoid cases, and the final form from a request of the author. We do not think that any of the three would have been enough.
+
+There is also a negative answer: the symmetry already fails at order $p^4$. A computer count at $p=5$ had suggested this. A separate agent session was asked to check the count by a second method, and to look for a proof. It confirmed the numbers, and found a proof for all $p>3$ by the same idea. Another session then proved it in Lean, in about 1070 lines. A third session looked at all ten non-abelian groups of order $p^4$, and found the one for which the symmetry holds. Its proof led to a proposition for groups of order $p^n$ in \cite{NZ26}. In the same report two reviewers found a false formula, in a part that is not in the paper; one of them gave a counterexample.
+
+The author then read the first version of the paper and found it hard to follow. The author also asked three questions: whether the symmetry exchanges a group and its abelian version, whether cohomology explains it, and whether the parameters have a geometric meaning. These questions led to a table of four groups that explains which pairs are exchanged,
+to a direct explanation of the factors in the formula for Hopf--Galois structures, to a direct proof of the known fact that the two groups have elements of the same orders, and to a section on geometry. So the reader's difficulty was as useful as a formal check. Lean does not notice that a correct text explains too little.
+
+This happened once more at the end. The author asked whether the statement on equal orders is correct, and whether Lean had checked it. The proof used a theorem on regular $p$-groups and was not formalised. The coordinator then proved the case of an abelian additive group in Lean, by one formula. This proof has half a page, it is now in the paper, and it replaced a special argument of about 50 lines in the formal proof of the negative answer.
+
+\section{Time and cost}\label{sec:cost}
+
+\subsection{The workers}
+Table~\ref{tab:runs} counts the runs that our script logged from 24 December on: 10 plans, 24 reviews, 31 proofs and 3 attempts to shorten a proof. It leaves out four trial runs, the Lean work of the first two days, and the separate Claude sessions for clean-up, for review and for the groups of order $p^4$. The tokens are as each provider reports them, and cannot be compared between providers. Most input tokens are cached project context.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+Agent & Runs & Hours & Input (M) & of this cached (M) & Output (M)\\
+\midrule
+Grok & 20 & 2.86 & 105.8 & 102.6 & 1.12\\
+Codex & 24 & 2.67 & 43.3 & 41.2 & 0.41\\
+Antigravity & 22 & 3.46 & 57.1 & 53.0 & 1.66\\
+Claude & 2 & 0.22 & 2.8 & 2.4 & 0.10\\
+\midrule
+All & 68 & 9.21 & 208.9 & 199.1 & 3.29\\
+\bottomrule
+\end{tabular}
+\caption{Logged worker runs from 24 to 26 December 2026, with the final reviews of the two papers. One run that reached the time limit reported no tokens.}\label{tab:runs}
+\end{table}
+
+\subsection{The coordinator}
+The coordinator's use was not logged during the work. When the first version of the papers was complete, we computed it from the session files, which begin on 23 December: about 1.4 million output tokens, 9 million input tokens written to the cache and 210 million read from it.
+So up to then the coordinator wrote half as much as all workers together. Up to then the author typed at most about 110 messages, most of them short.
+
+\subsection{Where the time went}
+In the first column that was proved with agents, the time from the first run to the last was 7 hours 12 minutes, and agents were running for one hour of it. Planning, review, merging and waiting took the rest. Running agents in parallel saves little if this is so. For that column it saved 18 minutes
+in all. The later columns were faster because plans, statements and scripts could be used again: the next column took about half an hour from the first proof run to the final record, after its plan had been approved.
+
+\subsection{Money}
+All agents were used within personal subscriptions, and no additional usage was charged. We do not give a price for the whole project, because three of the four providers did not report one. For the two Claude workers the reported list price was 5.49 US dollars.
+
+\section{What failed}\label{sec:failed}
+There were 31 proof tasks. In 28 of them the first result passed the check. No task had to be given to a second agent. The other three were:
+a file left behind by accident; a part that depended on an unfinished one, so that the failure was expected; and the proof of the new theorem, where five steps in one lemma did not compile and were repaired by the coordinator. These numbers say
+more about the preparation than about the agents. Each task came with an exact statement and a route.
+
+Other failures were more useful.
+\begin{itemize}[leftmargin=1.6em]
+\item \emph{Reviews contain errors.} In two rounds of reviews, a reviewer made a wrong point. Every point has to be checked. But two reviews of the same text were worth their cost: only one of them found the most serious gap.
+\item \emph{The coordinator makes errors too.} It wrote the false sentence above. In the first draft of the present paper it told the history of the new theorem wrongly, and the final review found this by comparing the draft with the records. One of its scripts recorded a pass where a check had failed. The message on the screen was right, and the log was corrected later.
+\item \emph{A correct result need not be new.} The coordinator had added the statement on equal orders with a reference for a special case only. A reviewer mentioned in passing that a similar statement was published. The coordinator read the source only when the author asked about the statement, and found that it contains the result. Neither Lean nor a review of the proof finds such an error.
+\item \emph{Shortening does not always work.} One agent cut a proof from 650 to 372 lines when it was given concrete ideas. Another used 16 million input tokens on a longer file and returned it longer than before.
+\item \emph{Large tasks fail quietly.} One planning run used its 30 minutes and left nothing, because it writes only at the end. Another agent then wrote the plan. The longest proofs came from tasks that should have been divided.
+\item \emph{Agents repeat each other.} Agents that work apart prove the same small lemmas. These have to be found and shared at each merge.
+\end{itemize}
+
+\section{What we would do again}\label{sec:lessons}
+\begin{enumerate}[leftmargin=2em]
+\item \emph{Enumerate first.} The errors in the results were found by a finite computation in two days, before any formal proof.
+\item \emph{Look for a better proof before the formal one.} The largest savings came from the plans, not from the proofs.
+\item \emph{Freeze statements that compile together}, and derive the final theorem from them before the parts are proved.
+\item \emph{Let Lean judge proofs, and people judge statements.}
+\item \emph{Use a different provider for the review}, and tell it exactly what to attack.
+\item \emph{Write the paper at the same time.} The proof on paper improved the formal proof, and the formal proof found gaps in the paper.
+\item \emph{Do not accept the first correct proof.} The author's question whether an elementary argument exists gave the best result of the project.
+\item \emph{Search the literature for every statement}, also for the small ones that an agent adds.
+\item \emph{Record failures as they happen.} Several figures in this paper exist only because a script wrote them down.
+\end{enumerate}
+
+\section{Limits}\label{sec:limits}
+This is one project, on a subject that suits the method: finite groups, explicit parameters, and a source that is almost entirely correct. The author knew the subject well. We did not compare it with a formalisation without agents, or with other ways to organise the agents. Each part was given to one agent, so the figures do not rank the providers.
+
+Some things are not formal. The theorems of Greither--Pareigis and Byott, which relate the counted objects to field extensions, are not proved in Lean: the formula that follows from them is used as the definition. For $p=2$ and $p=3$ only the two corrected values are proved. The family of larger groups for which the symmetry holds, the statement on equal orders for non-abelian additive groups, the section on geometry, and a criterion with an example in \cite{NZ26}, have proofs on paper only. The symmetry formulas are proved in Lean from the values in the tables, and on paper from the new theorem. The definitions were approved by the author and compared with the thesis by agents. No independent expert in Lean has reviewed them.
+The final formal proofs were checked by Lean, but not every line was read by a person. The longest file, with about 1\,000 lines, can certainly be shortened.
+
+We measured time only partly. The planning, review and merging were timed for one column, and the author's own hours were not recorded.
+
+\section{Conclusion}
+A doctoral thesis of 2018 could be formalised in six days in 2026, by its author and commercially available agents. The certificate is useful: it settles which entries of the tables are right. But the more interesting result is mathematical. The attempt to formalise a long proof showed how to make it short, and the short proof showed why the
+tables are symmetric.
+
+\section*{Data, code and the use of AI}
+The Lean files, the checks, the corrections and the log of the runs are public at \url{https://github.com/zenouz-ai/skew-braces-p3}. The task files and the reviews are not included. The agents wrote the formal proofs and helped to draft this paper from the records. The author takes full responsibility for its content.
+This research received no funding.
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+\end{document}

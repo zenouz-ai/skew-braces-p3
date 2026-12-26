@@ -1,0 +1,19 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean_src
+      - name: Every theorem named in the paper is proved, with standard axioms only
+        run: python3 scripts/check_paper.py
+      - name: Examples in the paper
+        run: python3 scripts/check_examples.py && python3 scripts/check_geometry.py

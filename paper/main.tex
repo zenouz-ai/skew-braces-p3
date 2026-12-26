@@ -1,0 +1,1695 @@
+% Working manuscript. It follows the Lean project in lean_src/.
+%
+% HOW TO KEEP IT UP TO DATE
+%   \lean{A,B}       these Lean theorems are proved, without sorry
+%   \leandraft{A,B}  these are stated in Lean, still with sorry
+%   \openproof{...}  a proof that is not written here yet
+% When a proof is finished in Lean: replace \openproof by the proof, change
+% \leandraft to \lean, and run  python3 scripts/check_paper.py
+% It fails if a tag does not match the state of Lean.
+% \workingfalse hides the tags, and stops with an error if an \openproof is left.
+\documentclass[11pt]{amsart}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,enumitem,xcolor}
+\usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
+\newif\ifworking \workingfalse
+\emergencystretch=4em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\,}
+\newcommand{\leantag}[3]{\ifworking{\footnotesize\color{#1}\ [#2: \nolinkurl{#3}]}\else\ifhmode\unskip\fi\fi}
+\newcommand{\lean}[1]{\leantag{green!35!black}{Lean}{#1}}
+\newcommand{\leandraft}[1]{\leantag{orange!75!black}{Lean draft}{#1}}
+\newcommand{\openproof}[1]{\ifworking\par\medskip\noindent
+  \fcolorbox{orange!75!black}{orange!6}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+  \small\textbf{Proof to be added when it is formalised.} #1}}\par\medskip
+  \else\errmessage{An open proof is left}\fi}
+
+\newcommand{\F}{\mathbb F_p}
+\newcommand{\Z}{\mathbb Z}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Hol}{Hol}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\Ann}{Ann}
+\newcommand{\et}{\widetilde e}
+\newcommand{\Cpp}{C_{p^2}\times C_p}
+
+\title[Skew braces of order $p^3$]{Skew braces of order $p^3$:\\ a uniform classification, a duality, and a formal proof}
+\author{Kayvan Nejabati Zenouz}
+\subjclass[2020]{16T25, 20D15, 20B35, 12F10, 68V20}
+\keywords{Skew braces, Hopf--Galois structures, regular subgroups, holomorph, groups of order $p^3$, Lean}
+
+\begin{document}
+\begin{abstract}
+A skew brace is a set with two group operations that are linked by a weak distributive law. We classify the skew braces of order $p^3$, for a prime $p>3$,
+and count the corresponding Hopf--Galois structures. The counts were first obtained in the author's thesis by a long case analysis. Here the proofs are short and
+elementary: for each additive group the skew braces are given by a few explicit parameters in $\F$.
+
+The tables of counts are symmetric when the two groups of the skew brace are exchanged, up to a simple factor for Hopf--Galois structures. The thesis asked why.
+We answer this with a duality. A skew brace of order $p^3$ whose two groups are not isomorphic has a dual on the same set, with the same $\lambda$-map and with the two groups exchanged.
+It is obtained by adding an alternating form to the addition, and exactly one form does this. We also show that the symmetry
+already fails at order $p^4$.
+
+The classification, the tables and the duality are formalised in the Lean theorem prover. The duality was found in the course of this formalisation.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A \emph{skew brace} is a set $B$ with two group operations $+$ and $\circ$ such that
+\begin{equation}\label{eq:brace}
+a\circ(b+c)=a\circ b-a+a\circ c\qquad(a,b,c\in B).
+\end{equation}
+The group $(B,+)$ need not be abelian. Skew braces were introduced by Guarnieri and Vendramin \cite{GV17}, extending
+Rump's braces \cite{Rum07a}, to study set-theoretic solutions of the Yang--Baxter equation. They also describe
+Hopf--Galois structures on field extensions \cite{Bac16}. The simplest examples have $a\circ b=a+b$, or $a\circ b=b+a$.
+
+Let $G$ and $N$ be finite groups of the same order. We write
+\begin{itemize}
+\item $\et(G,N)$ for the number of isomorphism classes of skew braces $B$ with $(B,\circ)\cong G$ and $(B,+)\cong N$;
+\item $e(G,N)$ for the number of Hopf--Galois structures of type $N$ on a Galois extension of fields with group $G$.
+\end{itemize}
+For the second number the reader may take the formula in Theorem~\ref{thm:byott} as the definition; no field theory is used in this paper.
+We study both numbers for groups of order $p^3$. This is the first order at which non-abelian $p$-groups appear. For odd $p$ there are five groups of this order: $C_{p^3}$, $\Cpp$, $C_p^3$,
+the Heisenberg group $M_1$ of exponent $p$, and $M_2=C_{p^2}\rtimes C_p$ of exponent $p^2$.
+Here $C_p^n$ always means the elementary abelian group $C_p\times\dots\times C_p$ with $n$ factors, that is, the additive group of the vector space $\F^n$. It should not be confused with the cyclic group $C_{p^n}$.
+
+\begin{maintheorem}\label{thm:main}
+Let $p>3$ be a prime, and let $G$ and $N$ be groups of order $p^3$. Then $\et(G,N)$ and $e(G,N)$ are given by
+Table~\ref{tab:main}, and both are $0$ for every pair $(G,N)$ that is not in the table.
+\lean{main_table}
+\end{maintheorem}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lllll}
+\toprule
+$N=(B,+)$ & $G=(B,\circ)$ & $\et(G,N)$ & $e(G,N)$ & Proof\\
+\midrule
+$C_{p^3}$ & $C_{p^3}$ & $3$ & $p^2$ & Theorem \ref{thm:cyclic}\\
+\addlinespace
+$\Cpp$ & $\Cpp$ & $9$ & $(2p-1)p^2$ & Theorem \ref{thm:mixed}\\
+ & $M_2$ & $4p+1$ & $(2p-1)p^2$ & Theorem \ref{thm:mixed}\\
+\addlinespace
+$M_2$ & $\Cpp$ & $4p+1$ & $(2p-1)(p-1)p^2$ & Theorem \ref{thm:M2}\\
+ & $M_2$ & $4p^2-3p-1$ & $(2p-1)(p-1)p^2$ & Theorem \ref{thm:M2}\\
+\addlinespace
+$C_p^3$ & $C_p^3$ & $5$ & $(p^4+p^3-1)p^2$ & Theorem \ref{thm:elem}\\
+ & $M_1$ & $2p+1$ & $(p^2+p-1)p^2$ & Theorem \ref{thm:elem}\\
+\addlinespace
+$M_1$ & $C_p^3$ & $2p+1$ & $(p^3-1)(p^2+p-1)p^2$ & Theorem \ref{thm:M1}\\
+ & $M_1$ & $2p^2-p+3$ & $(2p^3-3p+1)p^2$ & Theorem \ref{thm:M1}\\
+\bottomrule
+\end{tabular}
+\caption{The non-zero values of $\et(G,N)$ and $e(G,N)$ for groups of order $p^3$, $p>3$.}
+\label{tab:main}
+\end{table}
+
+The table has a symmetry that is not visible in the definitions: $\et(G,N)$ and $|\Aut N|\,e(G,N)$ do not change when $G$ and $N$ are exchanged. For example, there are $4p+1$
+skew braces with groups $(\Cpp,M_2)$, and also $4p+1$ with groups $(M_2,\Cpp)$. The two groups play very different roles in \eqref{eq:brace}, so this needs an explanation. The second theorem gives one.
+
+\begin{maintheorem}\label{thm:duality}
+Let $p>3$, and let $G$ and $N$ be groups of order $p^3$ that are not isomorphic. There is a bijection $B\mapsto\widehat B$ from the isomorphism classes of skew braces
+with $(B,\circ)\cong G$ and $(B,+)\cong N$ to those with $(\widehat B,\circ)\cong N$ and $(\widehat B,+)\cong G$. It satisfies
+$\widehat{\widehat B}\cong B$. Moreover $\widehat B$ can be taken on the same set as $B$, with the same maps $\lambda_a$ and the same automorphisms. Consequently, for all groups $G$ and $N$ of order $p^3$,
+\begin{equation}\label{eq:sym}
+\et(G,N)=\et(N,G),\qquad |\Aut N|\,e(G,N)=|\Aut G|\,e(N,G).
+\end{equation}
+\lean{exists_braceIsoClasses_equiv,lambdaFun_twist,TwistForm.IsDual.dual_dual,TwistForm.IsDual.isBraceMap_iff,eTilde_symm,hgsCount_symm}
+\end{maintheorem}
+
+Here $\lambda_a$ is the map $b\mapsto-a+a\circ b$ for $a\in B$.
+
+
+\subsection*{The idea of the duality}
+The smallest example shows what happens. Let $B=\F^3$ with elements $(z;x,y)$, let $+$ be the usual addition and put
+\[
+u\circ u'=\bigl(z+z'+\tfrac12(xy'-yx');\;x+x',\;y+y'\bigr)\qquad\text{for } u=(z;x,y),\ u'=(z';x',y').
+\]
+Then $(B,\circ)\cong M_1$ and $B$ is a skew brace. Here $\lambda_u$ adds $\frac12(xy'-yx')$ to the first coordinate of $u'$. Now keep the maps $\lambda_u$, and subtract the same term from the addition:
+\[
+u\oplus u'=\bigl(z+z'-\tfrac12(xy'-yx');\;x+x',\;y+y'\bigr).
+\]
+The new second operation is $u\oplus\lambda_u(u')=u+u'$. So $\oplus$ is non-abelian, the second operation is abelian, and the two groups have changed places.
+
+In this example the duality is only an exchange of $+$ and $\circ$, up to isomorphism: the map $u\mapsto-u$ carries $\circ$ to $\oplus$ and preserves the usual addition. In general $(B,\circ,+)$ is not a skew brace. But for every skew brace in Theorem~\ref{thm:duality} there is
+exactly one alternating form on $B/Z$, with values in a central subgroup $Z$ of order $p$, that makes the non-abelian operation abelian when it is added to $+$ and the maps $\lambda_a$ are kept. It always exchanges the two groups. Example~\ref{ex:notbiskew} is a case where this is not visible at first sight.
+The same idea shortens the classification: the skew braces with additive group $M_2$ and $M_1$ are obtained from those with additive group $\Cpp$ and $C_p^3$ by a change of the addition (Sections~\ref{sec:M2} and~\ref{sec:M1}).
+There $\circ$ is kept and the maps $\lambda_a$ change, while the duality keeps the maps $\lambda_a$ and changes $\circ$.
+
+\subsection*{The story of these results}
+The author found the numbers in Table~\ref{tab:main} during doctoral research, which was completed in 2018 \cite{NZ18}. The thesis organises the regular subgroups of the holomorphs case by case. Most of the work consists of intricate calculations, held together by a few group-theoretic
+observations. Such a classification by hand soon becomes cumbersome. The symmetry of the tables was noticed then, but it could be explained only in special cases.
+
+In recent years generative AI, combined with proof assistants such as Lean, has been used with success in mathematics. AI systems have solved olympiad problems with proofs that Lean checks \cite{AlphaProof}, have found new constructions in several areas \cite{GGTW25}, and have
+helped to complete the formal proof of the optimal sphere packing in dimension $8$ \cite{SP26}. In the last months of 2026 they reached famous open problems. A proof of the Riemann hypothesis, which Alp\"oge found with the model Claude, was released as a Lean library of $17$ million lines, and the Lean and Mathlib communities certified the statement and the proof \cite{LeanRH}. OpenAI announced a proof, found by one of its models, that the algebraic and the analytic rank of an
+elliptic curve over $\mathbb{Q}$ are equal, which is the main part of the conjecture of Birch and Swinnerton-Dyer. Its Lean version was checked independently \cite{QuantaBSD}. 
+
+Two well-known conjectures on sums of integers were also settled in this way in December 2026. The $abc$ conjecture says that for coprime positive integers with $a+b=c$ the number $c$ is rarely much larger than the product of the primes that divide $abc$. Beal's conjecture says that if $A^x+B^y=C^z$ with positive integers and all exponents at least $3$, then $A$, $B$ and $C$ have a common prime factor; it contains Fermat's Last Theorem.
+OpenAI released Lean proofs of both, and Sutherland checked them independently \cite{SutherlandABC,SutherlandBeal}. A second Lean proof of the $abc$ conjecture, found by Alp\"oge and a coauthor with Claude, was also checked \cite{SutherlandAAC}. OpenAI's proofs for elliptic curves and for the $abc$ conjecture use a new technique, called arithmetic tensor geometry, which its model developed \cite{QuantaBSD}.
+
+OpenAI also announced solutions of the Navier--Stokes equations, with a smooth external force, that become singular in finite time \cite{NewtonNS}. In this case a later paper argues that the Lean proof does not correspond to the written one \cite{NSLost}.
+
+The method is similar in all these cases: a model searches for the argument, and Lean checks it. The proof that Lean checks need not be the one that is written for people: for Beal's conjecture the two are different \cite{SutherlandBeal}. At the time of writing, experts are still working to understand these proofs. A formal proof shows that a theorem is true, but it need not show why.
+
+This development was the reason to return to the thesis. Our problem is much smaller, and we use the same tools with a different aim. The plan was to formalise the results of the thesis with the help of AI, to use this to find shorter proofs that a person can read, and to build a way of working that makes further progress on skew braces faster.
+
+This paper is the result. A thesis of about $200$ pages, which also contains background material, has become a paper of about thirty pages. Lean checks the main theorems. The computer algebra system GAP enumerates small cases; it exposed two wrong values, and it was used to test
+statements before we tried to prove them. The symmetry now has an explanation, and we know that it does not extend to all groups of order $p^4$. A companion paper \cite{NZproc} describes how the work was organised, with the AI models, the time and the cost, so that others can use the same method.
+
+
+\subsection*{Earlier work and what is new}
+The complete Theorem~\ref{thm:main} is due to the author's thesis \cite{NZ18}. The case $N=M_1$ was published in \cite{NZ19}.
+The case $N=C_{p^3}$ goes back to Rump \cite{Rum07b} for skew braces and to Kohl \cite{Koh98} for Hopf--Galois
+structures, and Bachiller \cite{Bac15} classified the skew braces of order $p^3$ with abelian additive group. Those
+proofs treat many cases one by one. The following is new here.
+\begin{enumerate}[leftmargin=2em]
+\item \emph{A short classification.} For $N=\Cpp$ the thesis lists fourteen families of regular subgroups. We replace them by one family with five parameters and one equation
+(Theorem~\ref{thm:family}). The other non-cyclic groups are treated by the same method.
+\item \emph{The duality.} In \cite{NZ18} the formulas \eqref{eq:sym} were read off from the final tables and explained in part, for skew
+braces built from semidirect products. It was asked to what extent they hold for $p$-groups. Theorem~\ref{thm:duality} explains them at order $p^3$ without using the numbers in the tables. To our
+knowledge it is new. Proposition~\ref{prop:fail} shows that they fail at order $p^4$, for every $p>3$. Proposition~\ref{prop:cyclic} shows that they hold for the two non-cyclic groups of order $p^n$, $3\le n<p$, that have a cyclic subgroup of index $p$.
+\item \emph{A formal proof.} Theorems~\ref{thm:main} and~\ref{thm:duality} are checked by the Lean theorem prover \cite{Lean4}, with its library
+Mathlib \cite{Mathlib}. Section~\ref{sec:lean} says exactly what is formalised.
+\item \emph{Corrections.} Two values for $p=3$ in \cite{NZ18} are corrected in Section~\ref{sec:small}.
+\end{enumerate}
+
+Skew braces that remain skew braces when $+$ and $\circ$ are exchanged are called \emph{bi-skew}. They were introduced by Childs \cite{Chi19}, who proved the second formula in \eqref{eq:sym} for
+the Hopf--Galois structures that they give, and were studied further by Caranti \cite{Car20}. Not all skew braces of order $p^3$ are bi-skew (Remark~\ref{rem:biskew}).
+To make a non-abelian addition abelian by half of its commutator is an old idea of Baer \cite{Bae38}. It was recently applied to skew braces in \cite{EGGK26}, and in the other direction in \cite{Dam26}, with $\circ$ kept fixed.
+
+\subsection*{How to read this paper}
+We use only basic group theory: Sylow's theorem, semidirect products, and matrices over $\F$. The results of Section~\ref{sec:prelim} are standard. Sections~\ref{sec:cyclic}
+to~\ref{sec:M1} treat the five additive groups. In each case we first conjugate a regular subgroup into $N\rtimes P$, where $P$ is a Sylow $p$-subgroup of $\Aut(N)$ and consists of
+unitriangular matrices. Then we read off the parameters, and count orbits. Section~\ref{sec:first} shows all steps of this method for groups of order $p^2$, where they take one page. We recommend to read it first. A reader who is interested only in the duality can go from Section~\ref{sec:prelim} directly to Section~\ref{sec:duality}, which uses only
+a few short facts from the sections in between. Section~\ref{sec:geometry} describes the results in geometric language, and is not used elsewhere.
+
+\section{Skew braces and regular subgroups}\label{sec:prelim}
+
+We recall the standard dictionary and fix notation. All groups are finite.
+
+\subsection{Regular subgroups of the holomorph}
+Let $N$ be a group, written additively even if it is not abelian. Its holomorph is $\Hol(N)=N\rtimes\Aut(N)$. We write
+its elements as $[v,\alpha]$, so that
+\[
+[v,\alpha][w,\beta]=[v+\alpha(w),\,\alpha\beta],\qquad [v,\alpha]\cdot w=v+\alpha(w)\quad(w\in N).
+\]
+A subgroup $H\le\Hol(N)$ is \emph{regular} if it acts simply transitively on $N$. Equivalently, $H\to N$, $h\mapsto
+h\cdot0$, is a bijection. \lean{isRegular_iff_bijective}
+So a regular subgroup contains, for each $u\in N$, exactly one element of the form $[u,\lambda_u]$, and
+\begin{equation}\label{eq:lambda}
+H=\{[u,\lambda_u]:u\in N\},\qquad \lambda_u\lambda_v=\lambda_{u\circ v},\quad\text{where } u\circ v:=u+\lambda_u(v).
+\end{equation}
+In words: to give a regular subgroup is to attach to each point $u$ an automorphism $\lambda_u$ of $N$, in such a way that the products are consistent. The element $[u,\lambda_u]$ moves $0$ to $u$, and it moves $v$ to $u\circ v$. If all $\lambda_u$ are $1$, then $H$ is the group of
+translations, and $\circ$ is the addition of $N$.
+
+\begin{theorem}[{\cite{GV17,Bac16}}]\label{thm:dictionary}
+The map $H\mapsto(N,+,\circ)$ given by \eqref{eq:lambda} is a bijection from the regular subgroups of $\Hol(N)$ to the
+skew braces with additive group $(N,+)$, and $(N,\circ)\cong H$. Two of these skew braces are isomorphic if and only if
+the regular subgroups are conjugate under $\Aut(N)$.
+\lean{braceOfRegular_toSubgroup,toSubgroup_braceOfRegular,autConj_iff_nonempty_braceIso}
+\end{theorem}
+
+Hence $\et(G,N)$ is the number of $\Aut(N)$-orbits of regular subgroups of $\Hol(N)$ isomorphic to $G$.
+\lean{eTilde_eq_card_braceIsoClasses}
+Let $e'(G,N)$ be the number of these subgroups themselves.
+
+\begin{theorem}[Greither--Pareigis \cite{GP87}, Byott \cite{Byo96}]\label{thm:byott}
+If $|G|=|N|$, then $\displaystyle e(G,N)=\frac{|\Aut G|}{|\Aut N|}\,e'(G,N)$.
+\end{theorem}
+
+\subsection{Reduction to a Sylow subgroup}
+The next lemma is standard, and we use it for every type.
+
+\begin{lemma}\label{lem:sylow}
+Let $N$ be a $p$-group and let $P$ be a Sylow $p$-subgroup of $\Aut(N)$. Every regular subgroup of $\Hol(N)$ is
+conjugate under $\Aut(N)$ to a subgroup of $N\rtimes P$. If $P$ is normal in $\Aut(N)$, then $N\rtimes P$ contains every
+regular subgroup.
+\lean{exists_autConj_le_holSubgroup,le_holSubgroup_of_normal}
+\end{lemma}
+\begin{proof}
+A regular subgroup $H$ has order $|N|$, so it is a $p$-group, and $N\rtimes P$ is a Sylow $p$-subgroup of $\Hol(N)$.
+By Sylow's theorem $gHg^{-1}\le N\rtimes P$ for some $g=[v,\alpha]=[v,1][0,\alpha]$. Since $[v,1]\in N\rtimes P$, we may
+replace $g$ by $[0,\alpha]$. If $P$ is normal in $\Aut(N)$, then $N\rtimes P$ is normal in $\Hol(N)$, and it is the
+only Sylow $p$-subgroup.
+\end{proof}
+
+\subsection{The groups of order \texorpdfstring{$p^3$}{p3}}
+Let $p$ be odd. The classification of the groups of order $p^3$ is classical; see \cite[Chapter~I, \S14]{Hup67} or
+\cite[Section~5.5]{DF04}. The orders of their automorphism groups are also well known, see \cite[Chapter~3]{NZ18}:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Group & Relations & Order of the automorphism group\\
+\midrule
+$C_{p^3}$ & $\sigma^{p^3}=1$ & $p^2(p-1)$\\
+$\Cpp$ & $\sigma^{p^2}=\tau^p=1$, $\tau\sigma=\sigma\tau$ & $p^3(p-1)^2$\\
+$C_p^3$ & elementary abelian & $(p^3-1)(p^3-p)(p^3-p^2)$\\
+$M_1$ & $\rho^p=\sigma^p=\tau^p=1$, $\rho$ central, $\tau\sigma=\rho\sigma\tau$ & $p^3(p-1)(p^2-1)$\\
+$M_2$ & $\sigma^{p^2}=\tau^p=1$, $\tau\sigma=\sigma^{1+p}\tau$ & $p^3(p-1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+These facts are also proved in Lean.
+\lean{mulEquiv_of_card_eq_prime_cube,card_mulAutCp3,card_mulAut_Cp2xCp,card_mulAut_CpCubed,card_mulAut_M1,card_mulAut_M2}
+
+\subsection{Orders of elements}
+Table~\ref{tab:main} falls into three blocks: the two groups of a skew brace always have the same exponent. This is a general fact for small orders.
+
+\begin{proposition}\label{prop:orders}
+Let $B$ be a skew brace of order $p^n$ with $n<p$. Then every element of $B$ has the same order in $(B,+)$ and in $(B,\circ)$.
+\end{proposition}
+This is known. It follows from the correspondence of Trappeniers between skew braces and post-Lie rings \cite[Theorem~1.1 and Proposition~5.13]{Tra24}. If $(B,+)$ is abelian, it holds for every $n$, provided that the rank of $(B,+)$ is less than $p-1$ \cite{Bac16,CDC21}. We give a direct proof with groups only.
+
+\emph{The case that $(B,+)$ is abelian.} \lean{orderOf_circElem} This case needs only a formula. Let $a\in B$ and $\alpha=\lambda_a$, and let $q=p^k$ with $k\ge1$. The $q$-th power of $a$ in $(B,\circ)$ is
+\[
+a+\alpha(a)+\dots+\alpha^{q-1}(a)=qa+\binom q2(\alpha-1)(a)+\binom q3(\alpha-1)^2(a)+\dots+\binom qn(\alpha-1)^{n-1}(a).
+\]
+The sum on the right stops here, because $(\alpha-1)^n=0$: the order of $\alpha$ is a power of $p$, so $\alpha-1$ makes every non-zero invariant subgroup of $(B,+)$ smaller, and $|B|=p^n$. As $n<p$, all the binomial coefficients in the formula are divisible by $q$. So the right side is
+\[
+q\,u(a)=u(qa),\qquad u=1+m_1(\alpha-1)+\dots+m_{n-1}(\alpha-1)^{n-1},\quad m_i\in\Z .
+\]
+The map $u$ is invertible, because $u-1$ is nilpotent. So the $q$-th power of $a$ in $(B,\circ)$ is $0$ if and only if $qa=0$, as claimed. For $n=p$ the term $\binom pp(\alpha-1)^{p-1}(a)$ has the coefficient $1$, and the statement can fail.
+
+If $(B,+)$ is not abelian, there is no such formula, and we use a theorem of P.~Hall. The following proof covers both cases.
+\begin{proof}
+We may assume $n\ge1$. Let $N=(B,+)$ and $a\in B$, and put $\alpha=\lambda_a$. As $a\mapsto\lambda_a$ is a homomorphism on the $p$-group $(B,\circ)$, the order of $\alpha$ is a power of $p$. In $\Hol(N)$ let $g=[a,\alpha]$, and write $\alpha$ also for $[0,\alpha]$. Then $g=[a,1]\,\alpha$. The order of $a$ in $(B,\circ)$ is the order of $g$, and the order of $a$ in $(B,+)$ is the order of $[a,1]=g\alpha^{-1}$.
+
+Both elements lie in the $p$-group $X=N\rtimes\langle\alpha\rangle$. Its commutator subgroup is contained in $[N,X]$, because $X/[N,X]$ is generated by a central subgroup and the image of $\alpha$. As $X$ is a $p$-group, $[N,X]$ is a proper subgroup of $N$, and each further term of the lower central
+series is a proper subgroup of the one before, until the trivial group is reached. So $X$ has nilpotency class at most $n$. As $n<p$, the group $X$ is regular in the sense of P.~Hall \cite[Chapter~III, 10.2 and 10.6]{Hup67}. For $x,y\in X$ and $q=p^k$ we then have
+\[
+x^{q}=y^{q}\quad\text{if and only if}\quad (xy^{-1})^{q}=1 .
+\]
+With $x=g$ and $y=\alpha$ this says: $qa=0$ if and only if $g^q=\alpha^q$. It remains to see that $g^q=\alpha^q$ if and only if $g^q=1$. If $g^q=\alpha^q$, then $g^q$ fixes the point $0$, and it belongs to a regular subgroup, so $g^q=1$. If $g^q=1$, then its automorphism part $\alpha^q$ is $1$ too.
+\end{proof}
+
+So for $p>3$ the groups of order $p^3$ can only occur together in the blocks $\{C_{p^3}\}$, $\{\Cpp,M_2\}$ and $\{C_p^3,M_1\}$. This explains all zeros in Table~\ref{tab:main}. In the classification below we obtain them again, because the calculation also gives the types. For $p=3$ the statement fails for $n=3$, see
+Section~\ref{sec:small}.
+
+\subsection{The method, and a first example}\label{sec:first}
+We use the same four steps for every additive group $N$:
+\begin{enumerate}[leftmargin=2em]
+\item By Lemma~\ref{lem:sylow} we may assume that every $\lambda_u$ lies in a Sylow subgroup $P$ of $\Aut(N)$. We write its elements as matrices with a few entries.
+\item The condition that $\lambda$ is a homomorphism on $(N,\circ)$ determines $\lambda$ from its values on two or three elements. This gives a list with few parameters.
+\item We find the isomorphism type of each group in the list.
+\item We determine how $\Aut(N)$ changes the parameters, and count the orbits. This gives $\et$. The number of all regular subgroups gives $e'$, and with Theorem~\ref{thm:byott} it gives $e$.
+\end{enumerate}
+
+We show this for $N=\F^2$, where $p$ is odd. The result is used again later.
+
+\begin{example}[Order $p^2$]\label{ex:p2}
+\emph{Step 1.} Let $P$ be the group of the maps $(x,y)\mapsto(x,\,y+Bx)$ with $B\in\F$. It is a Sylow $p$-subgroup of $\GL_2(\F)$. Let $H\le N\rtimes P$ be regular, and write $B(x,y)$ for the entry of $\lambda_{(x,y)}$. Then
+\begin{equation}\label{eq:firstcirc}
+(x,y)\circ(x',y')=\bigl(x+x',\;y+y'+B(x,y)\,x'\bigr).
+\end{equation}
+
+\emph{Step 2.} A group of order $p^2$ is abelian. If we exchange the two factors, we get $B(x,y)\,x'=B(x',y')\,x$. For $(x',y')=(1,0)$ and $b=B(1,0)$ this says $B(x,y)=bx$. Conversely, for each $b\in\F$ the function $bx$ is additive for $\circ$, so it gives a regular subgroup $H_b$. So there are $p$
+regular subgroups in $N\rtimes P$, with one parameter $b$.
+
+\emph{Step 3.} An element of $N\rtimes P$ is a unipotent $3\times3$ matrix $1+M$, and $M^3=0$. So $(1+M)^p=1+M^p=1$ for $p\ge3$. Hence $H_b\cong C_p^2$ for all $b$.
+
+\emph{Step 4.} The map $(x,y)\mapsto(x,ny)$ changes $b$ to $nb$. So there are two orbits, $b=0$ and $b\neq0$, and up to isomorphism two skew braces: the trivial one, and
+\[
+(x,y)\circ(x',y')=(x+x',\;y+y'+xx').
+\]
+To count all regular subgroups, note that for $b\neq0$ the maps $\lambda_u$ of $H_b$ fix exactly one line through $0$, the line $x=0$. There are $p+1$ lines, and all look the same. So $e'(C_p^2,C_p^2)=1+(p+1)(p-1)=p^2$.
+
+\emph{A curve.} For $b=1$ the powers of $(1,0)$ for $\circ$ are the points $\bigl(x,\frac{x(x-1)}2\bigr)$. They lie on a parabola. This is where the terms $\frac{x(x-1)}2$ in the formulas below come from.
+\end{example}
+
+\section{Additive group \texorpdfstring{$C_{p^3}$}{C(p3)}}\label{sec:cyclic}
+
+\begin{theorem}[Rump \cite{Rum07b}, Kohl \cite{Koh98}]\label{thm:cyclic}
+Let $p>3$. Then $\et(C_{p^3},C_{p^3})=3$ and $e(C_{p^3},C_{p^3})=p^2$. If $G\not\cong C_{p^3}$, then
+$\et(G,C_{p^3})=e(G,C_{p^3})=0$.
+\lean{eTilde_Cp3_Cp3,hgs_Cp3_Cp3,eTilde_eq_zero_Cp3,hgsCount_eq_zero_Cp3}
+\end{theorem}
+
+\begin{proof}
+Let $N=\Z/p^3$. Then $\Aut(N)=(\Z/p^3)^\times$ is abelian. Its Sylow $p$-subgroup $P=1+p\Z/p^3$ is cyclic of order
+$p^2$. By Lemma~\ref{lem:sylow} every regular subgroup lies in $N\rtimes P$.
+
+For $\beta\in P$ and $k\ge0$ put $s_k(\beta)=1+\beta+\dots+\beta^{k-1}$. Then
+\begin{equation}\label{eq:cycpow}
+[v,\beta]^k=[s_k(\beta)\,v,\;\beta^k].
+\end{equation}
+Since $p$ is odd and $\beta\equiv1\pmod p$, the numbers $s_k(\beta)$ and $k$ are divisible by the same powers of $p$, up
+to $p^3$. This is clear for $\beta=1$. Otherwise lift $\beta$ to an integer $b\equiv1\pmod p$ with $b\neq1$, and use
+$v_p(b^k-1)=v_p(b-1)+v_p(k)$.
+
+\emph{Regular subgroups.} Let $\beta\in P$ and $H_\beta=\langle[1,\beta]\rangle$. By \eqref{eq:cycpow},
+$[1,\beta]^k\cdot0=s_k(\beta)$, which is $0$ only if $p^3\mid k$. As $\beta^{p^3}=1$, the group $H_\beta$ is cyclic of order $p^3$, and it is regular.
+Conversely, a regular subgroup $H$ contains an element $[1,\beta]$ with $\beta\in P$. So $H_\beta\le H$, and both
+have order $p^3$. As this $\beta$ is unique, the regular subgroups are exactly the $p^2$ subgroups $H_\beta$, and
+all are cyclic. So $e=e'=p^2$.
+
+\emph{Orbits.} The conjugate of $H_\beta$ by a unit $\mu$ is generated by $[\mu,\beta]$. It equals $H_{\beta'}$, where
+$[1,\beta']=[\mu,\beta]^k$ for some $k$. By \eqref{eq:cycpow} this says $\mu\,s_k(\beta)=1$ and $\beta'=\beta^k$. Hence $p\nmid k$, and
+$\langle\beta'\rangle=\langle\beta\rangle$. Conversely, if $\beta'=\beta^k$ with $p\nmid k$, then $s_k(\beta)$ is a unit
+and $\mu=s_k(\beta)^{-1}$ conjugates $H_\beta$ to $H_{\beta'}$. So the orbits correspond to the subgroups of $P$, a cyclic
+group of order $p^2$. There are three.
+\end{proof}
+
+\section{Additive group \texorpdfstring{$C_{p^2}\times C_p$}{C(p2) x C(p)}}\label{sec:mixed}
+
+Throughout this section $p>3$ and $N=\Z/p^2\times\Z/p$. We put $e_1=(1,0)$ and $e_2=(0,1)$.
+
+\begin{theorem}\label{thm:mixed}
+Let $p>3$. Then
+\begin{align*}
+\et(\Cpp,\Cpp)&=9, & e(\Cpp,\Cpp)&=(2p-1)p^2,\\
+\et(M_2,\Cpp)&=4p+1, & e(M_2,\Cpp)&=(2p-1)p^2,
+\end{align*}
+and $\et(G,\Cpp)=e(G,\Cpp)=0$ for every other group $G$.
+\lean{eTilde_Cp2xCp_Cp2xCp,eTilde_M2_Cp2xCp,hgs_Cp2xCp_Cp2xCp,hgs_M2_Cp2xCp,eTilde_eq_zero_Cp2xCp,hgsCount_eq_zero_Cp2xCp}
+\end{theorem}
+
+The proof has four steps: we list the regular subgroups, find their isomorphism types, describe the action of $\Aut(N)$ on
+the list, and count orbits.
+
+\subsection{Automorphisms}
+Let $Z=\langle pe_1\rangle$, a subgroup of order $p$. We identify $N/Z$ with $\F^2$ and write $(x,y)$ for the class of
+$xe_1+ye_2$. For $r\in\F$, the element $r\,pe_1\in Z$ is well defined. Every automorphism of $N$ has the form
+\begin{equation}\label{eq:aut}
+\alpha:\; e_1\mapsto l\,e_1+m\,e_2,\qquad e_2\mapsto r\,pe_1+n\,e_2
+\qquad\bigl(l\in(\Z/p^2)^\times,\ n\in\F^\times,\ r,m\in\F\bigr),
+\end{equation}
+and these are all distinct. \lean{autMat_bijective}
+The map $\alpha\mapsto(l\bmod p,\,n)$ is a homomorphism onto $\F^\times\times\F^\times$. Its kernel $P$ has order $p^3$, so it is
+the normal Sylow $p$-subgroup of $\Aut(N)$. \lean{sylowAutCp2xCp_normal}
+We write $(A,B,C)$, with $A,B,C\in\F$, for the element of $P$ with
+\begin{equation}\label{eq:act}
+(A,B,C)\cdot v=v+(Av_1+Cv_2)\,pe_1+Bv_1\,e_2,\qquad v=v_1e_1+v_2e_2 .
+\end{equation}
+As a map on pairs $(v_1,v_2)$, the element $(A,B,C)$ adds $Bv_1$ to the second coordinate, and $(Av_1+Cv_2)p$ to the first. Composition gives \lean{sylAut_mul}
+\begin{equation}\label{eq:mul}
+(A,B,C)(A',B',C')=(A+A'+CB',\;B+B',\;C+C').
+\end{equation}
+In particular $P$ acts trivially on $Z$, and on $N/Z$ it acts through the entry $B$ alone. The term $CB'$ appears because the second factor first adds $B'v_1$ to the second coordinate, and the first factor then sends it to $CB'v_1\,pe_1$.
+
+\begin{lemma}\label{lem:powers}
+Let $v\in N$ and $\alpha\in P$. Then $[v,\alpha]^p=[pv,1]$. \lean{hol_cp2xCp_pow_p}
+\end{lemma}
+\begin{proof}
+Put $J=\alpha-1$, an endomorphism of $N$. By \eqref{eq:act}, $pJ=0$ and $J^3=0$. Therefore
+\[
+\sum_{j=0}^{p-1}\alpha^j(v)=pv+\tbinom p2Jv+\tbinom p3J^2v=pv,\qquad
+\alpha^p=1+pJ+\tbinom p2J^2=1,
+\]
+because $p$ divides $\binom p2$ and $\binom p3$ for $p>3$.
+\end{proof}
+
+This lemma is the only place in this section where $p=3$ must be excluded.
+
+\subsection{The regular subgroups}
+
+\begin{theorem}\label{thm:family}
+The regular subgroups of $\Hol(N)$ correspond one-to-one to the vectors
+\[
+(a,b,c,s,t)\in\F^5\quad\text{with}\quad bt=0 .
+\]
+The subgroup $H(a,b,c,s,t)$ consists of the elements $[u,\lambda(x,y)]$, where $u\in N$ has class $(x,y)$ in $N/Z$ and
+\begin{equation}\label{eq:family}
+\lambda(x,y)=\Bigl(ax+sy+b(c-s)\tfrac{x(x-1)}2,\;\;bx,\;\;cx+ty\Bigr).
+\end{equation}
+In particular there are $(2p-1)p^3$ regular subgroups.
+\lean{cp2xCpSubgroup_bijective,mem_cp2xCpSubgroup,card_param}
+\end{theorem}
+
+The parameters are the values of $\lambda$ at $e_1$ and $e_2$:
+\begin{equation}\label{eq:gens}
+\lambda(1,0)=(a,b,c),\qquad\lambda(0,1)=(s,0,t).
+\end{equation}
+They have the following meaning.
+\begin{itemize}
+\item The entry $b$ describes the action on the quotient $N/Z\cong\F^2$. The quotient of $H$ is the group $H_b$ of Example~\ref{ex:p2}.
+\item The equation $bt=0$ says that the two automorphisms in \eqref{eq:gens} commute.
+\item The difference $c-s$ measures the commutator of $H$: for the elements $g,h$ of $H$ over $e_1,e_2$, the commutator $ghg^{-1}h^{-1}$ is the translation by $(c-s)\,pe_1$. We shall see that $H$ is abelian exactly when $c=s$.
+\item The term with $\frac{x(x-1)}2$ is the correction along the parabola in Example~\ref{ex:p2}. It is there only if $b\neq0$ and $c\neq s$.
+\end{itemize}
+
+\begin{proof}
+\emph{Every regular subgroup is in the list.} Let $H=\{[u,\lambda_u]\}$ be regular. By Lemma~\ref{lem:sylow}, $\lambda_u\in P$
+for all $u$. By Lemma~\ref{lem:powers}, $H$ contains $[e_1,\lambda_{e_1}]^p=[pe_1,1]$, so $[z,1]\in H$ for all $z\in Z$.
+\lean{inl_mulP_mem}
+Then $[z,1][u,\lambda_u]=[z+u,\lambda_u]$ shows that $\lambda_u$ depends only on the class of $u$ in $N/Z$.
+\lean{right_eq_of_redP_eq}
+The subgroup $\{[z,1]:z\in Z\}$ is central in $N\rtimes P$. As in \eqref{eq:firstcirc}, the quotient of $H$ by it is
+the set $\F^2$ with the operation
+\begin{equation}\label{eq:quot}
+(x,y)\circ(x',y')=\bigl(x+x',\;y+y'+B(x,y)\,x'\bigr),
+\end{equation}
+where $B(x,y)$ is the middle entry of $\lambda(x,y)$, and $\lambda:(\F^2,\circ)\to P$ is a homomorphism.
+
+By Step~2 of Example~\ref{ex:p2}, $B(x,y)=bx$ for some $b\in\F$. In particular $B(0,1)=0$, so \eqref{eq:gens} holds for some
+$a,b,c,s,t\in\F$.
+
+The group \eqref{eq:quot} is abelian, so $\lambda(1,0)$ and $\lambda(0,1)$ commute. By \eqref{eq:mul} this means
+\[
+(a+s,\;b,\;c+t)=(a+s+tb,\;b,\;c+t),
+\]
+that is, $bt=0$. Finally, by \eqref{eq:quot} the product of $x$ copies of $(1,0)$ is $\bigl(x,\,b\frac{x(x-1)}2\bigr)$. Hence
+\[
+(x,y)=\underbrace{(1,0)\circ\dots\circ(1,0)}_{x}\circ\underbrace{(0,1)\circ\dots\circ(0,1)}_{j},\qquad j=y-b\,\tfrac{x(x-1)}2,
+\]
+where $j$ is read modulo $p$. We apply $\lambda$. By induction on $x$, \eqref{eq:mul} gives $(a,b,c)^x=\bigl(ax+bc\tfrac{x(x-1)}2,\,bx,\,cx\bigr)$, because each new factor adds $a+(cx)b$ to the first entry. So
+\begin{align*}
+\lambda(x,y)&=(a,b,c)^x\,(s,0,t)^j=\bigl(ax+bc\tfrac{x(x-1)}2,\;bx,\;cx\bigr)\,(sj,\,0,\,tj)\\
+&=\bigl(ax+bc\tfrac{x(x-1)}2+sj,\;\;bx,\;\;cx+tj\bigr).
+\end{align*}
+Here $sj=sy-bs\frac{x(x-1)}2$, and $tj=ty$ because $bt=0$. This is \eqref{eq:family}. \lean{exists_cp2xCpParam_of_isRegular}
+
+\emph{Every member of the list is regular.} Let $bt=0$ and define $\lambda$ by \eqref{eq:family}. The set $H(a,b,c,s,t)$ is
+closed under multiplication if
+\[
+\lambda(x,y)\,\lambda(x',y')=\lambda(x+x',\;y+y'+bxx').
+\]
+The middle entries agree. In the third entry, the right side has the additional term $t\,bxx'=0$. In the first entry we use that $\frac{x(x-1)}2$ is additive up to $xx'$. So the right side has the additional terms $s\,bxx'+b(c-s)xx'=bc\,xx'$. By \eqref{eq:mul} the left side has the
+additional term $(cx+ty)\,bx'=bc\,xx'+bt\,x'y$, and $bt=0$. \lean{cp2xCpLam_mul}
+So $H(a,b,c,s,t)$ is a subgroup. It contains exactly one element $[u,\,\cdot\,]$ for each $u\in N$, so it is regular.
+\lean{cp2xCpSubgroup_isRegular}
+
+\emph{No repetitions.} By \eqref{eq:gens}, $H$ determines the parameters. \lean{cp2xCpSubgroup_injective}
+There are $2p-1$ pairs $(b,t)$ with $bt=0$, and $a,c,s$ are free.
+\end{proof}
+
+By Theorem~\ref{thm:dictionary} we obtain all skew braces with additive group $N$. For $u,v\in N$ with classes
+$(x,y)$ and $(x',y')$,
+\[
+u\circ v=u+v+\Bigl(\bigl(ax+sy+b(c-s)\tfrac{x(x-1)}2\bigr)x'+(cx+ty)\,y'\Bigr)pe_1+bxx'\,e_2 .
+\]
+
+\subsection{Isomorphism types}
+
+\begin{proposition}\label{prop:types}
+The group $H(a,b,c,s,t)$ is isomorphic to $\Cpp$ if $c=s$, and to $M_2$ if $c\ne s$.
+\lean{cp2xCpSubgroup_iso_Cp2xCp,cp2xCpSubgroup_iso_M2}
+\end{proposition}
+\begin{proof}
+Let $g=[e_1,\lambda(1,0)]$ and $h=[e_2,\lambda(0,1)]$. By Lemma~\ref{lem:powers}, $g^p=[pe_1,1]$ and $h^p=1$. So $g$ has order
+$p^2$ and $h$ has order $p$. They generate $H$, since their images generate the quotient \eqref{eq:quot} and $g^p$ generates the
+kernel. By \eqref{eq:act} and \eqref{eq:gens},
+\[
+gh=[e_1+e_2+c\,pe_1,\,\cdot\,],\qquad hg=[e_1+e_2+s\,pe_1,\,\cdot\,].
+\]
+The two automorphism parts are equal, because $bt=0$. So $hg=[(s-c)\,pe_1,1]\,gh$. As $[pe_1,1]=g^p$, and this element is central, we get $hgh^{-1}=g^{1+(s-c)p}$. If $c=s$, then $H$ is abelian of
+order $p^3$ and exponent $p^2$. If $c\neq s$, choose $k$ with $k(s-c)=1$ in $\F$. Then $h^kgh^{-k}=g^{1+p}$, and these are the
+relations of $M_2$.
+\end{proof}
+
+\begin{corollary}\label{cor:eprime}
+We have $e'(\Cpp,N)=(2p-1)p^2$ and $e'(M_2,N)=(2p-1)(p-1)p^2$, and $e'(G,N)=0$ for every other $G$.
+\lean{ePrime_Cp2xCp_Cp2xCp,ePrime_M2_Cp2xCp}
+\end{corollary}
+
+Together with Theorem~\ref{thm:byott} and $|\Aut(\Cpp)|=(p-1)\,|\Aut(M_2)|$, this proves the statements about $e$ in
+Theorem~\ref{thm:mixed}.
+
+\subsection{The action of \texorpdfstring{$\Aut(N)$}{Aut(N)} on the parameters}
+
+\begin{proposition}\label{prop:conj}
+Let $\alpha$ be the automorphism \eqref{eq:aut}, and read $l$ modulo $p$. Conjugation by $\alpha$ sends $H(a,b,c,s,t)$ to
+$H(a',b',c',s',t')$, where
+\begin{equation}\label{eq:conj}
+\begin{gathered}
+b'=\frac{bn}{l^2},\qquad t'=\frac{tl}{n^2},\qquad c'=\frac cn-\frac{tm}{n^2},\qquad s'=\frac sn-\frac{tm}{n^2},\\[3pt]
+a'=\frac al-\frac{(c+s)m}{ln}+\frac{tm^2}{ln^2}+\frac{b(c-s)}{2l}\Bigl(\frac1l-1\Bigr)+\frac{rb}{l^2}.
+\end{gathered}
+\end{equation}
+\lean{autMat_mul_sylAut_mul_inv,autConj_cp2xCpSubgroup_iff}
+\end{proposition}
+\begin{proof}
+Evaluating both sides on $e_1$ and $e_2$, one finds
+\begin{equation}\label{eq:conjP}
+\alpha\,(A,B,C)\,\alpha^{-1}=\Bigl(A-\frac mn\,C+\frac rl\,B,\;\;\frac nl\,B,\;\;\frac ln\,C\Bigr).
+\end{equation}
+Conjugation sends $[u,\lambda(u)]$ to $[\alpha(u),\alpha\lambda(u)\alpha^{-1}]$. So the new map satisfies
+$\lambda'(\alpha(u))=\alpha\lambda(u)\alpha^{-1}$. On $N/Z$, the points that $\alpha$ sends to $(1,0)$ and $(0,1)$ are
+$\bigl(\frac1l,-\frac m{ln}\bigr)$ and $\bigl(0,\frac1n\bigr)$. So $\lambda'(1,0)$ and $\lambda'(0,1)$ are the conjugates of
+\[
+\lambda\bigl(\tfrac1l,-\tfrac m{ln}\bigr)=\Bigl(\frac al-\frac{sm}{ln}+\frac{b(c-s)}{2l}\Bigl(\frac1l-1\Bigr),\;\frac bl,\;\frac cl-\frac{tm}{ln}\Bigr),\qquad
+\lambda\bigl(0,\tfrac1n\bigr)=\Bigl(\frac sn,\;0,\;\frac tn\Bigr).
+\]
+Now apply \eqref{eq:conjP}. By \eqref{eq:gens}, the entries of the first conjugate are $(a',b',c')$, and those of the second are $(s',0,t')$. For example, $s'=\frac sn-\frac mn\cdot\frac tn$ and $t'=\frac ln\cdot\frac tn$.
+\end{proof}
+
+Put $d=c-s$ and $D=at-cs$. From \eqref{eq:conj} we get
+\begin{equation}\label{eq:inv}
+d'=\frac dn,\qquad\text{and}\qquad D'=\frac D{n^2}\quad\text{if }b=0.
+\end{equation}
+\lean{cp2xCpConjParam_sub,cp2xCpConjParam_det}
+
+\subsection{Counting the orbits}
+Fix a non-square $\nu\in\F^\times$. By the \emph{class} of $x\in\F$ we mean its orbit under multiplication by non-zero
+squares. There are three classes, with representatives $0,1,\nu$.
+
+\begin{theorem}\label{thm:orbits}
+Table~\ref{tab:orbits} lists representatives for the $\Aut(N)$-orbits on the regular subgroups of $\Hol(N)$, without
+repetition. There are $9$ orbits with $c=s$ and $4p+1$ orbits with $c\neq s$.
+\lean{card_orbits_of_eq,card_orbits_of_ne}
+\end{theorem}
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{lllll}
+\toprule
+Type & Case & Invariant & Representatives $(a,b,c,s,t)$ & Orbits\\
+\midrule
+$\Cpp$ & $b\ne0$ & class of $bc$ & $(0,1,\varepsilon,\varepsilon,0)$, $\;\varepsilon\in\{0,1,\nu\}$ & $3$\\
+$(c=s)$ & $b=0$, $t\neq0$ & class of $D$ & $(\varepsilon,0,0,0,1)$, $\;\varepsilon\in\{0,1,\nu\}$ & $3$\\
+ & $b=t=0$, $c\neq0$ & & $(0,0,1,1,0)$ & $1$\\
+ & $b=t=0$, $c=0$ & whether $a=0$ & $(0,0,0,0,0)$, $\;(1,0,0,0,0)$ & $2$\\
+\midrule
+$M_2$ & $b\neq0$ & $s/d$ and class of $bd$ & $(0,\varepsilon,w+1,w,0)$, $\;\varepsilon\in\{1,\nu\}$, $w\in\F$ & $2p$\\
+$(c\ne s)$ & $b=0$, $t\ne0$ & $D/d^2$ & $(w,0,1,0,1)$, $\;w\in\F$ & $p$\\
+ & $b=t=0$, other$^*$ & $s/d$ & $(0,0,w+1,w,0)$, $\;w\in\F$ & $p$\\
+ & $b=t=0$, $a\neq0$, $c+s=0$ & & $(1,0,\frac12,-\frac12,0)$ & $1$\\
+\bottomrule
+\end{tabular}
+\caption{Orbits of regular subgroups of $\Hol(\Cpp)$; here $d=c-s$ and $D=at-cs$. The case marked $^*$ is $a=0$ or $c+s\neq0$. By Theorem~\ref{thm:dictionary} the
+representatives give all skew braces with additive group $\Cpp$, up to isomorphism.}
+\label{tab:orbits}
+\end{table}
+
+\begin{proof}
+By \eqref{eq:conj}, whether $b=0$ and whether $t=0$ does not change. Since $bt=0$, there are three cases. In each we
+check that the quantity in the table is invariant, and that every parameter vector can be moved to the representative with the
+same invariant. The representatives clearly have distinct invariants.
+
+\emph{Case $b\neq0$, $t=0$.} Here $(c',s')=(c,s)/n$ and $b'=bn/l^2$. So the class of $bc$, the class of $bd$ and, if $d\ne0$, the
+ratio $s/d$ are invariant. Conversely take $m=0$. For any $l$ and $n$, a suitable $r$ makes $a'=0$.
+\begin{itemize}
+\item If $c=s$, write $bc=\varepsilon l^2$ with $\varepsilon\in\{0,1,\nu\}$ and take $n=l^2/b$. Then $b'=1$ and $c'=s'=\varepsilon$.
+\item If $c\neq s$, write $bd=\varepsilon l^2$ with $\varepsilon\in\{1,\nu\}$ and take $n=d$. Then $b'=\varepsilon$, $d'=1$ and $s'=s/d$.
+\end{itemize}
+
+\emph{Case $b=0$, $t\neq0$.} By \eqref{eq:inv} the class of $D$ and, if $d\neq0$, the quotient $D/d^2$ are invariant.
+Conversely, for any $n$ take $l=n^2/t$ and $m=sn/t$. Then $t'=1$ and $s'=0$, so $c'=d/n$ and $a'=D/n^2$.
+\begin{itemize}
+\item If $c=s$, write $D=\varepsilon n^2$ with $\varepsilon\in\{0,1,\nu\}$. This gives $(\varepsilon,0,0,0,1)$.
+\item If $c\ne s$, take $n=d$. This gives $(D/d^2,0,1,0,1)$.
+\end{itemize}
+
+\emph{Case $b=t=0$.} Here
+\[
+(c',s')=\frac{(c,s)}n,\qquad a'=\frac al-\frac{(c+s)m}{ln}.
+\]
+So the vanishing of $c+s$, the ratio $s/d$ if $d\neq0$, and, if $c+s=0$, the vanishing of $a$ are invariant.
+\begin{itemize}
+\item If $c+s\neq0$, choose $m$ to make $a'=0$. Then $n$ makes $c'=1$ if $c=s$, and $d'=1$ if $c\neq s$.
+\item If $c+s=0$, then $a'=a/l$, so we can make $a'$ equal to $0$ or $1$. If $c=s$, then $c=s=0$, because $p$ is odd. If $c\ne s$, take
+$n=d$. Then $(c',s')=(\frac12,-\frac12)$. With $a'=0$ this is the representative with $w=-\frac12$, and with $a'=1$ it is the last row.
+\end{itemize}
+Adding the last column gives $3+3+1+2=9$ and $2p+p+p+1=4p+1$.
+\end{proof}
+
+Theorem~\ref{thm:orbits} and Proposition~\ref{prop:types} give the values of $\et$ in Theorem~\ref{thm:mixed}, and complete
+its proof.
+
+\section{Additive group \texorpdfstring{$M_2$}{M2}}\label{sec:M2}
+
+\begin{theorem}\label{thm:M2}
+Let $p>3$. Then
+\begin{align*}
+\et(\Cpp,M_2)&=4p+1, & e(\Cpp,M_2)&=(2p-1)(p-1)p^2,\\
+\et(M_2,M_2)&=4p^2-3p-1, & e(M_2,M_2)&=(2p-1)(p-1)p^2,
+\end{align*}
+and $\et(G,M_2)=e(G,M_2)=0$ for every other group $G$.
+\lean{eTilde_Cp2xCp_M2,eTilde_M2_M2,hgs_Cp2xCp_M2,hgs_M2_M2,eTilde_eq_zero_M2,hgsCount_eq_zero_M2}
+\end{theorem}
+
+We do not start again from the beginning. The idea is that $M_2$ and $\Cpp$ can be put on the same set, so that their holomorphs almost agree. Concretely, let $N^+$ be abelian, and let $*$ be the non-abelian addition $u*v=u+v+\frac12\omega(u,v)$ on the same set, where $\omega$ is its commutator. Then
+$u*v=u+D_u(v)$, where $D_u(v)=v+\frac12\omega(u,v)$ is an automorphism of $N^+$. So the left translations of $*$ are contained in $\Hol(N^+)$. An automorphism of $*$ preserves the commutator $\omega$, and so also $u+v=u*v-\frac12\omega(u,v)$. So the automorphisms of $*$ are contained in $\Hol(N^+)$ too. Hence a regular subgroup for $*$ is also a regular subgroup of $\Hol(N^+)$, and these are known from Section~\ref{sec:mixed}. Only the notion of isomorphism
+changes, because fewer automorphisms preserve $*$. So there are more orbits, and we have to count again.
+
+Two general lemmas make this precise. Both are used again for $M_1$. The first transports regular subgroups to a second group
+structure on the same set.
+
+\begin{lemma}[Transport]\label{lem:transport}
+Let $N$ and $N^+$ be finite groups, with $N^+$ written additively. Suppose that there are a bijection $\theta:N\to N^+$, a map
+$D:N\to\Aut(N^+)$, a subgroup $A\le\Aut(N^+)$ and an isomorphism $\psi:A\to\Aut(N)$ such that, for all $u,v\in N$ and $\beta\in A$,
+\[
+\theta(uv)=\theta(u)+D_u\theta(v),\qquad \theta(\psi(\beta)(u))=\beta(\theta(u)),\qquad D_u\in A .
+\]
+Then $[u,\psi(\beta)]\mapsto[\theta(u),D_u\beta]$ is an isomorphism $\Hol(N)\to N^+\rtimes A$. It matches regular subgroups with
+regular subgroups, and conjugation by $\psi(\beta)$ with conjugation by $\beta$.
+\lean{exists_holTransport,exists_regSubTransport}
+\end{lemma}
+\begin{proof}
+Call the map $\Phi$. For $h=[u,\psi(\beta)]$ and $v\in N$ the hypotheses give
+\begin{equation}\label{eq:transport}
+\Phi(h)\cdot\theta(v)=\theta(u)+D_u\beta\theta(v)=\theta(u)+D_u\theta(\psi(\beta)(v))=\theta\bigl(u\,\psi(\beta)(v)\bigr)=\theta(h\cdot v).
+\end{equation}
+A holomorph acts faithfully, so $\Phi$ is an injective homomorphism. Its image lies in $N^+\rtimes A$, because $D_u\in A$. It is all
+of $N^+\rtimes A$: the element $[w,\gamma]$ is the image of $[u,\psi(D_u^{-1}\gamma)]$, where $\theta(u)=w$.
+
+By \eqref{eq:transport}, a subgroup $H$ acts regularly on $N$ exactly when $\Phi(H)$ acts regularly on $N^+$. The first hypothesis
+with $u=v=1$ gives $\theta(1)=0$, and then with $u=1$ it gives $D_1=1$. So $\Phi[1,\psi(\beta)]=[0,\beta]$. As $\Phi$ is an isomorphism, it
+carries conjugation by $[1,\psi(\beta)]$ to conjugation by $[0,\beta]$.
+\end{proof}
+
+The second lemma compares two equivalence relations on the same set. In the application, $\sim$ is conjugacy under the larger group $\Aut(N^+)$, $\approx$ is conjugacy under the smaller group, and $\delta=c-s$. The larger group can rescale $\delta$, and the smaller one cannot. The lemma says that then each value of $\delta$ contributes
+the same number of classes.
+
+\begin{lemma}[Counting]\label{lem:count}
+Let $X$ be a finite set with a map $\delta:X\to\F$ and equivalence relations $\sim$ and $\approx$, such that
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $x\approx y$ implies $\delta(x)=\delta(y)$, and if $\delta(x)=\delta(y)\neq0$, then $x\approx y$ exactly when $x\sim y$;
+\item if $\delta(x)\ne0$ and $d\neq0$, then $\delta(y)=d$ for some $y\sim x$;
+\item for each $d\in\F$ there is a bijection $\tau_d:X\to X$ that preserves $\approx$ in both directions and satisfies $\delta(\tau_d(x))=\delta(x)+d$.
+\end{enumerate}
+Let $\kappa$ be the number of $\sim$-classes on $\{\delta\ne0\}$. Then for every $d\in\F$, including $d=0$, the set $\{\delta=d\}$ has
+exactly $\kappa$ classes for $\approx$. Hence the set $\{\delta\neq0\}$ has $(p-1)\kappa$ classes for $\approx$.
+\lean{card_quot_fiber,card_quot_ne_zero}
+\end{lemma}
+\begin{proof}
+Let $d\ne0$. Send the $\approx$-class of an element of $\{\delta=d\}$ to its $\sim$-class. By (i) this is well defined and injective, and by
+(ii) it is onto the set of $\sim$-classes on $\{\delta\ne0\}$. For $d=0$, the bijection $\tau_1$ maps $\{\delta=0\}$ onto $\{\delta=1\}$ and
+matches the classes of $\approx$. The last statement follows, because $\delta$ is constant on the classes of $\approx$.
+\end{proof}
+
+\subsection{The classification}
+Write $N^+=\Z/p^2\times\Z/p$ for the group of Section~\ref{sec:mixed}, and use the notation of that section for its automorphisms.
+Let $K\le\Aut(N^+)$ be the subgroup of the automorphisms \eqref{eq:aut} with $n=1$. It has order $p^3(p-1)$ and contains $P$.
+
+\begin{proposition}\label{prop:M2transport}
+For every group $G$ there is a bijection from the regular subgroups of $\Hol(M_2)$ isomorphic to $G$ to the regular subgroups of
+$\Hol(N^+)$ isomorphic to $G$. Two subgroups of $\Hol(M_2)$ are conjugate under $\Aut(M_2)$ exactly when their images are conjugate
+under $K$. \lean{exists_regSub_M2_equiv}
+\end{proposition}
+\begin{proof}
+We apply Lemma~\ref{lem:transport} with $N=M_2$ and $A=K$. The relation $\tau\sigma=\sigma^{1+p}\tau$ gives
+\begin{equation}\label{eq:M2mul}
+\sigma^X\tau^y\cdot\sigma^{X'}\tau^{y'}=\sigma^{X+X'+pyX'}\tau^{y+y'}.
+\end{equation}
+Write $x=X\bmod p$. For $u=\sigma^X\tau^y$ put
+\[
+\theta(u)=Xe_1-\tfrac12xy\,pe_1+y\,e_2,\qquad D_u=\bigl(\tfrac y2,\;0,\;-\tfrac x2\bigr)\in P\le K .
+\]
+The map $\theta$ is a bijection. By \eqref{eq:act} and \eqref{eq:M2mul}, the equation $\theta(uu')=\theta(u)+D_u\theta(u')$ amounts to
+\[
+yx'-\tfrac12(x+x')(y+y')=-\tfrac12xy-\tfrac12x'y'+\tfrac12(yx'-xy')\quad\text{in }\F,
+\]
+which is true. So $\theta$ carries the product of $M_2$ to the operation
+\[
+v*v'=v+v'+\tfrac12\,\omega(v,v')\,pe_1,\qquad \omega(v,v')=v_2v'_1-v_1v'_2 .
+\]
+An automorphism \eqref{eq:aut} multiplies $\omega$ by its determinant $ln$, and it multiplies $pe_1$ by $l$. If $n=1$, these factors agree. So
+every $\beta\in K$ preserves $*$, and $\psi(\beta)=\theta^{-1}\beta\theta$ is an automorphism of $M_2$. The homomorphism
+$\psi:K\to\Aut(M_2)$ is injective, and it is onto because $|K|=p^3(p-1)=|\Aut(M_2)|$.
+
+Lemma~\ref{lem:transport} now gives the statement for the regular subgroups of $\Hol(N^+)$ that lie in $N^+\rtimes K$. These are all of
+them, because every regular subgroup lies in $N^+\rtimes P$ by Lemma~\ref{lem:sylow}.
+\end{proof}
+
+By Corollary~\ref{cor:eprime} we get $e'(\Cpp,M_2)=(2p-1)p^2$ and $e'(M_2,M_2)=(2p-1)(p-1)p^2$, and $e'(G,M_2)=0$ for every other
+$G$. \lean{ePrime_M2} Together with Theorem~\ref{thm:byott} and $|\Aut(\Cpp)|=(p-1)\,|\Aut(M_2)|$, this proves the statements about $e$ in
+Theorem~\ref{thm:M2}, and that $\et(G,M_2)=0$ for every other $G$.
+
+\subsection{Counting the orbits}
+By Theorem~\ref{thm:family} the regular subgroups of $\Hol(N^+)$ correspond to the set $X$ of all $(a,b,c,s,t)\in\F^5$ with $bt=0$. For
+$q,q'\in X$ write $q\sim q'$ if the two subgroups are conjugate under $\Aut(N^+)$, and $q\approx q'$ if they are conjugate under $K$.
+
+\begin{proposition}\label{prop:M2orbits}
+There are $4p+1$ classes of $\approx$ with $c=s$, and $(p-1)(4p+1)$ classes with $c\neq s$.
+\lean{card_m2Orbits_of_eq,card_m2Orbits_of_ne}
+\end{proposition}
+\begin{proof}
+We check the hypotheses of Lemma~\ref{lem:count} for $\delta=c-s$. By \eqref{eq:inv}, the automorphism \eqref{eq:aut} divides $\delta$ by $n$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Automorphisms in $K$ have $n=1$, so they do not change $\delta$. Conversely, if an automorphism takes $q$ to $q'$ and
+$\delta(q)=\delta(q')\neq0$, then $n=1$, so it is in $K$.
+\item Take $l=1$, $r=m=0$ and $n=\delta(q)/d$.
+\item Put
+\begin{equation}\label{eq:twist}
+\tau_d(a,b,c,s,t)=\Bigl(a+\frac{bd}2,\;b,\;c+\frac d2,\;s-\frac d2,\;t\Bigr).
+\end{equation}
+This is a bijection of $X$ with inverse $\tau_{-d}$, and it adds $d$ to $\delta$. (On skew braces, $\tau_d$ keeps $+$ and adds $\frac d2(xy''-yx'')\,pe_1$ to $u\circ v$, where $(x,y)$ and $(x'',y'')$ are the classes of $u$ and $\lambda_u(v)$.) We show that it commutes with \eqref{eq:conj} when $n=1$.
+This is clear for $b$, $c$, $s$ and $t$. In the formula for $a'$ the sum $c+s$ does not change. Replacing $a$ by $a+\frac{bd}2$ and
+$c-s$ by $c-s+d$ adds
+\[
+\frac{bd}{2l}+\frac{bd}{2l}\Bigl(\frac1l-1\Bigr)=\frac{bd}{2l^2}=\frac{b'd}2
+\]
+to $a'$, as required. \lean{twistParam_val,twistParam_conjParam}
+\end{enumerate}
+By Theorem~\ref{thm:orbits}, there are $\kappa=4p+1$ classes of $\sim$ with $c\ne s$. Lemma~\ref{lem:count} gives the result.
+\end{proof}
+
+By Proposition~\ref{prop:types}, the subgroups with $c=s$ are isomorphic to $\Cpp$ and those with $c\neq s$ to $M_2$. So
+Propositions~\ref{prop:M2transport} and~\ref{prop:M2orbits} give $\et(\Cpp,M_2)=4p+1$ and $\et(M_2,M_2)=(p-1)(4p+1)=4p^2-3p-1$. This
+completes the proof of Theorem~\ref{thm:M2}.
+
+\section{Additive group \texorpdfstring{$C_p^3$}{C(p)3}}\label{sec:elem}
+
+\begin{theorem}\label{thm:elem}
+Let $p>3$. Then
+\begin{align*}
+\et(C_p^3,C_p^3)&=5, & e(C_p^3,C_p^3)&=(p^4+p^3-1)p^2,\\
+\et(M_1,C_p^3)&=2p+1, & e(M_1,C_p^3)&=(p^2+p-1)p^2,
+\end{align*}
+and $\et(G,C_p^3)=e(G,C_p^3)=0$ for every other group $G$.
+\lean{eTilde_CpCubed_CpCubed,eTilde_M1_CpCubed,hgs_CpCubed_CpCubed,hgs_M1_CpCubed,eTilde_eq_zero_CpCubed,hgsCount_eq_zero_CpCubed}
+\end{theorem}
+
+Let $V=\F^3$, so that $\Aut(V)=\GL_3(\F)$. \lean{autCpCubed_apply}
+We write the points of $V$ as $(z;x,y)$. Let $P$ be the group of the maps
+\[
+(A,B,C)\cdot(z;x,y)=(z+Ax+Cy;\;x,\;y+Bx),\qquad A,B,C\in\F .
+\]
+It satisfies \eqref{eq:mul}, and it is a Sylow $p$-subgroup of $\GL_3(\F)$. For later use we write out the product in $V\rtimes P$:
+\begin{equation}\label{eq:VPmul}
+\begin{aligned}
+&[(z;x,y),(A,B,C)]\;[(z';x',y'),(A',B',C')]\\
+&\qquad=\bigl[(z+z'+Ax'+Cy';\;x+x',\;y+y'+Bx'),\;(A+A'+CB',\;B+B',\;C+C')\bigr].
+\end{aligned}
+\end{equation}
+ By Lemma~\ref{lem:sylow} every regular subgroup of
+$\Hol(V)$ is conjugate to a subgroup of $V\rtimes P$. \lean{exists_autConj_right_eq_uniMat}
+
+\begin{theorem}\label{thm:families}
+Let $p$ be odd. The regular subgroups of $\Hol(V)$ contained in $V\rtimes P$ are the following, without repetition.
+\begin{enumerate}[label=\textup{(\Roman*)}]
+\item For $(a,b,c,s,t)\in\F^5$ with $bt=0$, the subgroup with
+\[
+\lambda(z;x,y)=\Bigl(ax+sy+b(c-s)\tfrac{x(x-1)}2,\;bx,\;cx+ty\Bigr).
+\]
+\item For $\kappa\in\F^\times$ and $q,r,w\in\F$, the subgroup with
+\[
+\lambda(z;x,y)=(wx+rj,\;j,\;0),\qquad j=\frac1\kappa\Bigl(z-ry-qx-w\tfrac{x(x-1)}2\Bigr).
+\]
+\end{enumerate}
+\lean{exists_fam_of_isRegular,mem_famOne,mem_famTwo,famOne_isRegular,famTwo_isRegular,famOne_injective,famTwo_injective,famOne_ne_famTwo}
+\end{theorem}
+
+Put $\rho=(1;0,0)$, $\sigma=(0;1,0)$, $\tau=(0;0,1)$ and $Z=\langle\rho\rangle$. The group $P$ fixes $\rho$, and on $V/Z=\F^2$ it acts through
+the entry $B$ alone. The proof has four steps: we list the regular subgroups in $V\rtimes P$, find their types, pass from $P$ to
+$\GL_3(\F)$ by means of a line that $H$ fixes, and count orbits.
+
+The difference between the two families is the element of $H$ over $\rho$. In family (I) it is the translation by $\rho$, and the formula for $\lambda$ is the one of Theorem~\ref{thm:family}. In family (II) it is not a translation. For $q=r=w=0$, for example, family (II) says
+\[
+\lambda(z;x,y)=(0,\;z/\kappa,\;0),\qquad u\circ u'=\bigl(z+z';\;x+x',\;y+y'+\tfrac1\kappa zx'\bigr).
+\]
+This is a Heisenberg group with centre $\langle\tau\rangle$ instead of $\langle\rho\rangle$. Over $\GL_3(\F)$ nothing distinguishes the two lines, and so family (II) gives no new orbits for $N=C_p^3$ (Lemma~\ref{lem:line}). But for $N=M_1$ the line $Z$ is the centre of $N$, and family (II) will give additional skew braces.
+
+\subsection{The regular subgroups in \texorpdfstring{$V\rtimes P$}{V x P}}
+
+We write $H(a,b,c,s,t)$ for the subgroups of family (I). They contain $\{[z,1]:z\in Z\}$, and those of family (II) do not.
+
+\begin{proof}[Proof of Theorem~\ref{thm:families}]
+Let $H=\{[u,\lambda_u]\}\le V\rtimes P$ be regular.
+
+\emph{The element over $\rho$.} The elements $[u,\lambda_u]$ with $x$-coordinate $0$ form a subgroup of order $p^2$, which is abelian. If
+$u=(z;0,y)$ and $v=(z';0,y')$, and $C_u$, $C_v$ are the third entries of $\lambda_u$, $\lambda_v$, then $u\circ v=(z+z'+C_uy';\,0,\,y+y')$. So
+$C_uy'=C_vy$. With $u=\rho$ and $v=\tau$ this gives $C_\rho=0$, that is, $\lambda_\rho=(A_0,B_0,0)$.
+
+\emph{The case $B_0=0$.} Put $k=[\rho,(A_0,0,0)]$ and $g=[\sigma,\lambda_\sigma]$. Since $(A_0,0,0)$ is central in $P$, the commutator
+$kgk^{-1}g^{-1}$ is a translation, and comparing $kg$ with $gk$ shows that it is $[A_0\rho,1]$. But
+$k^{A_0}=[A_0\rho,(A_0^2,0,0)]$ is also in $H$. So $A_0^2=0$, and $[\rho,1]\in H$. From here the proof of Theorem~\ref{thm:family} applies
+without change: $\lambda_u$ depends only on $(x,y)$, the quotient of $H$ is given by \eqref{eq:quot}, and $H$ is in family (I).
+
+\emph{The case $B_0\neq0$.} Put $\kappa=1/B_0$ and $r=\kappa A_0$. Since $\lambda_\rho$ fixes $\rho$, a power of $[\rho,\lambda_\rho]$ is
+$k=[\kappa\rho,(r,1,0)]$. Multiplying $[\sigma,\lambda_\sigma]$ on the right by a power of $k$, we can make its middle entry $0$. This gives an
+element
+\[
+g_1=[\sigma+q\rho,\,(w,0,c')]\in H .
+\]
+By \eqref{eq:VPmul}, $kg_1=[(\kappa+q+r;1,1),(r+w,1,c')]$ and $g_1k=[(\kappa+q;1,0),(r+w+c',1,c')]$, so the commutator of $k$ and $g_1$ is
+\[
+g_2=kg_1k^{-1}g_1^{-1}=[\tau+(r+c')\rho,\,(-c',0,0)].
+\]
+To check this, multiply $g_2\cdot g_1k$ with \eqref{eq:VPmul}: the first coordinate is $(r+c')+(\kappa+q)-c'$, the first entry is $-c'+(r+w+c')$, and the result is $kg_1$.
+Commutators in a group of order $p^3$ are central. The first coordinates of $g_1g_2$ and $g_2g_1$ are $q+r+2c'$ and $q+r$, and $p$ is odd, so
+$c'=0$. So $g_1=[\sigma+q\rho,(w,0,0)]$, and by induction $g_1^{\,x}=\bigl[(qx+w\tfrac{x(x-1)}2;\,x,\,0),\,(wx,0,0)\bigr]$. Moreover $g_2^{\,y}=[(ry;0,y),1]$ and $k^j=[(\kappa j;0,0),(rj,j,0)]$. Hence for all $x,y,j$ the subgroup $H$ contains
+\[
+g_2^{\,y}g_1^{\,x}k^{j}=\Bigl[\bigl(\kappa j+ry+qx+w\tfrac{x(x-1)}2;\,x,\,y\bigr),\;(wx+rj,\;j,\;0)\Bigr].
+\]
+These are the $p^3$ elements in (II), so $H$ is in family (II). \lean{exists_fam_of_isRegular}
+
+\emph{Every member of the list is regular.} Each set has exactly one element $[u,\,\cdot\,]$ for each $u\in V$, so it is enough to show
+$\lambda_u\lambda_v=\lambda_{u\circ v}$. For (I) this was done in the proof of Theorem~\ref{thm:family}. For (II), let $j$ and $j'$ belong to
+$u=(z;x,y)$ and $v=(z';x',y')$. Then $u\circ v=(z+z'+(wx+rj)x';\,x+x',\,y+y'+jx')$, and the value $j''$ of $u\circ v$ satisfies
+\[
+\kappa j''=\kappa j+\kappa j'+(wx+rj)x'-rjx'-wxx'=\kappa(j+j').
+\]
+By \eqref{eq:mul}, this is what we need. \lean{famOne_isRegular,famTwo_isRegular}
+
+\emph{No repetitions.} In (I), $\lambda_\rho=1$, and $\lambda_\sigma=(a,b,c)$ and $\lambda_\tau=(s,0,t)$ give the parameters. In (II),
+$\lambda_\rho=(r/\kappa,1/\kappa,0)\neq1$ gives $\kappa$ and $r$, and then $\lambda_\sigma=(w+rj,j,0)$ with $j=-q/\kappa$ gives $q$ and $w$.
+\lean{famOne_injective,famTwo_injective,famOne_ne_famTwo}
+\end{proof}
+
+\begin{proposition}\label{prop:elemtypes}
+Let $p>3$. Every regular subgroup of $\Hol(V)$ is isomorphic to $C_p^3$ or to $M_1$. The group $H(a,b,c,s,t)$ is isomorphic to $C_p^3$ if $c=s$, and
+to $M_1$ if $c\neq s$. The groups in family \textup{(II)} are isomorphic to $M_1$.
+\lean{mulEquiv_CpCubed_or_M1_of_isRegular,famOne_iso_iff,famTwo_iso_M1}
+\end{proposition}
+\begin{proof}
+An element $h\in V\rtimes P$ is an affine map of $V$, and so a unipotent $4\times4$ matrix. Hence $(h-1)^4=0$, and
+$h^p-1=(h-1)^p=0$ because $p>3$. By Lemma~\ref{lem:sylow}, every regular subgroup therefore has exponent $p$. It has order $p^3$, so it is
+$C_p^3$ if it is abelian, and $M_1$ if not.
+
+In family (I), $H$ is generated by $[\rho,1]$, which is central, and by $g=[\sigma,(a,b,c)]$ and $h=[\tau,(s,0,t)]$. The automorphism parts of $gh$ and $hg$
+are equal, and their translation parts are $\sigma+\tau+c\rho$ and $\sigma+\tau+s\rho$. So $H$ is abelian exactly when $c=s$. In family (II), the
+commutator $g_2$ above is not trivial.
+\end{proof}
+
+In particular $\et(G,C_p^3)=e(G,C_p^3)=0$ if $G$ is neither $C_p^3$ nor $M_1$. As in Section~\ref{sec:mixed}, this is the only place where $p=3$ must be excluded.
+
+\subsection{Fixed lines}
+By a \emph{line} we mean a subgroup $L\le V$ of order $p$. We say that a regular subgroup $H$ \emph{fixes} $L$ if $[l,1]\in H$ and $\alpha(l)=l$ for all $l\in L$ and all
+$[v,\alpha]\in H$. Since $[v,\alpha][l,1]=[v+\alpha(l),\alpha]$ and $[l,1][v,\alpha]=[l+v,\alpha]$, this means that
+$\{[l,1]:l\in L\}$ is contained in the centre of $H$. If $H$ fixes $L$ and $\alpha\in\GL_3(\F)$, then the conjugate of $H$ by $\alpha$ fixes $\alpha(L)$.
+
+\begin{lemma}\label{lem:line}
+Let $p$ be odd, and let $H$ be a regular subgroup of $\Hol(V)$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $H$ fixes a line. If $H$ is not abelian, this line is unique.
+\item $H$ is conjugate under $\GL_3(\F)$ to a member of family \textup{(I)}.
+\item If $c\neq s$ or $at-cs\neq0$, then $Z$ is the only line that $H(a,b,c,s,t)$ fixes.
+\end{enumerate}
+\lean{exists_fixesLine,exists_autConj_famOne,eq_lineZ_of_fixesLine}
+\end{lemma}
+\begin{proof}
+(i) By Lemma~\ref{lem:sylow} we may assume that $H\le V\rtimes P$. Family (I) fixes $Z$. In family (II), $H$ contains $[\tau+r\rho,1]$, and every
+$\lambda_u$ has third entry $0$, so it fixes $\rho$ and $\tau$. Hence $H$ fixes $\langle\tau+r\rho\rangle$. If $H$ is not abelian, its
+centre has order $p$, so there is only one such line.
+
+(ii) By (i) we may assume that $H$ fixes $Z$. Then $H$ acts on $V/Z$ as a $p$-group, so it fixes a non-zero vector of $V/Z$. An element of
+$\GL_3(\F)$ that fixes $\rho$ moves this vector to the class of $\tau$. After this conjugation, every $\lambda_u$ fixes $\rho$ and the class of $\tau$,
+and it has $p$-power order, so it is in $P$. Thus $H\le V\rtimes P$, and since $[\rho,1]\in H$, it is in family (I).
+
+(iii) If $c\neq s$, use (i). Let $c=s$ and $at-c^2\neq0$. If $H$ fixes the line spanned by $(z;x,y)$, then $\lambda(x,y)=1$, so $ax+cy=0$ and
+$cx+ty=0$. Hence $x=y=0$.
+\end{proof}
+
+\begin{lemma}\label{lem:linecount}
+Let $p>3$ and let $L$ be a line. The number of regular subgroups that fix $L$ is $(p^2+p-1)p^2$ for the type $C_p^3$, and
+$(p-1)(p^2+p-1)p^2$ for the type $M_1$. \lean{card_regular_fixesLine}
+\end{lemma}
+\begin{proof}
+All lines are conjugate under $\GL_3(\F)$, so we may take $L=Z$. Let $H$ fix $Z$, and consider the action of $H$ on $V/Z$.
+
+If this action is trivial, then $H\le V\rtimes P$, and $H$ is in family (I) with $b=0$. There are $p^4$ such subgroups, and $p^3$ of them
+have $c=s$.
+
+Otherwise the image of $H$ in $\GL_2(\F)$ has order $p$, and it fixes exactly one of the $p+1$ lines of $V/Z$. The stabiliser of
+$Z$ in $\GL_3(\F)$ permutes these lines transitively, so each of them occurs equally often. For the line spanned by $\tau$ we get the
+members of family (I) with $b\neq0$ and $t=0$. There are $(p-1)p^3$ of them, and $(p-1)p^2$ have $c=s$.
+
+By Proposition~\ref{prop:elemtypes} the two numbers are
+\begin{align*}
+p^3+(p+1)(p-1)p^2&=(p^2+p-1)p^2,\\
+(p-1)p^3+(p+1)(p-1)^2p^2&=(p-1)(p^2+p-1)p^2. \qedhere
+\end{align*}
+\end{proof}
+
+\begin{proposition}\label{prop:elemeprime}
+Let $p>3$. Then
+\[
+e'(M_1,C_p^3)=(p^3-1)(p^2+p-1)p^2,\qquad e'(C_p^3,C_p^3)=(p^4+p^3-1)p^2 .
+\]
+\lean{ePrime_M1_CpCubed,ePrime_CpCubed_CpCubed}
+\end{proposition}
+\begin{proof}
+There are $p^2+p+1$ lines, and $(p^2+p+1)(p-1)=p^3-1$. A subgroup of type $M_1$ fixes exactly one line, so the first formula follows
+from Lemma~\ref{lem:linecount}.
+
+Now let $H$ be abelian, and put $T=\{v\in V:[v,1]\in H\}$. Then $H$ fixes exactly the lines in $T$, and $T\neq0$. We count the pairs $(H,L)$ where $H$ fixes $L$. By
+Lemma~\ref{lem:linecount} there are $(p^2+p+1)(p^2+p-1)p^2$ of them. A subgroup $H$ is counted once if $|T|=p$.
+\begin{itemize}
+\item If $|T|=p^3$, then $H=\{[v,1]:v\in V\}$, and it is counted $p^2+p+1$ times.
+\item If $|T|=p^2$, then $H$ is counted $p+1$ times. We show that there are $(p^2+p+1)(p^2-1)$ such subgroups. Fix the plane $T$ and a linear form
+$\ell$ with kernel $T$. Since $H$ is abelian, $\lambda_u$ fixes $T$ pointwise and depends only on $\ell(u)$. It has $p$-power order, and $\Aut(V/T)$ has order $p-1$, so it is the identity on $V/T$. So
+$\lambda_u(v)-v$ lies in $T$, and it is a multiple of $\ell(v)$. As $\lambda$ is a homomorphism on $V/T$, we get
+\begin{equation}\label{eq:plane}
+\lambda_u(v)=v+\ell(u)\ell(v)\,t_0\qquad\text{for some } t_0\in T,\ t_0\neq0 .
+\end{equation}
+Conversely, $\ell(t_0)=0$ gives $\ell(u\circ v)=\ell(u)+\ell(v)$, so each $t_0$ defines a regular subgroup. It is abelian because
+$u\circ v=u+v+\ell(u)\ell(v)\,t_0$ is symmetric. There are $p^2+p+1$ planes and $p^2-1$ choices of $t_0$.
+\end{itemize}
+So the number of pairs exceeds the number of subgroups by $(p^2+p)+p(p^2+p+1)(p^2-1)$, and
+\[
+e'(C_p^3,C_p^3)=(p^2+p+1)\bigl((p^2+p-1)p^2-p(p^2-1)\bigr)-(p^2+p)=(p^4+p^3-1)p^2 . \qedhere
+\]
+\end{proof}
+
+By the table in Section~\ref{sec:prelim}, $|\Aut(C_p^3)|=(p^3-1)\,|\Aut(M_1)|$. With Theorem~\ref{thm:byott} this proves the statements about $e$ in
+Theorem~\ref{thm:elem}.
+
+\subsection{Counting the orbits}
+By Lemma~\ref{lem:line}(ii) it is enough to decide which members of family (I) are conjugate. An element of $\GL_3(\F)$ that maps $Z$ to itself has the form
+\begin{equation}\label{eq:stab}
+\alpha:(z;v)\mapsto(ez+f_1x+f_2y;\,Xv),\qquad v=\begin{pmatrix}x\\y\end{pmatrix},\quad e\in\F^\times,\ f_1,f_2\in\F,\ X\in\GL_2(\F).
+\end{equation}
+
+\begin{lemma}\label{lem:elemconj}
+Let $\alpha$ be as in \eqref{eq:stab}, and suppose that conjugation by $\alpha$ sends $H(a,b,c,s,t)$ to $H(a',b',c',s',t')$. Then $b=0$ if and only if $b'=0$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $b=0$, put $D=\begin{pmatrix}a&c\\s&t\end{pmatrix}$, and define $D'$ in the same way. Then $D'=e\,X^{-\mathsf T}DX^{-1}$. In particular
+\[
+c'-s'=\frac{e}{\det X}\,(c-s),\qquad \det D'=\frac{e^2}{(\det X)^2}\det D .
+\]
+\item If $b\neq0$, then $X=\begin{pmatrix}l&0\\m&n\end{pmatrix}$ for some $l,m,n$, and $t=t'=0$. Moreover
+\begin{gather*}
+b'=\frac{bn}{l^2},\qquad c'=\frac{e}{ln}\,c,\qquad s'=\frac{e}{ln}\,s,\\
+a'=\frac e{l^2}\Bigl(a-\frac{(c+s)m}n+\frac{b(c-s)}2\Bigl(\frac1l-1\Bigr)\Bigr)+\frac{f_2b}{l^2}.
+\end{gather*}
+\end{enumerate}
+Conversely, for $b=0$ every $\alpha$ in \eqref{eq:stab}, and for $b\neq0$ every such $\alpha$ with lower triangular $X$, sends $H(a,b,c,s,t)$ to
+the member of family \textup{(I)} given by these formulas.
+\lean{famOne_map_iff_formMat,famOne_map_lower}
+\end{lemma}
+\begin{proof}
+We have $b=0$ exactly when $H$ acts trivially on $V/Z$, and this does not change. As in Proposition~\ref{prop:conj},
+$\lambda'(\alpha(u))=\alpha\lambda(u)\alpha^{-1}$.
+
+We first show that the conjugates in the last statement belong to family (I). They contain the translations by $Z$, because $\alpha$ maps $Z$ to itself. If $b=0$, the conjugate acts trivially on $V/Z$. If $b\neq0$ and $X$ is lower triangular, it acts on $V/Z$ by lower unitriangular matrices, because $X$ normalises the group of these matrices. Its linear parts also fix every element of $Z$, because those of $H$ do. So in both cases the conjugate lies in $V\rtimes P$. It contains $[\rho,1]$, and the members of family (II) do not. So it is in family (I) by Theorem~\ref{thm:families}.
+
+(i) If $b=0$, then $\lambda_u(v)=v+(u^{\mathsf T}Dv)\rho$, where $u$ and $v$ also denote the classes in $\F^2$. So
+$\lambda'_{Xu}(Xv)=Xv+e\,(u^{\mathsf T}Dv)\rho$.
+
+(ii) If $b\neq0$, the only line of $V/Z$ fixed by $H$ is spanned by $\tau$. The same holds for the conjugate, so $X$ is lower triangular. Now
+\[
+\alpha\,(A,B,C)\,\alpha^{-1}=\Bigl(\frac el\,A-\frac{em}{ln}\,C+\frac{f_2}l\,B,\;\;\frac nl\,B,\;\;\frac en\,C\Bigr),
+\]
+and the points $\bigl(\frac1l,-\frac m{ln}\bigr)$ and $\bigl(0,\frac1n\bigr)$ of $V/Z$ go to $(1,0)$ and $(0,1)$. Evaluate $\lambda$ at these
+points.
+\end{proof}
+
+\begin{theorem}\label{thm:elemorbits}
+Let $p>3$. Table~\ref{tab:elemorbits} lists representatives for the $\GL_3(\F)$-orbits on the regular subgroups of $\Hol(V)$, without repetition. There
+are $5$ orbits of type $C_p^3$ and $2p+1$ orbits of type $M_1$.
+\lean{eTilde_CpCubed_CpCubed,card_famOneOrbits_of_ne,eTilde_M1_CpCubed}
+\end{theorem}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lllll}
+\toprule
+Type & Case & Invariant & Representatives $(a,b,c,s,t)$ & Orbits\\
+\midrule
+$C_p^3$ & $|T|=p^3$ & & $(0,0,0,0,0)$ & $1$\\
+$(c=s)$ & $|T|=p^2$ & & $(1,0,0,0,0)$ & $1$\\
+ & $|T|=p$, $b=0$ & class of $\det D$ & $(1,0,0,0,\varepsilon)$, $\;\varepsilon\in\{1,\nu\}$ & $2$\\
+ & $|T|=p$, $b\neq0$ & & $(0,1,1,1,0)$ & $1$\\
+\midrule
+$M_1$ & $b=0$, $D$ not alternating & $\det D/d^2$ & $(1,0,1,0,w)$, $\;w\in\F$ & $p$\\
+$(c\neq s)$ & $b=0$, $D$ alternating & & $(0,0,\frac12,-\frac12,0)$ & $1$\\
+ & $b\neq0$ & ratio $[c:s]$ & $(0,1,1,w,0)$, $\;w\neq1$, and $(0,1,0,1,0)$ & $p$\\
+\bottomrule
+\end{tabular}
+\caption{Orbits of regular subgroups of $\Hol(C_p^3)$. Here $d=c-s$, $T=\{v:[v,1]\in H\}$ and $\nu$ is a fixed non-square. The matrix $D$ is alternating if $a=t=c+s=0$.}
+\label{tab:elemorbits}
+\end{table}
+
+\begin{proof}
+\emph{A normal form for $D$.} Let $b=0$, and suppose that $D$ is not alternating. Then $\varepsilon=v^{\mathsf T}Dv\neq0$ for some $v\in\F^2$. Choose $w\neq0$ with
+$w^{\mathsf T}Dv=0$. Then $w\notin\langle v\rangle$, and we may scale $w$ so that the matrix $(v\,|\,w)$ has determinant $\varepsilon$. Take
+$X^{-1}=(v\,|\,w)$ and $e=\varepsilon^{-1}=\det X$. By Lemma~\ref{lem:elemconj}, $c-s$ and $\det D$ do not change, so
+\begin{equation}\label{eq:normal}
+D'=\begin{pmatrix}1&c-s\\0&\det D\end{pmatrix}.
+\end{equation}
+
+\emph{Type $M_1$.} Let $c\neq s$. By Lemma~\ref{lem:line}(iii), $Z$ is the only line that $H$ fixes. So an automorphism that conjugates one such member of
+family (I) to another maps $Z$ to itself, and Lemma~\ref{lem:elemconj} applies.
+\begin{itemize}
+\item If $b=0$, the quotient $\det D/d^2$ is invariant, and so is whether $D$ is alternating. Choose $e$ to make $d=1$. If $D$ is alternating, then
+$(c,s)=(\frac12,-\frac12)$. If not, \eqref{eq:normal} gives $(1,0,1,0,\det D)$.
+\item If $b\neq0$, the ratio $[c:s]$ is invariant. Take $l=1$ and $m=0$. Then $n$ makes $b'=1$, $e$ scales $(c,s)$ by any non-zero factor, and $f_2$ makes $a'=0$. There are
+$p+1$ ratios, and $[1:1]$ is excluded.
+\end{itemize}
+
+\emph{Type $C_p^3$.} Let $c=s$. The order of $T$ is invariant.
+\begin{itemize}
+\item If $|T|=p^3$, there is only one subgroup.
+\item If $|T|=p^2$, then $H$ is given by \eqref{eq:plane}. The group $\GL_3(\F)$ is transitive on the pairs $(\ell,t_0)$ with $\ell\neq0$, $t_0\neq0$ and
+$\ell(t_0)=0$, so there is one orbit.
+\item If $|T|=p$, then $T=Z$ is the only line that $H$ fixes, and again Lemma~\ref{lem:elemconj} applies. Let $b=0$. Then $\det D\neq0$, and by
+Lemma~\ref{lem:elemconj} its class is invariant. By \eqref{eq:normal} we may take $D=\operatorname{diag}(1,\Delta)$, and $e=1$ and
+$X^{-1}=\operatorname{diag}(1,\mu)$ change $\Delta$ to $\mu^2\Delta$. So there are two orbits. Let $b\neq0$. Then $t=0$, and
+$|T|=p$ gives $c\neq0$. As above we can make $b=1$, $c=s=1$ and $a=0$, so there is one orbit.
+\end{itemize}
+Adding the last column gives $1+1+2+1=5$ and $p+1+p=2p+1$.
+\end{proof}
+
+This completes the proof of Theorem~\ref{thm:elem}.
+
+\section{Additive group \texorpdfstring{$M_1$}{M1}}\label{sec:M1}
+
+\begin{theorem}[{\cite{NZ19}}]\label{thm:M1}
+Let $p>3$. Then
+\begin{align*}
+\et(C_p^3,M_1)&=2p+1, & e(C_p^3,M_1)&=(p^3-1)(p^2+p-1)p^2,\\
+\et(M_1,M_1)&=2p^2-p+3, & e(M_1,M_1)&=(2p^3-3p+1)p^2,
+\end{align*}
+and $\et(G,M_1)=e(G,M_1)=0$ for every other group $G$.
+\lean{eTilde_CpCubed_M1,eTilde_M1_M1,hgs_CpCubed_M1,hgs_M1_M1,eTilde_eq_zero_M1,hgsCount_eq_zero_M1}
+\end{theorem}
+
+As in Section~\ref{sec:M2}, we put $M_1$ and $C_p^3$ on the same set and use the transport lemma. This leads back to the two families of Theorem~\ref{thm:families}. The new point is that the line $Z$ is now special, because it is the centre of the additive group. Let $K$ be the group of the linear maps that come from automorphisms of $M_1$. We have to distinguish the regular subgroups that fix $Z$, and so contain the translations by $Z$, from the others. The first are
+the $K$-conjugates of family (I), and the others are the $K$-conjugates of family (II).
+
+\subsection{The classification}
+We keep the notation of Section~\ref{sec:elem}. Let $K\le\GL_3(\F)$ be the subgroup of the maps \eqref{eq:stab} with $e=\det X$. Since
+$(A,B,C)\in P$ is the map with $X=\begin{pmatrix}1&0\\B&1\end{pmatrix}$, $f_1=A$, $f_2=C$ and $e=1$, we have $P\le K$.
+\lean{mem_autM1Lin,triAut_mem_autM1Lin}
+
+\begin{proposition}\label{prop:M1transport}
+Let $p$ be odd. For every group $G$ there is a bijection from the regular subgroups of $\Hol(M_1)$ isomorphic to $G$ to the regular subgroups of
+$V\rtimes K$ isomorphic to $G$. Two subgroups of $\Hol(M_1)$ are conjugate under $\Aut(M_1)$ exactly when their images are conjugate under $K$.
+\lean{exists_regSub_M1_equiv}
+\end{proposition}
+\begin{proof}
+We apply Lemma~\ref{lem:transport} with $N=M_1$ and $A=K$. The group $M_1$ is generated by $\rho,\sigma,\tau$ of order $p$, with $\rho$ central and
+$\tau\sigma=\rho\sigma\tau$. So
+\[
+\rho^z\sigma^x\tau^y\cdot\rho^{z'}\sigma^{x'}\tau^{y'}=\rho^{z+z'+yx'}\sigma^{x+x'}\tau^{y+y'}.
+\]
+For $u=\rho^z\sigma^x\tau^y$ put
+\[
+\theta(u)=\bigl(z-\tfrac12xy;\,x,\,y\bigr),\qquad D_u=\bigl(\tfrac y2,\;0,\;-\tfrac x2\bigr)\in P\le K .
+\]
+As in the proof of Proposition~\ref{prop:M2transport}, $\theta(uu')=\theta(u)+D_u\theta(u')$, and $\theta$ carries the product of $M_1$ to the operation
+\[
+v*v'=v+v'+\tfrac12(yx'-xy')\,\rho .
+\]
+A map \eqref{eq:stab} multiplies the form $yx'-xy'$ by $\det X$, and $\rho$ by $e$. If $e=\det X$, these factors agree. So every $\beta\in K$ preserves $*$, and
+$\psi(\beta)=\theta^{-1}\beta\theta$ is an automorphism of $M_1$. The homomorphism $\psi:K\to\Aut(M_1)$ is injective, and it is onto because
+$|K|=p^2\,|\GL_2(\F)|=p^3(p-1)(p^2-1)=|\Aut(M_1)|$. \lean{card_mulAut_M1}
+\end{proof}
+
+\begin{proposition}\label{prop:M1fam}
+Let $p$ be odd.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Every regular subgroup of $\Hol(V)$ that fixes $Z$ is contained in $V\rtimes K$.
+\item Every regular subgroup of $V\rtimes K$ is conjugate under $K$ to a member of family \textup{(I)} or \textup{(II)}. It fixes $Z$ exactly when that
+member is in family \textup{(I)}.
+\end{enumerate}
+\lean{le_holSubgroup_autM1Lin,exists_autM1Lin_map_eq_fam,map_lineZ_of_mem_autM1Lin,famTwo_not_fixesZ,fixesLine_lineZ_famOne}
+\end{proposition}
+\begin{proof}
+(i) Let $H$ be regular and fix $Z$, and let $[v,\alpha]\in H$. Then $\alpha$ fixes $\rho$, so it has the form \eqref{eq:stab} with $e=1$. Its determinant
+$\det X$ has $p$-power order in $\F^\times$, so $\det X=1=e$.
+
+(ii) The group $P$ is a Sylow $p$-subgroup of $\GL_3(\F)$, and so of $K$. By Sylow's theorem in $K$, a regular subgroup of $V\rtimes K$ is conjugate under $K$ to a
+subgroup of $V\rtimes P$, and Theorem~\ref{thm:families} applies. The group $K$ maps $Z$ to itself. Family (I) fixes $Z$, and family (II) does not contain
+$[\rho,1]$.
+\end{proof}
+
+\begin{proposition}\label{prop:M1eprime}
+Let $p>3$. Then
+\[
+e'(C_p^3,M_1)=(p^2+p-1)p^2,\qquad e'(M_1,M_1)=(2p^3-3p+1)p^2,
+\]
+and $e'(G,M_1)=0$ for every other $G$. \lean{ePrime_CpCubed_M1,ePrime_M1_M1}
+\end{proposition}
+\begin{proof}
+By Proposition~\ref{prop:elemtypes} only the types $C_p^3$ and $M_1$ occur. By Proposition~\ref{prop:M1transport} we count regular subgroups $H$ of $V\rtimes K$.
+Those that fix $Z$ are counted in Lemma~\ref{lem:linecount}.
+
+The others are conjugate under $K$ to members of family (II), so they have type $M_1$. For such a member the entry $j$ in Theorem~\ref{thm:families} is not
+always $0$. So the image of $H$ in $\GL_2(\F)$ has order $p$, and it fixes exactly one of the $p+1$ lines of $V/Z$. We have $H\le V\rtimes P$ exactly when this line is
+spanned by $\tau$, and then $H$ is one of the $(p-1)p^3$ members of family (II). Since $K$ permutes the $p+1$ lines transitively, there are $(p+1)(p-1)p^3$ subgroups
+that do not fix $Z$. Hence
+\[
+e'(M_1,M_1)=(p-1)(p^2+p-1)p^2+(p^2-1)p^3=(2p^3-3p+1)p^2 . \qedhere
+\]
+\end{proof}
+
+Since $|\Aut(C_p^3)|=(p^3-1)\,|\Aut(M_1)|$, Theorem~\ref{thm:byott} gives the statements about $e$ in Theorem~\ref{thm:M1}, and $\et(G,M_1)=0$ for every
+other $G$.
+
+\subsection{Counting the orbits}
+By Proposition~\ref{prop:M1fam}, every orbit of $K$ contains a member of family (I) or (II), and not of both.
+
+\begin{proposition}\label{prop:M1one}
+Under $K$, family \textup{(I)} has $2p+1$ classes with $c=s$ and $(p-1)(2p+1)$ classes with $c\neq s$.
+\lean{card_famOneOrbitsA_of_eq,card_famOneOrbitsA_of_ne}
+\end{proposition}
+\begin{proof}
+Let $\mathcal Q$ be the set of all $(a,b,c,s,t)\in\F^5$ with $bt=0$. For $q,q'\in\mathcal Q$ write $q\sim q'$ if the two members of family (I) are conjugate by a map
+\eqref{eq:stab}, and $q\approx q'$ if they are conjugate under $K$. We check the hypotheses of Lemma~\ref{lem:count} for $\delta=c-s$. By
+Lemma~\ref{lem:elemconj}, a map \eqref{eq:stab} multiplies $\delta$ by $e/\det X$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Maps in $K$ have $e=\det X$, so they do not change $\delta$. Conversely, if a map \eqref{eq:stab} takes $q$ to $q'$ and $\delta(q)=\delta(q')\neq0$,
+then $e=\det X$, so it is in $K$.
+\item Take $X=1$, $f_1=f_2=0$ and $e=d/\delta(q)$.
+\item Let $\tau_d$ be the bijection \eqref{eq:twist} of $\mathcal Q$, which adds $d$ to $\delta$. We show that it commutes with the formulas of
+Lemma~\ref{lem:elemconj} when $e=\det X$. If $b=0$, it adds $\frac d2J$ to $D$, where $J=\begin{pmatrix}0&1\\-1&0\end{pmatrix}$, and
+$(\det X)\,X^{-\mathsf T}JX^{-1}=J$. If $b\neq0$, then $e=ln$, so $c'=c$ and $s'=s$. In the formula for $a'$ the sum $c+s$ does not change,
+and the other terms add
+\[
+\frac nl\Bigl(\frac{bd}2+\frac{bd}2\Bigl(\frac1l-1\Bigr)\Bigr)=\frac{bnd}{2l^2}=\frac{b'd}2 ,
+\]
+as required. \lean{famOneConjA_twistParam}
+\end{enumerate}
+By the proof of Theorem~\ref{thm:elemorbits}, there are $2p+1$ classes of $\sim$ with $c\neq s$. Lemma~\ref{lem:count} gives the result.
+\end{proof}
+
+\begin{proposition}\label{prop:M1two}
+Under $K$, family \textup{(II)} has $4$ classes. They are given by the class of $\kappa$ in $\F^\times/(\F^\times)^2$ and by whether $w=0$.
+\lean{card_famTwoOrbitsA}
+\end{proposition}
+\begin{proof}
+Suppose that $\alpha\in K$ sends a member $H$ of family (II) to another. Both fix only the line of $V/Z$ spanned by $\tau$, so $\alpha$ is given by
+\eqref{eq:stab} with $X=\begin{pmatrix}l&0\\m&n\end{pmatrix}$ and $e=ln$. Conversely, we show that every such $\alpha$ sends the member with parameters
+$(\kappa,r,q,w)$ to the one with parameters
+\begin{equation}\label{eq:famtwoconj}
+\begin{gathered}
+\kappa'=l^2\kappa,\qquad w'=\frac{nw}l,\qquad r'=lr+\frac{f_2}n,\\
+q'=nq+\frac{f_1}l-\frac{mr'}l-\frac{nw}{2l}(l-1).
+\end{gathered}
+\end{equation}
+The elements of $H$ are given by
+\[
+z=ry+qx+w\tfrac{x(x-1)}2+\kappa j,\qquad\lambda=(wx+rj,\;j,\;0).
+\]
+As in the proof of Lemma~\ref{lem:elemconj}, $\alpha\,(A,B,0)\,\alpha^{-1}=\bigl(nA+\frac{f_2}lB,\,\frac nlB,\,0\bigr)$. So $j'=\frac{nj}l$, and since $x'=lx$, the
+new first entry is $nwx+\bigl(nr+\frac{f_2}l\bigr)j=w'x'+r'j'$. The point $(z;x,y)$ goes to $z'=lnz+f_1x+f_2y$, $x'=lx$, $y'=mx+ny$. We substitute and compare with
+$z'=r'y'+q'x'+w'\frac{x'(x'-1)}2+\kappa'j'$. The coefficients of $j$ give $\kappa'$, and those of $y$ agree. For the terms in $x$ we use
+\[
+lnw\,\tfrac{x(x-1)}2-\tfrac{nw}l\,\tfrac{lx(lx-1)}2=-\tfrac12nw(l-1)\,x ,
+\]
+and get $q'$. \lean{famTwo_map_lower}
+
+So the class of $\kappa$ and the condition $w=0$ are invariants. Conversely, choose $l$ to make $\kappa$ one of two fixed representatives, then $n$ to make $w$ equal to $0$ or $1$,
+then $f_2$ to make $r=0$ and $f_1$ to make $q=0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:M1}]
+It remains to find $\et$. By Proposition~\ref{prop:elemtypes}, a member of family (I) has type $C_p^3$ if $c=s$ and $M_1$ if $c\neq s$, and family (II) has type $M_1$. So
+Propositions~\ref{prop:M1transport}, \ref{prop:M1one} and~\ref{prop:M1two} give $\et(C_p^3,M_1)=2p+1$ and
+$\et(M_1,M_1)=(p-1)(2p+1)+4=2p^2-p+3$.
+\end{proof}
+
+\section{The symmetry of the tables}\label{sec:duality}
+
+We prove Theorem~\ref{thm:duality}, derive the formula for $e$ from it, and show where the symmetry stops.
+
+\subsection{Pairs of groups}\label{sec:pairs}
+We first explain which groups are exchanged. Let $p$ be odd, and let $E$ be a non-cyclic group of order $p^3$, written additively. It has a central subgroup $Z$ of order $p$ with $E/Z\cong C_p^2$. Two maps describe $E$: the power map $\pi:E/Z\to Z$, which sends the class of $x$ to $px$, and the commutator
+$c:E/Z\times E/Z\to Z$. The first is linear, because $p(x+y)$ and $px+py$ differ by $\binom p2c(x,y)=0$ up to sign, and the second is an alternating form. Whether they are zero determines the group:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+ & $c=0$ (abelian) & $c\neq0$ (non-abelian)\\
+\midrule
+$\pi=0$ (exponent $p$) & $C_p^3$ & $M_1$\\
+$\pi\neq0$ (exponent $p^2$) & $\Cpp$ & $M_2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the language of cohomology, the central extensions of $C_p^2$ by $C_p$ are classified by $H^2(C_p^2,\F)$. This space has dimension $3$: two dimensions for $\pi$, given by the $p$-th multiples of two generators, and one for $c$, given by their commutator.
+
+So each row consists of a non-abelian group and its abelian version, in which the commutator is removed and the power map is kept. A skew brace consists of two groups on one set. Let $p>3$, and suppose that the two groups are not cyclic. By Proposition~\ref{prop:orders} they lie in the same row. If they are different, one is abelian and one is not.
+The duality keeps the row and exchanges the two columns: it makes the non-abelian operation abelian, and the abelian one non-abelian. The method is to keep the maps $\lambda_a$ of the skew brace and to change its addition by an alternating form.
+
+\subsection{Changing the addition}
+Let $B$ be a skew brace, and write $\lambda_a(b)=-a+a\circ b$. Then $\lambda_a\in\Aut(B,+)$ and $\lambda_{a\circ b}=\lambda_a\lambda_b$. The \emph{annihilator} $\Ann(B)$ is the set of all $z$ in the centre of
+$(B,+)$ with $\lambda_z=1$ and $\lambda_a(z)=z$ for all $a\in B$. For $z\in\Ann(B)$ and $a\in B$ we have $z\circ a=a\circ z=a+z$. So $\Ann(B)$ is a central subgroup of both groups.
+
+\begin{lemma}\label{lem:twist}
+Let $B$ be a finite skew brace and $Z\le\Ann(B)$. Let $\omega:B\times B\to Z$ be additive in each variable, with $\omega(a,a)=0$ for all $a$, with $\omega(a,b)=0$ if $a$ or $b$ is in $Z$, and with
+$\omega(\lambda_x(a),\lambda_x(b))=\omega(a,b)$ for all $x$. Put
+\[
+a\oplus b=a+b+\omega(a,b),\qquad a\odot b=a\oplus\lambda_a(b).
+\]
+Then $(B,\oplus,\odot)$ is a skew brace with the same maps $\lambda_a$, and $Z$ is contained in its annihilator. \lean{lambdaFun_twist,mem_annihilator_twist}
+\end{lemma}
+\begin{proof}
+The values of $\omega$ are central, and $\omega$ is $0$ on them. So both ways to add $a,b,c$ with $\oplus$ give $a+b+c+\omega(a,b)+\omega(a,c)+\omega(b,c)$. As $\omega(a,0)=\omega(a,-a)=0$, $\oplus$ is a group law, with the same zero and the same negatives, and
+every $\lambda_a$ is an automorphism of it, because it is the identity on $Z$ and does not change $\omega$. We have
+\begin{equation}\label{eq:odot}
+a\odot b=a\circ b+\omega(a,\lambda_a(b)),
+\end{equation}
+so $a\odot b$ and $a\circ b$ differ by an element of $\Ann(B)$, and $\lambda_{a\odot b}=\lambda_{a\circ b}=\lambda_a\lambda_b$. Hence the elements $[a,\lambda_a]$ form a regular subgroup of
+$\Hol(B,\oplus)$, and $(B,\oplus,\odot)$ is a skew brace. By definition its maps are again the $\lambda_a$. As $\omega$ is $0$ if one argument lies in $Z$, the elements of $Z$ are still central for $\oplus$, so $Z$ lies in the annihilator.
+\end{proof}
+
+\subsection{Order \texorpdfstring{$p^3$}{p3}}
+Let $p>3$, and let $B$ be a skew brace of order $p^3$ whose groups $(B,+)$ and $(B,\circ)$ are not isomorphic. By Proposition~\ref{prop:orders}, the two groups have the same exponent. So they are $C_p^3$ and $M_1$, or $\Cpp$ and $M_2$, in some order, and exactly one of them is abelian. Let $Z$ be the centre of the non-abelian one. It has order $p$, and it is also the commutator subgroup of that group.
+
+\begin{lemma}\label{lem:Zann}
+$Z\le\Ann(B)$, and $B/Z$ is elementary abelian of order $p^2$ for both operations.
+\end{lemma}
+\begin{proof}
+Let $(B,+)$ be non-abelian. Every $\lambda_a$ maps its centre $Z$ to itself. As $a\mapsto\lambda_a$ is a homomorphism on a $p$-group and $|Z|=p$, every $\lambda_a$ is the identity on $Z$. For $z\in Z$ and $a\in B$ we have $z\circ a=a\circ z$, because $(B,\circ)$ is abelian. This says $z+\lambda_z(a)=a+z$,
+so $\lambda_z=1$.
+
+Let $(B,\circ)$ be non-abelian. Since $\Ann(B)$ lies in its centre $Z$, of order $p$, it is enough to show that $\Ann(B)\neq0$. If $(B,+)\cong\Cpp$, then
+$[v,\lambda_v]^p=[pv,1]$ by Lemmas~\ref{lem:sylow} and~\ref{lem:powers}, so $\lambda_{pv}=1$, and as before every $\lambda_a$ is the identity on the subgroup $pB$ of order $p$. So $pB\le\Ann(B)$. If $(B,+)\cong C_p^3$, then by
+Lemma~\ref{lem:line}(i) the regular subgroup of $B$ fixes a line, and this means that the line lies in $\Ann(B)$.
+
+As $Z\le\Ann(B)$, both operations and the maps $\lambda_a$ are well defined on $B/Z$. So $C=B/Z$ is a skew brace of order $p^2$. It is elementary abelian for the non-abelian operation of $B$. By Proposition~\ref{prop:orders} with $n=2$, all its elements have the same order for the other operation, so it is elementary abelian for both.
+\end{proof}
+
+By a \emph{form} we mean a map $\omega:B/Z\times B/Z\to Z$ that is additive in each variable for $+$ and satisfies $\omega(a,a)=0$. As $B/Z\cong\F^2$ and $Z\cong\F$, the forms are a group of order
+$p$. Every $\lambda_x$ is the identity on $Z$, and it acts on $B/Z$ as a matrix of $p$-power order, which has determinant $1$. So $\omega(\lambda_x(a),\lambda_x(b))=\omega(a,b)$. Hence every form satisfies the
+hypotheses of Lemma~\ref{lem:twist}. We write $B^\omega$ for the resulting skew brace $(B,\oplus,\odot)$.
+
+\begin{proposition}\label{prop:form}
+There is exactly one form $\omega$ such that the non-abelian operation of $B$ becomes abelian in $B^\omega$. It is not $0$, and the other operation becomes non-abelian.
+\lean{existsUnique_isDual,TwistForm.IsDual.exchange}
+\end{proposition}
+\begin{proof}
+Let $c(a,b)=a+b-a-b$, and let $k(a,b)$ be the corresponding commutator in $(B,\circ)$. We regard them as maps $B/Z\times B/Z\to Z$. The commutator in $(B,\oplus)$ is $c+2\omega$. By \eqref{eq:odot}, the commutator in $(B,\odot)$ is
+$k+k_\omega$, where
+\[
+k_\omega(a,b)=\omega(a,\lambda_a(b))-\omega(b,\lambda_b(a)).
+\]
+Modulo $Z$ the operations $\odot$ and $\circ$ agree, and $Z$ is central for both. So both commutators are defined on the same quotient group $(B/Z,\circ)\cong C_p^2$. So $k$ and $k+k_\omega$ are additive in each variable for $\circ$, and they are $0$ if $a=b$. Hence so is $k_\omega$. The maps with these properties also are a
+group of order $p$, and $k$ is one of them.
+
+We claim that $k_\omega\neq0$ if $\omega\neq0$. The maps $\lambda_b$ form a $p$-group, and it acts on $B/Z$, which has $p^2$ elements. The orbits have $p$-power length and $\{0\}$ is one of them, so there is
+an $a\notin Z$ with $\lambda_b(a)=a$ modulo $Z$ for all $b$. As $\circ$ is commutative modulo $Z$, we have modulo $Z$
+\[
+a+\lambda_a(b)=a\circ b=b\circ a=b+\lambda_b(a)=b+a ,
+\]
+so $\lambda_a(b)=b$ modulo $Z$ as well. Thus $k_\omega(a,b)=\omega(a,b)-\omega(b,a)=2\omega(a,b)$, and this is not $0$ for some $b$.
+
+If $(B,+)$ is non-abelian, then $c$ is a form and $k=0$. So $\oplus$ is abelian exactly for $\omega=-\frac12c\neq0$, and then the commutator $k_\omega$ of $\odot$ is not $0$. If $(B,\circ)$ is
+non-abelian, then $c=0$ and $k\neq0$. By the claim, $\omega\mapsto k_\omega$ is an injective homomorphism between groups of order $p$, so $k_\omega=-k$ for exactly one $\omega$. It is not $0$, and the commutator $2\omega$ of
+$\oplus$ is not $0$.
+\end{proof}
+
+For the form $\omega$ in Proposition~\ref{prop:form} we write $\widehat B=B^\omega$ and call it the \emph{dual} of $B$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:duality}]
+Let $B$ be a skew brace with $(B,\circ)\cong G$ and $(B,+)\cong N$. By Lemma~\ref{lem:twist}, $\widehat B$ is a skew brace on the same set with the same maps $\lambda_a$. Since $\omega(a,a)=0$, multiples $na$ are the same for $\oplus$ and for $+$. So
+$(\widehat B,+)$ has the exponent of $(B,+)$. Exactly one group of $\widehat B$ is abelian, so the two are not isomorphic, and they have the same exponent as well. Therefore all four groups have the same exponent. Of the groups in question, there is one abelian and one non-abelian group with this exponent, so
+$(\widehat B,\circ)\cong N$ and $(\widehat B,+)\cong G$.
+
+The subgroup $Z$ is contained in $\Ann(\widehat B)$. So it is also the centre of the non-abelian group of $\widehat B$, and the forms of $\widehat B$ are those of $B$. The form $-\omega$ changes $\widehat B$ back to $B$, where the non-abelian operation
+of $\widehat B$ is abelian. By the uniqueness in Proposition~\ref{prop:form}, $\widehat{\widehat B}=B$. An isomorphism $f:B\to C$ of skew braces maps $Z$ and $\omega$ to the subgroup and the form of $C$, again by uniqueness. So $f$ is also an isomorphism
+$\widehat B\to\widehat C$. As $\widehat{\widehat B}=B$, the converse holds too. Hence $B\mapsto\widehat B$ is a bijection of isomorphism classes, and $\Aut(\widehat B)=\Aut(B)$.
+
+For \eqref{eq:sym} we may assume $G\not\cong N$. The first formula is the bijection. For the second, let $H$ be the regular subgroup of $\Hol(N)$ that belongs to $B$. An
+automorphism $\alpha$ of $N$ sends $[u,\lambda_u]$ to $[\alpha(u),\alpha\lambda_u\alpha^{-1}]$. So it stabilises $H$ if and only if $\alpha\lambda_u=\lambda_{\alpha(u)}\alpha$ for all $u$, that is, if $\alpha\in\Aut(B)$. Hence the orbit of $H$ has $|\Aut N|/|\Aut B|$ elements, and by Theorem~\ref{thm:byott}
+\[
+|\Aut N|\,e(G,N)=|\Aut G|\,e'(G,N)=|\Aut G|\,|\Aut N|\sum_B\frac1{|\Aut B|},
+\]
+where $B$ runs over the isomorphism classes with $(B,\circ)\cong G$ and $(B,+)\cong N$. The bijection does not change the last sum.
+\end{proof}
+
+The proof does not use the numbers in Table~\ref{tab:main}, nor the lists of regular subgroups. It also gives a finer statement. As $\widehat B$ has the same maps $\lambda_a$ as $B$, for $G\not\cong N$ both formulas in \eqref{eq:sym} also hold if we count, on both sides, only the skew braces with $|\{\lambda_a:a\in B\}|=m$, for each $m$. This finer symmetry was observed in \cite{NZ18}.
+
+\subsection{The factor in the formula for Hopf--Galois structures}
+The second formula in \eqref{eq:sym} can also be seen directly, by counting regular subgroups. This explains the factors $p^3-1$ and $p-1$ in Table~\ref{tab:main}.
+
+\begin{proposition}\label{prop:fibre}
+Let $p>3$, and let $(A,P)$ be $(C_p^3,M_1)$ or $(\Cpp,M_2)$. Let $\Omega$ be the set of all non-zero maps $\omega:A\times A\to A$ that are additive in each variable, with $\omega(a,a)=0$ and $\omega(\omega(a,b),c)=0$ for all $a,b,c$. Then
+\[
+e'(P,A)=|\Omega|\,e'(A,P),\qquad|\Omega|=\frac{|\Aut A|}{|\Aut P|}=\begin{cases}p^3-1&\text{if }A=C_p^3,\\p-1&\text{if }A=\Cpp.\end{cases}
+\]
+\end{proposition}
+\begin{proof}
+For $\omega\in\Omega$ let $A_\omega$ be the set $A$ with the addition $a+b+\omega(a,b)$. This is associative, because both ways to add $a,b,c$ give $a+b+c+\omega(a,b)+\omega(a,c)+\omega(b,c)$. The multiples of an element are the same as in $A$, because $\omega(a,a)=0$. So $A_\omega$ is a non-abelian group with the exponent of $A$, and $A_\omega\cong P$.
+
+A regular subgroup of $\Hol(A)$ of type $P$ is a skew brace $B$ with $(B,+)=A$ and $(B,\circ)\cong P$. Let $\omega\in\Omega$ be its form from Proposition~\ref{prop:form}. Then $\widehat B$ is a skew brace with additive group $A_\omega$ and with $(\widehat B,\circ)\cong A$. Conversely, let $\omega\in\Omega$, and let $C$ be a
+skew brace with additive group $A_\omega$ and with $(C,\circ)\cong A$. The commutator of $A_\omega$ is $2\omega$, so the form of $C$ is $-\omega$, and the additive group of $\widehat C$ is $A$. As $\widehat{\widehat B}=B$, these two constructions are inverse to each other. So the regular subgroups
+of $\Hol(A)$ of type $P$ correspond to the pairs of an element $\omega\in\Omega$ and a regular subgroup of $\Hol(A_\omega)$ of type $A$. This proves the first formula.
+
+We count $\Omega$. The map $\omega$ depends only on classes modulo $R=\{a:\omega(a,\cdot)=0\}$, and its values lie in $R$. If $A=C_p^3$, then $R$ has dimension at least $1$, and $A/R$ has dimension at least $2$ because $\omega\neq0$ is alternating. So $R$ is one of the $p^2+p+1$ lines, and $\omega$ is one of the $p-1$ non-zero alternating forms $A/R\times A/R\to R$. If
+$A=\Cpp$, then $\omega$ is determined by $t=\omega(e_1,e_2)$, which has order $p$. Write $t=r\,pe_1+n\,e_2$. Then $0=\omega(e_1,t)=nt$, so $n=0$, and $r\ne0$ is arbitrary. The numbers agree with $|\Aut A|/|\Aut P|$ by the table in Section~\ref{sec:prelim}.
+\end{proof}
+
+With Theorem~\ref{thm:byott} this gives $|\Aut P|\,e(A,P)=|\Aut A|\,e'(A,P)=|\Aut P|\,e'(P,A)=|\Aut A|\,e(P,A)$ again.
+
+\begin{example}\label{ex:notbiskew}
+Let $B=\F^3$ with the usual addition, and let $\circ$ be given by the member $(0,1,0,1,0)$ of family (I) in Theorem~\ref{thm:families}. For $u=(z;x,y)$ and $u'=(z';x',y')$ this says
+\[
+u\circ u'=\Bigl(z+z'+\bigl(y-\tfrac{x(x-1)}2\bigr)x';\;x+x',\;y+y'+xx'\Bigr).
+\]
+Here $(B,\circ)\cong M_1$, and $Z$ is the set of all $(z;0,0)$. The commutator $k$ has first coordinate $-(xy'-yx')-\frac12xx'(x-x')$. It is not additive for $+$, only for $\circ$. For the form $\omega$ with first coordinate
+$t(xy'-yx')$ one finds $k_\omega=-2tk$. So $\omega$ with $t=\frac12$ is the form in Proposition~\ref{prop:form}, and the two operations of $\widehat B$ are
+\begin{align*}
+u\oplus u'&=\bigl(z+z'+\tfrac12(xy'-yx');\;x+x',\;y+y'\bigr),\\
+u\odot u'&=\bigl(z+z'+\tfrac12(xy'+yx'+xx');\;x+x',\;y+y'+xx'\bigr).
+\end{align*}
+The first is a Heisenberg group, and the second is visibly commutative. By Remark~\ref{rem:biskew} below, $B$ is not bi-skew.
+\end{example}
+
+\subsection{When the operations can simply be exchanged}
+The skew brace $B$ is \emph{bi-skew} if $(B,\circ,+)$ is a skew brace too. The following criterion is due to Caranti \cite[Theorem~3.1]{Car20}. We include a short proof.
+
+\begin{lemma}\label{lem:biskew}
+A skew brace $B$ is bi-skew if and only if
+\begin{equation}\label{eq:biskew}
+\lambda_{a+b}=\lambda_b\lambda_a\qquad(a,b\in B).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $\bar a$ be the inverse of $a$ in $(B,\circ)$. The law \eqref{eq:brace} for $(B,\circ,+)$ says that the map $b\mapsto\bar a\circ(a+b)$ is an automorphism of $(B,\circ)$ for every $a$. Now
+$\bar a\circ(a+b)=\bar a+\lambda_{\bar a}(a)+\lambda_{\bar a}(b)=\bar a\circ a+\lambda_a^{-1}(b)=\lambda_a^{-1}(b)$. So the condition is that every $\lambda_a$ is an automorphism of $(B,\circ)$. We have
+\[
+\lambda_a(b\circ c)=\lambda_a(b)+\lambda_a\lambda_b(c),\qquad \lambda_a(b)\circ\lambda_a(c)=\lambda_a(b)+\lambda_{\lambda_a(b)}\lambda_a(c).
+\]
+So the condition is $\lambda_{a\circ b}=\lambda_a\lambda_b=\lambda_{\lambda_a(b)}\lambda_a$ for all $a,b$. As $a\circ b=a+\lambda_a(b)$, and $\lambda_a(b)$ can be any element of $B$, this is \eqref{eq:biskew}.
+\end{proof}
+
+\begin{remark}\label{rem:biskew}
+At order $p^3$ not all skew braces are bi-skew. Let $N$ be $\Cpp$ or $C_p^3$, and let $B$ be given by the parameters $(a,b,c,s,t)$ of Theorem~\ref{thm:family} or of family (I) in Theorem~\ref{thm:families}. By
+\eqref{eq:mul}, the first entries of $\lambda(x',y')\lambda(x,y)$ and $\lambda(x+x',y+y')$ differ by $bs\,xx'$, and the other entries agree. So $B$ is
+bi-skew if and only if $bs=0$. By Tables~\ref{tab:orbits} and~\ref{tab:elemorbits}, among the $4p+1$ isomorphism classes with groups $(B,\circ)\cong M_2$ and $(B,+)\cong\Cpp$ there are $2p-2$ that are not
+bi-skew, and among the $2p+1$ with groups $M_1$ and $C_p^3$ there are $p-1$.
+\end{remark}
+
+\subsection{Beyond order \texorpdfstring{$p^3$}{p3}}
+The thesis asked to what extent the symmetry holds for skew braces of $p$-power order. We give one positive and one negative answer. For the first let $c$ and $k$ be the commutators in $(B,+)$ and $(B,\circ)$, as before, and put
+$D(a,b)=\lambda_a(b)-b$.
+
+\begin{proposition}\label{prop:dual}
+Let $B$ be a skew brace. Suppose that on $B/\Ann(B)$ the two operations agree and are commutative. Then $B$ is bi-skew.
+If $B$ is finite of odd order, put
+\[
+a\oplus b=a+b-\tfrac12\bigl(c(a,b)+k(a,b)\bigr),\qquad a\odot b=a\oplus\lambda_a(b).
+\]
+Then $\widehat B=(B,\oplus,\odot)$ is a skew brace with the same $\lambda$-map as $B$, and
+$a\mapsto-a+\frac12D(a,a)$ is an isomorphism $(B,\circ,+)\to\widehat B$. So the two groups are exchanged. Moreover $\widehat{\widehat B}=B$ and $\Aut(\widehat B)=\Aut(B)$.
+\lean{swap,lambdaFun_twist,exists_braceIso_swap_dual,dual_add_iso,dual_circ_iso,dual_dual,isBraceMap_dual_iff}
+\end{proposition}
+
+The first part is close to \cite[Proposition~4.7]{Car20}. If $B$ is as in Proposition~\ref{prop:form} and the hypothesis holds, then $\Ann(B)=Z$ and the two duals agree: the form is
+$-\frac12c$ if $k=0$, and $-\frac12k$ if $c=0$, and in the second case $k_\omega=2\omega$.
+
+\begin{proof}
+Put $A=\Ann(B)$. If $z\in A$, then $a\circ z=a+z$, so $\lambda_{a+z}=\lambda_a\lambda_z=\lambda_a$. By assumption $a+b$ and $b\circ a$ differ by an element of $A$,
+so $\lambda_{a+b}=\lambda_{b\circ a}=\lambda_b\lambda_a$, and Lemma~\ref{lem:biskew} applies.
+
+Now let $|B|$ be odd. The values of $c$ and $D$ lie in $A$. Both maps are additive in each variable; for the first variable of $D$ use
+$\lambda_{a+b}=\lambda_a\lambda_b$, which holds because $a+b$ and $a\circ b$ also differ by an element of $A$. Both are $0$ if one argument lies in $A$. As $\lambda_a(b)$ and $b$ differ by
+an element of $A$, both are invariant under every $\lambda_a$. From $a\circ b=a+b+D(a,b)$ we get
+\begin{equation}\label{eq:ck}
+k(a,b)=c(a,b)+D(a,b)-D(b,a),
+\end{equation}
+because the right side $z$ lies in $A$ and $z\circ(b\circ a)=z+b+a+D(b,a)=a\circ b$. So $\omega=-\frac12(c+k)$ satisfies the hypotheses of
+Lemma~\ref{lem:twist} with $Z=A$, and $\widehat B$ is a skew brace.
+
+Let $\varphi(a)=-a+\frac12D(a,a)$. Since $\varphi(a)$ and $-a$ differ by an element of $A$, we have $D(\varphi(a),\varphi(b))=D(a,b)$ and
+$\omega(\varphi(a),\varphi(b))=\omega(a,b)$, and so $\varphi^2=1$. By \eqref{eq:ck}, $c+\omega$ is $\frac12(D(b,a)-D(a,b))$, and
+$-a-b=-(a+b)+c(a,b)$. Therefore
+\[
+\varphi(a)\oplus\varphi(b)=-(a+b)+\tfrac12\bigl(D(a,a)+D(b,b)+D(b,a)-D(a,b)\bigr)=\varphi(a\circ b).
+\]
+Since $\varphi(x+z)=\varphi(x)-z$ for $z\in A$, this gives
+$\varphi(a+b)=\varphi(a\circ b)+D(a,b)=\varphi(a)\odot\varphi(b)$. So $\varphi$ is an isomorphism.
+
+Finally consider $\widehat B$. On $A$ the two sums agree, and $A\le\Ann(\widehat B)$, because $\omega$ is $0$ if one argument lies in $A$ and $\lambda$ has not changed. For the same
+reason $D$ has not changed. The commutator in $(B,\oplus)$ is $\hat c=c+2\omega=-k$, with values in $A$, and $a\odot b=(a\oplus b)+D(a,b)$. So $\widehat B$ satisfies the hypothesis.
+Now \eqref{eq:ck} for $\widehat B$ gives $\hat k=-c$. Its form is $-\frac12(\hat c+\hat k)=-\omega$, so $\widehat{\widehat B}=B$. An automorphism of $B$ preserves $c$, $k$ and $\lambda$, so it
+is an automorphism of $\widehat B$. The converse follows from $\widehat{\widehat B}=B$.
+\end{proof}
+
+The negative answer concerns the elementary abelian group $C_p^4=C_p\times C_p\times C_p\times C_p$ and the group $M_1\times C_p$, which is a semidirect product $C_p^3\rtimes C_p$. As in the table of Section~\ref{sec:pairs}, they are the abelian and the non-abelian version of each other. So this is a pair for which one could expect the symmetry.
+
+\begin{proposition}\label{prop:fail}
+Let $p>3$, $A=C_p^4$ and $P=M_1\times C_p$. Then
+\[
+\et(A,P)<\et(P,A)\qquad\text{and}\qquad|\Aut P|\,e(A,P)<|\Aut A|\,e(P,A).
+\]
+\lean{eTilde_CpFourth_M1xCp_lt,card_mulAut_mul_hgsCount_lt}
+\end{proposition}
+
+\emph{Why the symmetry stops.} A dual needs a form $\omega$ that is invariant under all $\lambda_a$, has values in the annihilator, and makes the non-abelian operation abelian. If $(B,+)$ is non-abelian and $(B,\circ)$ is abelian, then $-\frac12c$ is such a form, where $c$ is the commutator of $+$. If $(B,+)$ is abelian and $(B,\circ)$ is not, then at order $p^3$ the commutator
+subgroup of $(B,\circ)$ is also contained in the annihilator (Lemma~\ref{lem:Zann}). At order $p^4$ this can fail: a commutator $w$ in $(B,\circ)$ may have $\lambda_w\neq1$. Then the maps $\lambda_a$ do not all commute, and they cannot be the maps of a skew brace in which $\circ$ is abelian. This is the obstruction that we use. It is not the only one: even if all commutators of $(B,\circ)$ lie in the annihilator, there may be no invariant form $\omega$ with $k_\omega=-k$, in the notation of Proposition~\ref{prop:form}.
+
+So the construction of Section~\ref{sec:duality} still works in one direction, but not in the other. It sends the skew braces with $(B,\circ)\cong A$ and $(B,+)\cong P$ to different skew braces with the two groups exchanged, and it misses every skew brace in which the maps $\lambda_a$ do not commute. The proof makes this precise.
+
+\begin{proof}
+\emph{The map.} Let $(B,\circ)\cong A$ and $(B,+)\cong P$. Let $c$ be the commutator in $(B,+)$, and let $T$ be the commutator subgroup of $(B,+)$. It has order $p$ and is central. Every $\lambda_a$ maps $T$ to itself, and it has $p$-power order, so it is the identity on $T$. For $z\in T$ and $a\in B$ we have
+$z+\lambda_z(a)=z\circ a=a\circ z=a+z=z+a$, so $\lambda_z=1$. Hence $T\le\Ann(B)$.
+
+Put $\omega=-\frac12c$. We check the hypotheses of Lemma~\ref{lem:twist} for $Z=T$. Commutators are central in $(B,+)$, so $c$ is additive in each variable, and it is $0$ if one argument is in $T$. Clearly $c(a,a)=0$. As $\lambda_x$ is an automorphism of $(B,+)$, $c(\lambda_x(a),\lambda_x(b))=\lambda_x(c(a,b))=c(a,b)$. So we get a skew brace $B'=(B,\oplus,\odot)$ with the
+same maps $\lambda_a$, and $T\le\Ann(B')$. The commutator in $(B,\oplus)$ is $c+2\omega=0$, and the multiples $na$ do not change because $\omega(a,a)=0$. So $(B,\oplus)\cong A$.
+
+\emph{A uniqueness statement.} Modulo $T$ the operations $+$ and $\oplus$ agree, and so do $\circ$ and $\odot$. Let $U=B/T$ with these operations. It is a skew brace whose two groups are abelian, and $(U,+)\cong\F^3$. Let $\delta:U\times U\to T$ be additive in each variable, with $\delta(a,a)=0$, and suppose that
+\begin{equation}\label{eq:delta}
+\delta(\lambda_x(a),\lambda_x(b))=\delta(a,b)\quad\text{and}\quad\delta(a,\lambda_a(b))=\delta(b,\lambda_b(a))\qquad(a,b,x\in U).
+\end{equation}
+We claim that $\delta=0$. If not, let $R\neq U$ be the subgroup of all $b$ with $\delta(a,b)=0$ for all $a$. Every $\lambda_x$ maps it to itself. The maps $\lambda_x$ form a $p$-group, which acts on the vector space $U/R\neq0$. So it fixes a vector that is not $0$: there is $b\notin R$ with $\lambda_a(b)\in b+R$ for all $a$. As $(U,\circ)$ is
+abelian, $a+\lambda_a(b)=b+\lambda_b(a)$, and so $\lambda_b(a)\in a+R$ as well. Now the second part of \eqref{eq:delta} says $\delta(a,b)=\delta(b,a)=-\delta(a,b)$. So $\delta(a,b)=0$ for all $a$, and $b\in R$, a contradiction.
+
+\emph{The group $(B,\odot)$ is isomorphic to $P$.} By \eqref{eq:odot}, $a\odot b=a\circ b-\frac12c(a,\lambda_a(b))$. As $(B,\circ)$ is abelian, the commutator in $(B,\odot)$ is
+\begin{equation}\label{eq:odotcomm}
+k'(a,b)=-\tfrac12\bigl(c(a,\lambda_a(b))-c(b,\lambda_b(a))\bigr).
+\end{equation}
+If $\odot$ were commutative, then $c$ would satisfy \eqref{eq:delta}, and $c$ would be $0$. So $(B,\odot)$ is not abelian. By \eqref{eq:odotcomm} its commutators lie in $T$, so its commutator subgroup is $T$. By Proposition~\ref{prop:orders}, which applies because $4<p$, it has exponent $p$.
+
+These properties determine the group. The commutator is an alternating form on the quotient $\F^3$ by $T$. The dimension is odd, so there is $r\notin T$ with $k'(r,\cdot)=0$, that is, $r$ is central. Choose $u,v$ with $k'(u,v)\neq0$. They generate a group $M$ of order $p^3$ and exponent $p$ that contains $T$, so $M\cong M_1$. The centre of $M$ is $T$, so $r\notin M$. Hence
+$(B,\odot)$ is the direct product of $M$ and $\langle r\rangle$, and it is isomorphic to $P$.
+
+\emph{The map is injective.} Let $(B,+_1,\circ_1)$ and $(B,+_2,\circ_2)$ be skew braces as above on the same set, which both give $(B,\oplus,\odot)$. Then they have the same maps $\lambda_a$ and the same $T$, the commutator subgroup of $(B,\odot)$, and so the same $U$. Let $c_1$ and $c_2$ be the commutators in $(B,+_1)$ and $(B,+_2)$. By \eqref{eq:odotcomm} the difference
+$\delta=c_1-c_2$ satisfies \eqref{eq:delta}. So $\delta=0$, and $a+_1b=a\oplus b\oplus\frac12c_1(a,b)=a+_2b$. Then also $\circ_1=\circ_2$.
+
+The construction uses only $T$, $c$ and $\lambda$, so it commutes with bijections of sets. Hence an isomorphism $B_1\to B_2$ is an isomorphism $B_1'\to B_2'$, and by the injectivity just proved the converse holds too. So the map $B\mapsto B'$ is injective on isomorphism classes, and $\Aut(B')=\Aut(B)$.
+
+\emph{The map is not onto.} Consider these maps of $V=\F^4$, where $v=(v_1,v_2,v_3,v_4)$:
+\begin{align*}
+X(v)&=(v_1+1,\,v_2,\,v_3+2v_2,\,v_4+v_3+v_2), & Y(v)&=(v_1,\,v_2+1,\,v_3+v_1,\,v_4),\\
+W(v)&=(v_1,\,v_2,\,v_3+1,\,v_4+v_1), & D(v)&=(v_1,\,v_2,\,v_3,\,v_4+1).
+\end{align*}
+They lie in $\Hol(V)$. One checks that $XY=WYX$, that $W$ commutes with $X$ and $Y$, and that $D$ commutes with all of them. Moreover $X^n(v)=(v_1+n,\,v_2,\,v_3+2nv_2,\,v_4+nv_3+n^2v_2)$. So all four maps have order $p$, and the group $H$ that they generate has order at most $p^4$. It is transitive, because we can adjust
+$v_1,v_2,v_3,v_4$ in turn with powers of $X,Y,W,D$. So $H$ is regular, and $H\cong M_1\times C_p$. The linear parts of $X$ and $Y$ do not commute: their commutator is the linear part of $W$. So $H$ gives a skew brace with $(B,\circ)\cong P$ and $(B,+)\cong A$ in which the maps $\lambda_a$ do not all commute.
+This property does not change under isomorphism, so this skew brace is not isomorphic to any $B'$.
+
+This proves the first inequality. For the second, recall from the proof of Theorem~\ref{thm:duality} that $|\Aut N|\,e(G,N)=|\Aut G|\,|\Aut N|\sum_B1/|\Aut B|$. The map $B\mapsto B'$ keeps each term $1/|\Aut B|$, and the class that it misses contributes a further positive term.
+\end{proof}
+
+This cannot happen for the skew braces in Theorem~\ref{thm:duality}: there $Z\le\Ann(B)$, and $B/Z$ has order $p^2$, so the maps $\lambda_a$ always commute. The skew braces with additive group $C_p^4$ that are not right nilpotent are described in \cite{PSN22}.
+
+For $p=5$ two independent computer counts give $|\Aut A|\,e(P,A)=9\,|\Aut P|\,e(A,P)$. About three quarters of the left side come from skew braces in which the maps $\lambda_a$ commute. So most of the difference is due to the second obstruction.
+
+\subsection{A family for which the symmetry holds}
+In the proof of Theorem~\ref{thm:duality} the subgroup $Z$ has two roles: the forms are functions on $B/Z$, and their values lie in $Z$. For larger groups we separate the two roles. The forms are functions on $B/Z$, where $Z$ is the centre of the non-abelian operation, and their values lie in the commutator subgroup $T$. For the following groups $T$ and $Z$ are always invariant under the maps $\lambda_a$.
+
+\begin{proposition}\label{prop:cyclic}
+Let $3\le n<p$. Let $A=C_{p^{n-1}}\times C_p$, and let $P=C_{p^{n-1}}\rtimes C_p$ be non-abelian. Then
+\[
+\et(A,P)=\et(P,A)\qquad\text{and}\qquad|\Aut P|\,e(A,P)=|\Aut A|\,e(P,A).
+\]
+\end{proposition}
+For $n=3$ this is the pair $\Cpp$, $M_2$ of Theorem~\ref{thm:duality}. So one half of Theorem~\ref{thm:duality} extends to larger groups. The other half does not extend in the same way, by Proposition~\ref{prop:fail}.
+
+\begin{proof}
+We use that $P=\langle x,y\mid x^{p^{n-1}}=y^p=1,\ yxy^{-1}=x^{1+p^{n-2}}\rangle$, and that $P$ is the only non-abelian group of order $p^n$ with an element of order $p^{n-1}$ \cite[Chapter~I, \S14]{Hup67}. We have $(x^iy^j)^p=x^{ip}$. So the centre $\langle x^p\rangle$ of $P$ is the set of $p$-th powers and has order $p^{n-2}$. The quotient by the centre is $C_p^2$, and the commutator subgroup $\langle x^{p^{n-2}}\rangle$ has order $p$.
+
+Let one of the groups $(B,+)$, $(B,\circ)$ be isomorphic to $A$ and the other to $P$. Let $Z$ be the centre and $T$ the commutator subgroup of the non-abelian one.
+
+\emph{Claim: $T\le\Ann(B)$, $Z$ is invariant under all $\lambda_a$ and a normal subgroup of both groups, and $B/Z\cong C_p^2$ for both operations.} Here $B/Z$ is a skew brace: as $a\circ Z=a+\lambda_a(Z)=a+Z$, the cosets of $Z$ are the same for both operations.
+
+First let $(B,\circ)\cong P$. Let $x\in B$ and $\alpha=\lambda_x$. The $p$-th power of $x$ in $(B,\circ)$ is
+\[
+x+\alpha(x)+\dots+\alpha^{p-1}(x)=\sum_{j=0}^{p-1}\binom p{j+1}(\alpha-1)^j(x).
+\]
+This follows from $\alpha^i=(1+(\alpha-1))^i$. The order of $\alpha$ is a power of $p$, so $C\rtimes\langle\alpha\rangle$ is a $p$-group for every $\alpha$-invariant subgroup $C\neq0$ of $(B,+)$. It is nilpotent, so $(\alpha-1)(C)$ is a proper subgroup of $C$. Hence $(\alpha-1)^n=0$. Only the terms with $j+1\le n<p$ remain, and their coefficients are divisible by $p$. So the $p$-th powers of $(B,\circ)$ lie in $pB=\{pb:b\in B\}$. Both sets have $p^{n-2}$ elements, so $Z=pB$. Hence $Z$ is invariant under
+$\Aut(B,+)$, it is cyclic for $+$, and $B/Z\cong C_p^2$ for $+$; for $\circ$ this is clear. By Proposition~\ref{prop:orders}, $T$ is contained in the set of the $p$ elements $t\in Z$ with $pt=0$, so it is equal to this set, and it is also invariant. Every $\lambda_a$ has $p$-power order and $|T|=p$, so $\lambda_a$ is the identity on $T$. For $t\in T$ we get $a+t=a\circ t=t\circ a=t+\lambda_t(a)$, so $\lambda_t=1$, and $T\le\Ann(B)$.
+
+Now let $(B,+)\cong P$. Then $Z$ and $T$ are invariant under $\Aut(B,+)$. As before, $\lambda_a$ is the identity on $T$, and $t+\lambda_t(a)=t\circ a=a\circ t=a+t=t+a$ for $t\in T$, so $T\le\Ann(B)$. For $z,z'\in Z$ we have $z\circ z'=z+\lambda_z(z')\in Z$, so $Z$ is a subgroup of the abelian group $(B,\circ)$. The skew brace $B/Z$ has order $p^2$ and additive group $C_p^2$, and by Proposition~\ref{prop:orders} its other group is $C_p^2$ too. This proves the claim.
+
+\emph{The forms.} Let $\omega:B/Z\times B/Z\to T$ be additive in each variable for $+$, with $\omega(a,a)=0$. There are $p$ such maps, and they form a group. Every $\lambda_a$ acts on $B/Z\cong\F^2$ with $p$-power order, so with determinant $1$, and it is the identity on $T$. So $\omega$ is invariant. As $T\le Z$, it is $0$ if one argument is in $T$. So Lemma~\ref{lem:twist}, with $T$ in place of $Z$, gives a skew brace $B^\omega$ with $T\le\Ann(B^\omega)$. The commutator in $(B,\oplus)$ is $c+2\omega$, and the
+commutator in $(B,\odot)$ is $k+k_\omega$, with the notation of the proof of Proposition~\ref{prop:form}. Modulo $T$, and so also modulo $Z$, the operations do not change.
+
+We show that $c$, $k$ and $k_\omega$ are functions on $B/Z\times B/Z$ with values in $T$. For $c$ and $k$ this holds because each of them is $0$ or the commutator of the non-abelian operation, which has centre $Z$ and commutator subgroup $T$. For $k_\omega$ it holds because the action of $\lambda_a$ on the skew brace $B/Z$ depends only on the class of $a$. It follows that $Z$ is central for $\oplus$ and for $\odot$.
+On $T$ all four operations agree. The commutators $k$ and $k+k_\omega$ are additive in each variable for $\circ$, hence so is $k_\omega$.
+
+Now we argue as for Proposition~\ref{prop:form}. The maps $B/Z\times B/Z\to T$ that are additive in each variable for $\circ$ and $0$ if $a=b$ are a group of order $p$, and $k$ and $k_\omega$ are among them. There is an $a\notin Z$ whose class in $B/Z$ is fixed by all $\lambda_b$. As $\circ$ and $+$ are commutative on $B/Z$, it follows that $\lambda_a$ is the identity on $B/Z$, and
+$k_\omega(a,b)=2\omega(a,b)$. So $k_\omega\neq0$ if $\omega\neq0$, and $\omega\mapsto k_\omega$ is a bijection between two groups of order $p$. If $(B,+)$ is non-abelian, then $\oplus$ is abelian exactly for $\omega=-\frac12c$. If $(B,\circ)$ is non-abelian, then $\odot$ is abelian exactly for the one $\omega$ with $k_\omega=-k$. In both cases $\omega\neq0$. So there is exactly one $\omega$ for which the
+non-abelian operation of $B$ becomes abelian in $\widehat B=B^\omega$, and the other operation becomes non-abelian.
+
+\emph{The duality.} The multiples $ma$, $m\in\Z$, do not change, so $(\widehat B,+)$ has exponent $p^{n-1}$, and by Proposition~\ref{prop:orders} so does $(\widehat B,\circ)$. Hence the abelian group of $\widehat B$ is isomorphic to $A$, and the non-abelian one to $P$. Its centre contains $Z$ and has the same order, so it is $Z$. Its commutator subgroup is contained in $T$, so it is $T$. As $\oplus$ and $+$ agree on $B/Z$ and on $T$, the forms for $\widehat B$ are the forms for $B$. The form $-\omega$ changes $\widehat B$ back to $B$, so $\widehat{\widehat B}=B$ by uniqueness. An isomorphism of skew braces respects $Z$, $T$ and the form, again by uniqueness. The rest of the proof of
+Theorem~\ref{thm:duality} applies without change.
+\end{proof}
+
+There are ten non-abelian groups of order $p^4$ for $p>3$. For $p=5$ we compared each of them with the abelian group that has the same number of elements of each order, by a computer count. The symmetry of $e$ holds only for the pair in Proposition~\ref{prop:cyclic}, where both sides of the formula are $11\,250\,000$. We also have a proof of this for all $p>3$, which is longer and is not included here. We do not know whether, for $5\le n<p$, there are other pairs of an abelian and a non-abelian group of order $p^n$ for which the symmetry of $e$ holds and the numbers are not $0$.
+
+\section{A geometric view}\label{sec:geometry}
+The parameters in Sections~\ref{sec:mixed} to~\ref{sec:M1} have a geometric meaning. We describe it here, because it suggests what to do for larger groups. Nothing in this section is used in the proofs above.
+
+\subsection{Regular subgroups as points of a variety}
+By Theorem~\ref{thm:family}, the regular subgroups of $\Hol(\Cpp)$ are the points over $\F$ of the algebraic set
+\[
+\mathcal X:\quad bt=0\qquad\text{in the space with coordinates }(a,b,c,s,t).
+\]
+It has dimension $4$. It is the union of the two hyperplanes $b=0$ and $t=0$, which meet in a space of dimension $3$. So it has $2p^4-p^3$ points. The regular subgroups of type $\Cpp$ are the points of the closed subset $c=s$, which has $2p^3-p^2$ points, and those of type $M_2$ are the points of its open complement.
+The group $\Aut(\Cpp)$ acts by the formulas \eqref{eq:conj}, and skew braces up to isomorphism are the orbits.
+
+This is not special to $\Cpp$. Let $V=\F^n$ with $n<p$. We write an affine map as a matrix of size $n+1$, and its logarithm in the same way:
+\[
+[u,\lambda_u]=\begin{pmatrix}\lambda_u&u\\0&1\end{pmatrix},\qquad \log[u,\lambda_u]=\begin{pmatrix}L_v&v\\0&0\end{pmatrix}.
+\]
+Let $H$ be a regular subgroup of $\Hol(V)$. After conjugation its elements are unitriangular matrices. As $n+1\le p$, the logarithm is defined, and by the correspondence of Lazard the logarithms of the elements of $H$ form a Lie algebra $\mathfrak h$ with $p^n$ elements. If an element of $\mathfrak h$ has $v=0$, then its exponential fixes $0$, so it is $1$.
+Hence $\mathfrak h$ contains exactly one element for each $v\in V$, and $L_v$ depends linearly on $v$. Put $v\cdot w=L_v(w)$. That $\mathfrak h$ is a Lie algebra of nilpotent matrices means
+\begin{equation}\label{eq:prelie}
+(v\cdot w)\cdot x-v\cdot(w\cdot x)=(w\cdot v)\cdot x-w\cdot(v\cdot x),\qquad L_v^n=0 .
+\end{equation}
+A bilinear product with the first property is called a \emph{pre-Lie} product. Conversely, a product with \eqref{eq:prelie} gives a Lie algebra of nilpotent matrices. By Engel's theorem it is conjugate to an algebra of strictly triangular matrices, so its exponentials form a group $H$ of order $p^n$. The exponential of the element for $v$ sends $0$ to
+$\bigl(1+\frac1{2!}L_v+\dots+\frac1{n!}L_v^{n-1}\bigr)(v)$. The matrix in brackets is invertible, so this is $0$ only for $v=0$, and $H$ is regular.
+
+In this way the skew braces with additive group $V$ correspond to the products \eqref{eq:prelie}, isomorphic skew braces to isomorphic products, and those with $\circ$ commutative to the products that are commutative, and then also associative. See
+\cite{Smo22} for the general theory of this correspondence, and \cite{CDS06} for the commutative case. The conditions \eqref{eq:prelie} are polynomial equations in the $n^3$ coefficients of the product. For $L_v^n=0$ this uses that its entries are polynomials of degree $n<p$ in the coordinates of $v$, so they vanish for all $v$ only if their coefficients vanish. So for each $n$ there is one algebraic set $\mathcal X_n$, defined by equations with integer coefficients, and for every $p>n$ the total number of regular subgroups of $\Hol(\F^n)$ is its number of points over $\F$. For $n=2$ and $n=3$
+this number is
+\[
+|\mathcal X_2(\F)|=p^2,\qquad |\mathcal X_3(\F)|=e'(C_p^3,C_p^3)+e'(M_1,C_p^3)=p^3(p^4+2p^3-p-1),
+\]
+by Example~\ref{ex:p2} and Proposition~\ref{prop:elemeprime}.
+
+What does this give? It shows that one system of equations describes all primes $p>n$, although this alone does not imply that the number of points is a polynomial in $p$. It also separates two kinds of parameters in Tables~\ref{tab:orbits} and~\ref{tab:elemorbits}. A parameter $w\in\F$ describes a family of orbits of dimension $1$; this is why the numbers of orbits grow with $p$. A representative $\varepsilon\in\{1,\nu\}$ describes two orbits that become one over a larger field, in which $\nu$ is a square. But the geometry does not replace the calculation of the points and of the orbits. It also does not make the symmetry obvious, since the sets that belong to $e'(P,A)$ and $e'(A,P)$ have different dimensions: $7$ and $4$ for $A=C_p^3$, and $4$ and $3$ for $A=\Cpp$. Proposition~\ref{prop:fibre} describes how they are related: over $\F$, the first is a disjoint union of sets with as many points as the second, one for each element of $\Omega$.
+
+\subsection{Bilinear forms}
+Let $V=\F^n$ with $p$ odd, and let $L$ be a subspace of $V$. For a bilinear map $D:V/L\times V/L\to L$ put
+\begin{equation}\label{eq:bilinear}
+u\circ v=u+v+D(u,v),\qquad\text{so that }\lambda_u(v)=v+D(u,v).
+\end{equation}
+This is a skew brace for every $D$, because $\lambda_{u\circ v}=\lambda_u\lambda_v$. These are the skew braces with $L\le\Ann(B)$ in which the $\lambda_u$ are the identity on $V/L$. We can write $D=S+\Lambda$, where $S$ is symmetric and $\Lambda$ is alternating. The commutator of $\circ$ is $2\Lambda$. By Proposition~\ref{prop:dual}, the form of the duality is $-\Lambda$, and
+\[
+u\oplus v=u+v-\Lambda(u,v),\qquad u\odot v=u+v+S(u,v).
+\]
+So for these skew braces the duality is simply the decomposition of a bilinear form into its symmetric and its alternating part, and this holds for every $n$. To classify them is a problem of linear algebra.
+
+Let $p>3$ and $n=3$. For $L=Z$ we get the rows with $b=0$ in Table~\ref{tab:elemorbits}, and $D$ is the matrix in Lemma~\ref{lem:elemconj}. If $D$ is symmetric, it is a quadratic form in two variables, and we classify it up to a scalar factor, because the automorphisms of $Z$ also act. It has rank $0$, rank $1$, or rank $2$, and
+in rank $2$ there are two classes, with and without an isotropic line. These are four of the five skew braces with both groups isomorphic to $C_p^3$.
+
+The fifth is $(0,1,1,1,0)$. For its operation $\circ$ the powers of $(0;1,0)$ are the points
+\[
+\bigl(\tbinom x3;\;x,\;\tbinom x2\bigr),\qquad x\in\F,
+\]
+on a twisted cubic, as the powers in Example~\ref{ex:p2} lie on a parabola. In \eqref{eq:prelie} it corresponds to the algebra $\xi\,\F[\xi]/(\xi^4)$.
+
+For $n=4$ the construction \eqref{eq:bilinear} leads to bilinear forms in three variables if $\dim L=1$, and to pairs of bilinear forms in two variables if $\dim L=2$. The skew brace without a dual in the proof of Proposition~\ref{prop:fail} is not of this kind, and neither are the skew braces of order $p^3$ that are not bi-skew, although these have a dual. So bilinear forms describe one part of the classification for every $n$, and the rest needs other methods.
+
+\section{The primes 2 and 3}\label{sec:small}
+
+The formulas in Table~\ref{tab:main} are for $p>3$. For $p=2$ and $p=3$ the numbers were determined in \cite{NZ18}. An enumeration
+with the computer algebra system GAP confirms them, except for two values at $p=3$:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+ & Value in \cite{NZ18} & Corrected value\\
+\midrule
+$e(M_1,M_1)$ & $317$ & $318$\\
+$e(C_3^3,M_1)$ & $1300$ & $1326$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The numbers $\et(G,N)$ are not affected, and neither is \cite{NZ19}, which assumes $p>3$. The enumeration also shows that the symmetry \eqref{eq:sym} holds at $p=3$ and
+fails at $p=2$. So the prime $2$ has to be excluded in Theorem~\ref{thm:duality}. At $p=3$ the numbers are symmetric, but our duality does not explain this. For example, the member $(0,1,1,1,0)$ of family (I) in Theorem~\ref{thm:families} has $(B,+)\cong C_3^3$ and $(B,\circ)\cong C_9\times C_3$.
+Adding an alternating form does not change the multiples $na$, so $(B,\oplus)$ always has exponent $3$, and the two groups cannot be exchanged in this way.
+
+The two wrong values come from the lemma of the thesis that lists the regular subgroups of $\Hol(M_1)$ whose image in $\Aut(M_1)$ has order $3$. Three families there share a parameter with the range $1,\dots,p-1$. In two of them the value $0$ is also allowed, so two regular subgroups were lost. We found this by the enumeration.
+We now prove the two corrected values. For all other values with $p\le3$ we refer to \cite{NZ18} and to the enumeration. For $p=3$ the regular subgroups of
+$\Hol(M_1)$ are given, up to conjugation by $K$, by the same two families as for $p>3$. Only their isomorphism types change, because elements of order $9$ occur.
+
+\begin{proposition}\label{prop:three}
+Let $p=3$. Then $e'(M_1,M_1)=318$ and $e'(C_3^3,M_1)=51$. Hence $e(M_1,M_1)=318$ and $e(C_3^3,M_1)=1326$.
+\lean{hol_pow_three,famOne_iso_iff_three,famTwo_iso_M1_three,ePrime_CpCubed_M1_three,ePrime_M1_M1_three,hgs_M1_M1_three,hgs_CpCubed_M1_three}
+\end{proposition}
+\begin{proof}
+By Proposition~\ref{prop:M1transport} we count the regular subgroups $H$ of $V\rtimes K$. By Proposition~\ref{prop:M1fam}, $H$ is conjugate under $K$ to a member of
+family (I) if it fixes $Z$, and of family (II) if not.
+
+\emph{Types.} Let $h=[(z;x,y),(A,B,C)]\in V\rtimes P$. As a $4\times4$ matrix over $\mathbb F_3$ it is unipotent, so $h^3-1=(h-1)^3$, and this gives
+$h^3=[xBC\rho,1]$. In family (I) we have $B=bx$ and $C=cx+ty$ with $bt=0$, so $h^3=[bc\,x^3\rho,1]$. Hence $H(a,b,c,s,t)$ has exponent $3$ exactly when
+$bc=0$. As in Proposition~\ref{prop:elemtypes}, it is abelian exactly when $c=s$. In family (II) we have $C=0$, so the exponent is $3$, and the group is
+not abelian. So every member of family (II) is isomorphic to $M_1$.
+
+\emph{Numbers.} In the proofs of Lemma~\ref{lem:linecount} and Proposition~\ref{prop:M1eprime}, the assumption $p>3$ is used only for the isomorphism types. The arguments with fixed lines hold for all odd $p$. For $p=3$ they say that the regular subgroups that fix $Z$ are
+the members of family (I) with $b=0$ and, for the members with $b\neq0$ and $t=0$, their conjugates under $K$. Each of the second kind fixes exactly one of the $p+1=4$ lines of $V/Z$. Conjugation by elements of $K$ gives bijections between the sets that belong to the four lines, and preserves the types. So the number for the members with $b\neq0$ has to be multiplied by four. There are $(p+1)(p-1)p^3=216$ subgroups that do not fix $Z$.
+
+Let $c=s$ and $bc=0$. If $b=0$, there are $27$ choices for $(a,c,t)$. If $b\neq0$, then $c=s=0$, and there are $2\cdot3$ choices for $(b,a)$. So
+\[
+e'(C_3^3,M_1)=27+4\cdot6=51 .
+\]
+Let $c\neq s$ and $bc=0$. If $b=0$, there are $27\cdot2$ choices for $(a,c,t,s)$. If $b\neq0$, then $c=0$ and $s\neq0$, and there are $2\cdot3\cdot2$
+choices for $(b,a,s)$. So
+\[
+e'(M_1,M_1)=54+4\cdot12+216=318 .
+\]
+Finally $|\Aut(C_3^3)|=26\,|\Aut(M_1)|$, and $26\cdot51=1326$. Theorem~\ref{thm:byott} gives the values of $e$.
+\end{proof}
+
+The members of family (I) with $bc\neq0$ have exponent $9$. In the same way they give $e'(C_9\times C_3,M_1)=48$ and $e'(M_2,M_1)=96$, in agreement with the
+enumeration. These two values and the other values for $p\le3$ are not formalised.
+
+\section{The formal proof}\label{sec:lean}
+
+The formalisation uses Lean~4 \cite{Lean4} and Mathlib \cite{Mathlib}.
+The files are public at \url{https://github.com/zenouz-ai/skew-braces-p3}.
+The versions are Lean 4.38.0-rc2 and the matching release of Mathlib.
+We state what it proves, and how the formal statements relate to the ones in this paper. These are the main formal theorems.
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+In this paper & In Lean\\
+\midrule
+Theorem \ref{thm:main} & \nolinkurl{main_table}\\
+Theorem \ref{thm:duality}, the bijection & \nolinkurl{exists_braceIsoClasses_equiv}, \nolinkurl{TwistForm.IsDual.dual_dual}\\
+Theorem \ref{thm:duality}, the formulas \eqref{eq:sym} & \nolinkurl{eTilde_symm}, \nolinkurl{hgsCount_symm}\\
+Theorem \ref{thm:dictionary} & \nolinkurl{braceOfRegular_toSubgroup}, \nolinkurl{toSubgroup_braceOfRegular},\\
+ & \nolinkurl{autConj_iff_nonempty_braceIso}, \nolinkurl{circMulEquiv}\\
+Theorem \ref{thm:family} & \nolinkurl{cp2xCpSubgroup_bijective}\\
+Theorem \ref{thm:families} & \nolinkurl{exists_fam_of_isRegular}, \nolinkurl{famOne_isRegular}, \nolinkurl{famTwo_isRegular},\\
+ & \nolinkurl{famOne_injective}, \nolinkurl{famTwo_injective}, \nolinkurl{famOne_ne_famTwo}\\
+Proposition \ref{prop:orders}, $(B,+)$ abelian & \nolinkurl{orderOf_circElem}\\
+Proposition \ref{prop:form} & \nolinkurl{existsUnique_isDual}\\
+Proposition \ref{prop:dual} & \nolinkurl{exists_braceIso_swap_dual}\\
+Proposition \ref{prop:fail} & \nolinkurl{eTilde_CpFourth_M1xCp_lt}, \nolinkurl{card_mulAut_mul_hgsCount_lt}\\
+Proposition \ref{prop:three} & \nolinkurl{hgs_M1_M1_three}, \nolinkurl{hgs_CpCubed_M1_three}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Definitions} The five groups are given explicitly, as products or semidirect products of the groups $\Z/n$. Regular subgroups are
+defined by simple transitivity. The number $\et(G,N)$ is defined as the number of $\Aut(N)$-orbits of regular subgroups of
+$\Hol(N)$ isomorphic to $G$, and it is proved to be the number of isomorphism classes of skew braces (Theorem~\ref{thm:dictionary}).
+
+\subsection*{Hopf--Galois structures} In Lean, $e(G,N)$ is \emph{defined} by the formula in Theorem~\ref{thm:byott}. It is proved that this
+number counts the $\Aut(N)$-orbits of regular embeddings $G\to\Hol(N)$, so it is an integer. \lean{hgsCount_eq_card_regEmb_orbits}
+The theorems of Greither--Pareigis and Byott, which relate these embeddings to Hopf algebras acting on field extensions, are not formalised.
+
+\subsection*{What is trusted} No theorem in the formalisation uses an unproved assumption: Lean reports only its standard
+axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\subsection*{Differences from the text} The formal proofs follow the arguments given here, with these exceptions.
+\begin{itemize}
+\item Theorem~\ref{thm:main} is proved one additive group at a time, and then stated once for all $G$ and $N$ of order $p^3$. That the five groups are
+pairwise non-isomorphic is deduced from the orders of their automorphism groups.
+\item In Theorem~\ref{thm:duality}, the bijection and the properties of $\widehat B$ are proved in Lean as in Section~\ref{sec:duality}. The text uses Proposition~\ref{prop:orders} to see that the two groups have the same exponent. The formal proof takes this from the zero entries in
+Theorem~\ref{thm:main}. The formulas \eqref{eq:sym} are deduced in Lean from the values in Theorem~\ref{thm:main}, and not from the bijection.
+\item In Proposition~\ref{prop:form} the formal proof computes with coordinates in $B/Z$, and does not use that the forms are a group of order $p$. The formal statement is about alternating maps $B\times B\to\Ann(B)$ that vanish on their own values and are invariant under all $\lambda_a$. That $\omega\neq0$ is not stated separately.
+\item Lemma~\ref{lem:Zann} is used in Lean only in the form needed for Proposition~\ref{prop:form}, and is not stated separately. Lemma~\ref{lem:biskew}, Remark~\ref{rem:biskew} and Example~\ref{ex:notbiskew} are not formalised. Nor are the other remarks: the meaning of $\tau_d$ for skew braces in Section~\ref{sec:M2}, the finer symmetry for each $m$ in Section~\ref{sec:duality}, and the examples in the introduction and in Section~\ref{sec:small}. Of the values for $p\le3$, exactly the two values of $e'$ and the two values of $e$ in Proposition~\ref{prop:three} are formalised. That $B$ is bi-skew in Proposition~\ref{prop:dual} is formalised.
+\item Proposition~\ref{prop:orders} is formalised if $(B,+)$ is abelian, and not in general. This case is what the formal proof of Proposition~\ref{prop:fail} uses. There the uniqueness statement is proved with a fixed point of the $p$-group $(B,\circ)$ on $B/R$, where $R$ is the radical of the form. The skew brace that is missed is given by an explicit formula for $\lambda$, and not by generators. The numbers for $p=5$ after the proof are not formalised.
+\item Propositions~\ref{prop:fibre} and~\ref{prop:cyclic}, Example~\ref{ex:p2} and Section~\ref{sec:geometry} are not formalised.
+\item In the proof of Theorem~\ref{thm:family}, the formal proof does not form the quotient \eqref{eq:quot}. It works with elements of $H$
+whose left parts agree modulo $Z$.
+\item The Lean theorems behind Theorem~\ref{thm:orbits} state the numbers of orbits. The representatives in
+Table~\ref{tab:orbits} are the normal forms used in their proofs. The same holds for Theorem~\ref{thm:elemorbits} and Table~\ref{tab:elemorbits}.
+\item In Lemma~\ref{lem:linecount} the text uses the action of $H$ on $V/Z$ and its fixed lines. The formal proof writes every subgroup that fixes $Z$ as
+one of $p+1$ explicit conjugates of a member of family (I). In Proposition~\ref{prop:elemeprime}, the formal proof also counts the
+subgroups with $|T|=p^2$ by pairs $(H,L)$, and does not use \eqref{eq:plane}.
+\item In Proposition~\ref{prop:M1eprime}, the formal proof writes every subgroup that does not fix $Z$ as one of $p+1$ explicit conjugates of a
+member of family (II).
+\end{itemize}
+
+\section*{How these results were found, and the use of AI}
+This paper is an independent continuation of the author's doctoral research; the introduction tells its story. The AI systems were Claude, Codex, Gemini and Grok. They wrote the formal proofs and drafts of parts of the text, and reviewed each other's work. The author chose the questions, approved the main statements before they were proved, and directed the work.
+
+The attempt led to more than a check. A formal proof makes every case expensive, so there was a reason to look for fewer cases. This gave the single family in Theorem~\ref{thm:family}, and then the change of addition that
+derives the columns for $M_2$ and $M_1$ from the other two. The author asked whether the same change explains the symmetry of the tables. The AI systems first found a long proof, and then a shorter one with Lie rings. The author asked
+for a proof by group theory alone, and this led to the argument in Section~\ref{sec:duality}. The author also suggested that the symmetry exchanges a group with its abelian version, and asked for a geometric interpretation. This led to Section~\ref{sec:pairs}, Proposition~\ref{prop:fibre} and Section~\ref{sec:geometry}.
+
+Lean guarantees the formal proofs of the statements listed in Section~\ref{sec:lean}. The author takes full responsibility for the content of the paper. This research received no funding.
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+\end{document}
