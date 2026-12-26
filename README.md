@@ -9,6 +9,10 @@
 
 **Lean 4 proofs, computer checks and two papers.** AI agents wrote the formal proofs, Lean checks them, and the author chose the questions and approved the main statements.
 
+<p align="center">
+  <img src="docs/poster.png" alt="Skew braces of order p³: the symmetric table of results beside the Heisenberg group with 125 elements and its mirror image in a bronze gear ring" width="100%">
+</p>
+
 **Read:** [the mathematics](paper/main.pdf) · [how it was done with AI agents](process/main.pdf)
 
 <p align="center">
