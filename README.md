@@ -15,6 +15,12 @@ No proof uses `sorry`, and only the axioms `propext`, `Classical.choice` and `Qu
 **What is not formalised:** the theorem of Greither and Pareigis, which relates the second count to field extensions (Lean uses Byott's formula as the definition), the other values for `p ≤ 3`
 (checked by GAP), and the statements listed in Section 11 of the first paper.
 
+## Status
+
+The two papers are preprints. They have not been peer reviewed, and the author is still reviewing them. Lean shows that the formal statements are true, but not why, so some arguments may still need a better explanation.
+The statements proved on paper only are listed under "Status of this paper" in Section 11 of the first paper, and need the most care. To study a proof, open the Lean theorem named in the paper and follow it step by step, also with the help of an AI system.
+Questions, corrections and simpler proofs are welcome as [issues](https://github.com/zenouz-ai/skew-braces-p3/issues).
+
 ## Contents
 
 | Folder | |

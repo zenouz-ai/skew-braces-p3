@@ -163,7 +163,7 @@ OpenAI also announced solutions of the Navier--Stokes equations, with a smooth e
 
 The method is similar in all these cases: a model searches for the argument, and Lean checks it. The proof that Lean checks need not be the one that is written for people: for Beal's conjecture the two are different \cite{SutherlandBeal}. At the time of writing, experts are still working to understand these proofs. A formal proof shows that a theorem is true, but it need not show why.
 
-This development was the reason to return to the thesis. Our problem is much smaller, and we use the same tools with a different aim. The plan was to formalise the results of the thesis with the help of AI, to use this to find shorter proofs that a person can read, and to build a way of working that makes further progress on skew braces faster.
+Progress of this kind was the reason to return to the thesis. Our problem is much smaller, and we use the same tools with a different aim. The plan was to formalise the results of the thesis with the help of AI, to use this to find shorter proofs that a person can read, and to build a way of working that makes further progress on skew braces faster.
 
 This paper is the result. A thesis of about $200$ pages, which also contains background material, has become a paper of about thirty pages. Lean checks the main theorems. The computer algebra system GAP enumerates small cases; it exposed two wrong values, and it was used to test
 statements before we tried to prove them. The symmetry now has an explanation, and we know that it does not extend to all groups of order $p^4$. A companion paper \cite{NZproc} describes how the work was organised, with the AI models, the time and the cost, so that others can use the same method.
@@ -1680,6 +1680,16 @@ subgroups with $|T|=p^2$ by pairs $(H,L)$, and does not use \eqref{eq:plane}.
 \item In Proposition~\ref{prop:M1eprime}, the formal proof writes every subgroup that does not fix $Z$ as one of $p+1$ explicit conjugates of a
 member of family (II).
 \end{itemize}
+
+\subsection*{Status of this paper}\label{sec:status}
+This paper is a preprint. It has not been peer reviewed, and its author is still reviewing it. As with other work done in this new way, some arguments may need to be explained better: Lean shows that a statement is true, but it does not show a reader why. The reader can rely on the following.
+\begin{enumerate}
+\item \emph{Proved in Lean:} Theorems \ref{thm:main} and \ref{thm:duality}, and every statement that is marked with the name of a Lean theorem. For these, what remains to be judged is whether the formal statement says what is meant.
+\item \emph{Proved on paper only:} Proposition~\ref{prop:orders} if $(B,+)$ is not abelian, Lemma~\ref{lem:biskew}, Propositions~\ref{prop:fibre} and~\ref{prop:cyclic}, Section~\ref{sec:geometry}, and the remarks and examples listed above. These arguments need the most care from a reader. Theorems \ref{thm:main} and \ref{thm:duality} do not depend on them in Lean.
+\item \emph{Computed only:} the numbers for $p=5$ at order $p^4$, and the values for $p\le3$ that are not in Proposition~\ref{prop:three}.
+\item \emph{Quoted from the literature:} Theorem~\ref{thm:byott}, which relates regular subgroups to field extensions.
+\end{enumerate}
+The Lean files are public, so every formal proof can be run and studied step by step, also with the help of an AI system. Corrections, questions and simpler proofs are welcome at the address above.
 
 \section*{How these results were found, and the use of AI}
 This paper is an independent continuation of the author's doctoral research; the introduction tells its story. The AI systems were Claude, Codex, Gemini and Grok. They wrote the formal proofs and drafts of parts of the text, and reviewed each other's work. The author chose the questions, approved the main statements before they were proved, and directed the work.
