@@ -140,7 +140,7 @@ Claude & 2 & 0.22 & 2.8 & 2.4 & 0.10\\
 All & 68 & 9.21 & 208.9 & 199.1 & 3.29\\
 \bottomrule
 \end{tabular}
-\caption{Logged worker runs from 24 to 26 December 2026, with the final reviews of the two papers. One run that reached the time limit reported no tokens.}\label{tab:runs}
+\caption{Logged worker runs from 24 to 26 December 2026, with the reviews of the two papers except the last one. One run that reached the time limit reported no tokens.}\label{tab:runs}
 \end{table}
 
 \subsection{The coordinator}
@@ -185,7 +185,7 @@ Other failures were more useful.
 \section{Limits}\label{sec:limits}
 This is one project, on a subject that suits the method: finite groups, explicit parameters, and a source that is almost entirely correct. The author knew the subject well. We did not compare it with a formalisation without agents, or with other ways to organise the agents. Each part was given to one agent, so the figures do not rank the providers.
 
-Some things are not formal. The theorems of Greither--Pareigis and Byott, which relate the counted objects to field extensions, are not proved in Lean: the formula that follows from them is used as the definition. For $p=2$ and $p=3$ only the two corrected values are proved. The family of larger groups for which the symmetry holds, the statement on equal orders for non-abelian additive groups, the section on geometry, and a criterion with an example in \cite{NZ26}, have proofs on paper only. The symmetry formulas are proved in Lean from the values in the tables, and on paper from the new theorem. The definitions were approved by the author and compared with the thesis by agents. No independent expert in Lean has reviewed them.
+Some things are not formal. The theorems of Greither--Pareigis and Byott, which relate the counted objects to field extensions, are not proved in Lean: the formula that follows from them is used as the definition. For $p=2$ and $p=3$ only the two corrected values are proved. The family of larger groups for which the symmetry holds, the statement on equal orders for non-abelian additive groups, the section on geometry, and several smaller statements have proofs on paper only; \cite{NZ26} gives the complete list. The symmetry formulas are proved in Lean from the values in the tables, and on paper from the new theorem. The definitions were approved by the author and compared with the thesis by agents. No independent expert in Lean has reviewed them.
 The final formal proofs were checked by Lean, but not every line was read by a person. The longest file, with about 1\,000 lines, can certainly be shortened.
 
 Both papers are preprints. They have not been peer reviewed, and the author is still reviewing them. A formal proof shows that a statement is true, but a reader also wants to know why, and some arguments may still need a better explanation. \cite{NZ26} lists which statements are proved in Lean and which on paper only.

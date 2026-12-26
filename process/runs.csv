@@ -165,3 +165,10 @@ date,name,agent,model,effort,seconds,input,cached,output,list_usd,result
 2026-12-26 16:09,cyc-agy,agy,gemini-4-neon-high,,420,1094150,954908,57884,,finished
 2026-12-26 16:09,cyc-agy,check,,,0,,,,,PASS
 2026-12-26 16:09,wave_cyclic,wave,,,601,,,,,2/2 passed
+2026-12-26 18:14,final-agy,agy,gemini-4-neon-high,,40,666197,485816,2627,,stopped
+2026-12-26 18:14,final-agy,check,,,0,,,,,PASS
+2026-12-26 18:19,final-codex,codex,gpt-6.2-sol,high,314,2649453,2500339,12398,,finished
+2026-12-26 18:19,final-codex,check,,,0,,,,,PASS
+2026-12-26 18:19,wave_final,wave,,,990,,,,,1/2 passed
+2026-12-26 18:25,final-agy,agy,gemini-4-neon-high,,591,1196426,932472,93957,,finished
+2026-12-26 18:25,final-agy,check,,,0,,,,,PASS
