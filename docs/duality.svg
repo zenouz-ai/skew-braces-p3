@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" role="img" aria-labelledby="t d" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="t">The duality for skew braces of order p³</title>
+<desc id="d">A skew brace with additive group N and multiplicative group G has a dual on the same set, with additive group G, multiplicative group N and the same maps λ.</desc>
+<rect width="960" height="400" rx="16" fill="#f8fafc"/>
+<rect x="30" y="50" width="300" height="300" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/><text x="180" y="88" text-anchor="middle" font-size="21" font-weight="600" fill="#0f172a">Skew brace B</text><text x="180" y="112" text-anchor="middle" font-size="14" fill="#475569">two groups on one set</text><rect x="54" y="132" width="252" height="58" rx="9" fill="#ecfdf9" stroke="#0f766e" stroke-width="1.5"/><text x="74" y="168" font-size="19" fill="#0f172a">a + b</text><text x="286" y="168" text-anchor="end" font-size="19" font-weight="600" fill="#0f766e">N</text><rect x="54" y="204" width="252" height="58" rx="9" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5"/><text x="74" y="240" font-size="19" fill="#0f172a">a ∘ b</text><text x="286" y="240" text-anchor="end" font-size="19" font-weight="600" fill="#6d28d9">G</text><rect x="54" y="278" width="252" height="50" rx="9" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4"/><text x="180" y="309" text-anchor="middle" font-size="18" fill="#334155">the same maps λₐ</text>
+<rect x="630" y="50" width="300" height="300" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/><text x="780" y="88" text-anchor="middle" font-size="21" font-weight="600" fill="#0f172a">Its dual</text><text x="780" y="112" text-anchor="middle" font-size="14" fill="#475569">on the same set</text><rect x="654" y="132" width="252" height="58" rx="9" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5"/><text x="674" y="168" font-size="19" fill="#0f172a">a ⊕ b</text><text x="886" y="168" text-anchor="end" font-size="19" font-weight="600" fill="#6d28d9">G</text><rect x="654" y="204" width="252" height="58" rx="9" fill="#ecfdf9" stroke="#0f766e" stroke-width="1.5"/><text x="674" y="240" font-size="19" fill="#0f172a">a ⊙ b</text><text x="886" y="240" text-anchor="end" font-size="19" font-weight="600" fill="#0f766e">N</text><rect x="654" y="278" width="252" height="50" rx="9" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4"/><text x="780" y="309" text-anchor="middle" font-size="18" fill="#334155">the same maps λₐ</text>
+<g fill="none" stroke-width="2.5">
+<path d="M310 161 C430 161 500 233 646 233" stroke="#0f766e"/>
+<path d="M310 233 C430 233 500 161 646 161" stroke="#6d28d9"/>
+</g>
+<path d="M639 229l9 4-9 4z" fill="#0f766e"/><path d="M639 157l9 4-9 4z" fill="#6d28d9"/>
+<text x="480" y="84" text-anchor="middle" font-size="17" font-weight="600" fill="#0f172a">Add one form ω, keep λ</text>
+<text x="480" y="112" text-anchor="middle" font-size="16" fill="#334155">a ⊕ b = a + b + ω(a, b)</text>
+<text x="480" y="136" text-anchor="middle" font-size="16" fill="#334155">a ⊙ b = a ⊕ λₐ(b)</text>
+<text x="480" y="290" text-anchor="middle" font-size="16" fill="#334155">Exactly one ω exchanges</text>
+<text x="480" y="312" text-anchor="middle" font-size="16" fill="#334155">the groups G and N</text>
+</svg>

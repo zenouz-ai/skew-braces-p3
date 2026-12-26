@@ -1,8 +1,21 @@
 # Skew braces of order p³: a formal classification and a duality
 
+[![CI](https://github.com/zenouz-ai/skew-braces-p3/actions/workflows/ci.yml/badge.svg)](https://github.com/zenouz-ai/skew-braces-p3/actions/workflows/ci.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25665168.svg)](https://doi.org/10.5281/zenodo.25665168)
+[![Lean 4.38.0-rc2](https://img.shields.io/badge/Lean-4.38.0--rc2-blue)](lean_src/lean-toolchain)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
-Lean 4 proofs, computer checks and two papers. This is an independent research project.
+> **Disclaimer.** This is a personal, non-commercial research project by Kayvan Nejabati Zenouz, maintained in a personal capacity. It is unrelated to and independent of my professional employment, and is not affiliated with any employer.
+
+**Lean 4 proofs, computer checks and two papers.** AI agents wrote the formal proofs, Lean checks them, and the author chose the questions and approved the main statements.
+
+**Read:** [the mathematics](paper/main.pdf) · [how it was done with AI agents](process/main.pdf)
+
+<p align="center">
+  <img src="docs/duality.svg" alt="A skew brace with additive group N and multiplicative group G. Adding one form ω to the addition, and keeping the maps λ, gives its dual, with additive group G and multiplicative group N." width="820">
+</p>
+
+## What is proved
 
 A skew brace is a set with two group operations linked by a weak distributive law. For a prime `p > 3` this repository proves in Lean:
 
@@ -11,6 +24,18 @@ A skew brace is a set with two group operations linked by a weak distributive la
   two groups exchanged. This explains why the tables are symmetric.
 - **A limit** (`eTilde_CpFourth_M1xCp_lt` in `OrderP4.lean`): the symmetry fails at order `p⁴`, for the groups `C_p⁴` and `M₁ × C_p`. The paper also proves that it holds for `C_{pⁿ⁻¹} ⋊ C_p` and `C_{pⁿ⁻¹} × C_p`, `3 ≤ n < p` (not in Lean).
 - **Two corrections at `p = 3`** (`PrimeThree.lean`): `e(M₁, M₁) = 318` and `e(C₃³, M₁) = 1326`. The thesis has 317 and 1300.
+
+The number of skew braces for each pair of groups, for `p > 3`. The table is symmetric, and Theorem B explains why.
+
+| | `C_{p³}` | `C_{p²} × C_p` | `M₂` | `C_p³` | `M₁` |
+|---|:-:|:-:|:-:|:-:|:-:|
+| **`C_{p³}`** | 3 | 0 | 0 | 0 | 0 |
+| **`C_{p²} × C_p`** | 0 | 9 | 4p + 1 | 0 | 0 |
+| **`M₂`** | 0 | 4p + 1 | 4p² − 3p − 1 | 0 | 0 |
+| **`C_p³`** | 0 | 0 | 0 | 5 | 2p + 1 |
+| **`M₁`** | 0 | 0 | 0 | 2p + 1 | 2p² − p + 3 |
+
+Here `C_p³` is the elementary abelian group `C_p × C_p × C_p`, and `M₁` and `M₂` are the non-abelian groups of order `p³`, of exponent `p` and `p²`.
 
 No proof uses `sorry`, and only the axioms `propext`, `Classical.choice` and `Quot.sound` are used.
 
