@@ -1,5 +1,7 @@
 # Skew braces of order p³: a formal classification and a duality
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25665168.svg)](https://doi.org/10.5281/zenodo.25665168)
+
 Lean 4 proofs, computer checks and two papers. This is an independent research project.
 
 A skew brace is a set with two group operations linked by a weak distributive law. For a prime `p > 3` this repository proves in Lean:
