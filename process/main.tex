@@ -45,7 +45,7 @@ not proofs. Our study is much smaller. It differs in one respect: the source is 
 
 \section{The task}\label{sec:task}
 Let $G$ and $N$ be groups of the same finite order. A skew brace is a set with two group operations that are linked by a weak distributive law. The task is to count, for each pair $(G,N)$ of groups of order $p^3$, the skew braces with these two groups up to isomorphism, $\et(G,N)$, and the related number $e(G,N)$ of Hopf--Galois structures.
-There are five groups of order $p^3$ for odd $p$, so there are two tables with $25$ entries each, of which nine are not zero. Behind each entry is a classification of certain subgroups, which depends on up to five parameters modulo $p$. A typical value is $\et(M_2,M_2)=4p^2-3p-1$.
+There are five groups of order $p^3$ for odd $p$, so there are two tables with $25$ entries each, of which nine are not zero if $p>3$. Behind each entry is a classification of certain subgroups, which depends on up to five parameters modulo $p$. A typical value is $\et(M_2,M_2)=4p^2-3p-1$.
 
 The result must hold for every prime $p>3$. A computer enumeration can check it for $p=5$, but cannot prove it. For $p=2$ and $p=3$ the thesis has separate tables.
 
@@ -191,7 +191,7 @@ The final formal proofs were checked by Lean, but not every line was read by a p
 Both papers are preprints. They have not been peer reviewed, and the author is still reviewing them. A formal proof shows that a statement is true, but a reader also wants to know why, and some arguments may still need a better explanation. \cite{NZ26} lists which statements are proved in Lean and which on paper only.
 Since the Lean files are public, another mathematician can run them, and can use an AI system to go through any step that is not clear. We see this as a new way to read a proof, but not as a substitute for a referee.
 
-We measured time only partly. The planning, review and merging were timed for one column, and the author's own hours were not recorded.
+We measured time only partly. For one column we know the total time from the first run to the last, but planning, review and merging were not timed separately, and the author's own hours were not recorded.
 
 \section{Conclusion}
 A doctoral thesis of 2018 could be formalised in six days in 2026, by its author and commercially available agents. The certificate is useful: it settles which entries of the tables are right. But the more interesting result is mathematical. The attempt to formalise a long proof showed how to make it short, and the short proof showed why the

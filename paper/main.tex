@@ -1536,7 +1536,7 @@ Hence $\mathfrak h$ contains exactly one element for each $v\in V$, and $L_v$ de
 A bilinear product with the first property is called a \emph{pre-Lie} product. Conversely, a product with \eqref{eq:prelie} gives a Lie algebra of nilpotent matrices. By Engel's theorem it is conjugate to an algebra of strictly triangular matrices, so its exponentials form a group $H$ of order $p^n$. The exponential of the element for $v$ sends $0$ to
 $\bigl(1+\frac1{2!}L_v+\dots+\frac1{n!}L_v^{n-1}\bigr)(v)$. The matrix in brackets is invertible, so this is $0$ only for $v=0$, and $H$ is regular.
 
-In this way the skew braces with additive group $V$ correspond to the products \eqref{eq:prelie}, isomorphic skew braces to isomorphic products, and those with $\circ$ commutative to the products that are commutative, and then also associative. See
+In this way the skew braces with additive group $V$ correspond to the products \eqref{eq:prelie}, isomorphic skew braces to isomorphic products, and those with $\circ$ commutative to the products that are commutative, and then also associative. For the second statement, note that conjugation by a linear map $g$ sends the logarithm with entries $L_v$ and $v$ to the one with entries $gL_vg^{-1}$ and $gv$. See
 \cite{Smo22} for the general theory of this correspondence, and \cite{CDS06} for the commutative case. The conditions \eqref{eq:prelie} are polynomial equations in the $n^3$ coefficients of the product. For $L_v^n=0$ this uses that its entries are polynomials of degree $n<p$ in the coordinates of $v$, so they vanish for all $v$ only if their coefficients vanish. So for each $n$ there is one algebraic set $\mathcal X_n$, defined by equations with integer coefficients, and for every $p>n$ the total number of regular subgroups of $\Hol(\F^n)$ is its number of points over $\F$. For $n=2$ and $n=3$
 this number is
 \[
@@ -1544,14 +1544,14 @@ this number is
 \]
 by Example~\ref{ex:p2} and Proposition~\ref{prop:elemeprime}.
 
-What does this give? It shows that one system of equations describes all primes $p>n$, although this alone does not imply that the number of points is a polynomial in $p$. It also separates two kinds of parameters in Tables~\ref{tab:orbits} and~\ref{tab:elemorbits}. A parameter $w\in\F$ describes a family of orbits of dimension $1$; this is why the numbers of orbits grow with $p$. A representative $\varepsilon\in\{1,\nu\}$ describes two orbits that become one over a larger field, in which $\nu$ is a square. But the geometry does not replace the calculation of the points and of the orbits. It also does not make the symmetry obvious, since the sets that belong to $e'(P,A)$ and $e'(A,P)$ have different dimensions: $7$ and $4$ for $A=C_p^3$, and $4$ and $3$ for $A=\Cpp$. Proposition~\ref{prop:fibre} describes how they are related: over $\F$, the first is a disjoint union of sets with as many points as the second, one for each element of $\Omega$.
+What does this give? It shows that one system of equations describes all primes $p>n$, although this alone does not imply that the number of points is a polynomial in $p$. It also separates two kinds of parameters in Tables~\ref{tab:orbits} and~\ref{tab:elemorbits}. A parameter $w\in\F$ describes a family of orbits of dimension $1$; this is why the numbers of orbits grow with $p$. A representative $\varepsilon\in\{1,\nu\}$ describes two orbits that become one over a larger field, in which $\nu$ is a square. But the geometry does not replace the calculation of the points and of the orbits. It also does not make the symmetry obvious, since the two sets have very different sizes: $e'(P,A)$ and $e'(A,P)$ are polynomials in $p$ of degrees $7$ and $4$ for $A=C_p^3$, and of degrees $4$ and $3$ for $A=\Cpp$. Proposition~\ref{prop:fibre} describes how they are related: over $\F$, the first is a disjoint union of sets with as many points as the second, one for each element of $\Omega$.
 
 \subsection{Bilinear forms}
 Let $V=\F^n$ with $p$ odd, and let $L$ be a subspace of $V$. For a bilinear map $D:V/L\times V/L\to L$ put
 \begin{equation}\label{eq:bilinear}
 u\circ v=u+v+D(u,v),\qquad\text{so that }\lambda_u(v)=v+D(u,v).
 \end{equation}
-This is a skew brace for every $D$, because $\lambda_{u\circ v}=\lambda_u\lambda_v$. These are the skew braces with $L\le\Ann(B)$ in which the $\lambda_u$ are the identity on $V/L$. We can write $D=S+\Lambda$, where $S$ is symmetric and $\Lambda$ is alternating. The commutator of $\circ$ is $2\Lambda$. By Proposition~\ref{prop:dual}, the form of the duality is $-\Lambda$, and
+This is a skew brace for every $D$, because $\lambda_{u\circ v}=\lambda_u\lambda_v$. These are the skew braces with $L\le\Ann(B)$ in which the $\lambda_u$ are the identity on $V/L$. Indeed, in such a skew brace $D(u,v)=\lambda_u(v)-v$ lies in $L$, is additive in $v$, and depends only on $v$ modulo $L$. As $u\circ v$ and $u+v$ differ by an element of $L\le\Ann(B)$, we have $\lambda_{u+v}=\lambda_{u\circ v}=\lambda_u\lambda_v$, so $D$ is additive in $u$ as well. We can write $D=S+\Lambda$, where $S$ is symmetric and $\Lambda$ is alternating. The commutator of $\circ$ is $2\Lambda$. By Proposition~\ref{prop:dual}, the form of the duality is $-\Lambda$, and
 \[
 u\oplus v=u+v-\Lambda(u,v),\qquad u\odot v=u+v+S(u,v).
 \]
@@ -1684,10 +1684,10 @@ member of family (II).
 \subsection*{Status of this paper}\label{sec:status}
 This paper is a preprint. It has not been peer reviewed, and its author is still reviewing it. As with other work done in this new way, some arguments may need to be explained better: Lean shows that a statement is true, but it does not show a reader why. The reader can rely on the following.
 \begin{enumerate}
-\item \emph{Proved in Lean:} Theorems \ref{thm:main} and \ref{thm:duality}, and every statement that is marked with the name of a Lean theorem. For these, what remains to be judged is whether the formal statement says what is meant.
-\item \emph{Proved on paper only:} Proposition~\ref{prop:orders} if $(B,+)$ is not abelian, Lemma~\ref{lem:biskew}, Propositions~\ref{prop:fibre} and~\ref{prop:cyclic}, Section~\ref{sec:geometry}, and the remarks and examples listed above. These arguments need the most care from a reader. Theorems \ref{thm:main} and \ref{thm:duality} do not depend on them in Lean.
-\item \emph{Computed only:} the numbers for $p=5$ at order $p^4$, and the values for $p\le3$ that are not in Proposition~\ref{prop:three}.
-\item \emph{Quoted from the literature:} Theorem~\ref{thm:byott}, which relates regular subgroups to field extensions.
+\item \emph{Proved in Lean:} Theorems \ref{thm:main} and \ref{thm:duality}, and every statement that is marked with the name of a Lean theorem, with the differences described above. For these, what remains to be judged is whether the formal statement says what is meant.
+\item \emph{Proved on paper only:} Proposition~\ref{prop:orders} if $(B,+)$ is not abelian, Lemma~\ref{lem:biskew}, Propositions~\ref{prop:fibre} and~\ref{prop:cyclic}, Section~\ref{sec:geometry}, the lists of representatives in Tables~\ref{tab:orbits} and~\ref{tab:elemorbits} (Lean proves their numbers), the two values $48$ and $96$ after Proposition~\ref{prop:three}, and the remarks and examples listed above. These arguments need the most care from a reader. Theorems \ref{thm:main} and \ref{thm:duality} do not depend on them in Lean.
+\item \emph{Computed only:} the numbers for $p=5$ at order $p^4$, and the values for $p\le3$ that are not in Section~\ref{sec:small}. The latter are also in \cite{NZ18}.
+\item \emph{Quoted from the literature:} Theorem~\ref{thm:byott}, which relates regular subgroups to field extensions, and the standard theorems that the paper proofs name, such as those of Hall, Lazard and Engel.
 \end{enumerate}
 The Lean files are public, so every formal proof can be run and studied step by step, also with the help of an AI system. Corrections, questions and simpler proofs are welcome at the address above.
 
