@@ -37,7 +37,7 @@ The answer to the first question is yes, with the limits in Section~\ref{sec:lim
 
 \subsection*{Related work}
 In the last months of 2026, AI systems found proofs of famous open problems, and Lean was used to check them. A proof of the Riemann hypothesis was released as a Lean library of $17$ million lines, and certified by the Lean and Mathlib communities \cite{LeanRH}. A proof of the main part of the conjecture of Birch and Swinnerton-Dyer was announced with $2.1$ million lines of Lean, which were checked independently \cite{QuantaBSD}. Lean proofs of the $abc$ conjecture and of Beal's conjecture were also released and checked \cite{SutherlandABC,SutherlandBeal}.
-Experts are still working to understand these proofs. Our question is different: can a formal proof help an author to find a shorter argument that people can read?
+Experts are still working to understand these proofs. We return to this in Section~\ref{sec:why}. Our question is different: can a formal proof help an author to find a shorter argument that people can read?
 
 Large systems of agents have formalised a graduate textbook \cite{Textbook} and a library of 26 textbooks \cite{Atlas}. LeanFlow \cite{LeanFlow} and LeanMarathon \cite{Marathon} formalise research papers, and study which parts of the workflow matter.
 Numina Fuse \cite{Fuse} is built around human supervision, because a file can compile without saying what was meant. Ilin and Nugent \cite{Sorries} let experts review a formalisation without gaps, and found that the weak points were definitions and design,
@@ -72,7 +72,7 @@ Lean checks that a proof proves its statement. It cannot check that the statemen
 \section{What was obtained}\label{sec:results}
 
 \subsection{The formal proof}
-The work began with computer checks on 21 December 2026, and the last main theorem was merged on 26 December. The project has 48 modules and about 13\,000 lines of Lean, with Mathlib \cite{Mathlib} as the only dependency. All nine non-zero entries and all zeros of both tables are
+The work began with computer checks on 21 December 2026, and the last main theorem was merged on 26 December. The project has 48 modules and about 13\,000 lines of Lean, with Mathlib \cite{Mathlib} as the only dependency. With small additions after that date, version 1.2.0 has 49 modules and about 13\,400 lines. All nine non-zero entries and all zeros of both tables are
 proved for $p>3$, and stated as one theorem. No gaps are left, and only the three standard axioms of Lean are used.
 
 \subsection{Corrections}
@@ -169,6 +169,48 @@ Other failures were more useful.
 \item \emph{Agents repeat each other.} Agents that work apart prove the same small lemmas. These have to be found and shared at each merge.
 \end{itemize}
 
+\section{Proved, but why?}\label{sec:why}
+A proof can settle that a statement is true and leave open why it is true. This difference is old. Thurston \cite{Thurston} wrote that the unease about the computer proof of the four-colour theorem had little to do with doubt, and came from the wish to understand. Tymoczko \cite{Tymoczko} asked whether an argument that nobody can survey is a proof in the usual sense. AI makes the question more urgent, because correct proofs can now appear much faster than people can read them. We first describe what happened in our own project, and then say what we think it suggests.
+
+\subsection{What happened to us}
+The author had proved most of the classification in the thesis, by lists of generators and upper triangular matrices. The new proof is shorter, and Lean accepts it. Still, the author could not see from the new text why some of its steps were there.
+The automorphisms were familiar. But a triple of parameters looked like a new object, and it was not clear what a statement such as ``$P$ acts trivially on $Z$'' was for. The proof of the main list did not explain anything to the author.
+Lean cannot report such a problem, because there was no error.
+
+What helped was a translation. The author asked for a second version with the notation and the way of thinking of the thesis. In that version the triple is a product of three familiar matrices. The step about $Z$ says that one element commutes with everything, so that one can first calculate modulo this element. And the theorem that explains the symmetry of the table can be said in one sentence: keep the automorphisms, and replace the generators of one group by those of the other.
+This version did explain the theorem to the author. It is in the folder \texttt{thesis\_style} of the public repository, and can be read side by side with \cite{NZ26}.
+
+The translation also gave something back. One count in \cite{NZ26} needs an extra construction to treat a special case. With generators the special case disappears. So a proof that one reader finds clear can hide a simplification that another language shows.
+
+We conclude that an explanation is always an explanation \emph{for somebody}. This agrees with Avigad \cite{Avigad}, who describes understanding as a collection of abilities. A formal proof has no reader in mind. The person who knows what the reader does not see is the reader.
+
+\subsection{Three situations that look the same}
+Suppose that we have a correct proof and no understanding. There are at least three possible reasons.
+
+\emph{(1) There is no short reason.} Some true statements hold only because many separate cases happen to work out. Lange \cite{Lange} studies such \emph{mathematical coincidences}: facts that are true together, but have no common explanation. Logic shows that long proofs cannot be avoided in general. In a consistent formal system that contains arithmetic, there is no computable bound for the length of the shortest proof of a theorem in terms of the length of its statement. Otherwise one could decide what is provable, by trying all proofs up to the bound. Chaitin \cite{Chaitin} goes further, and describes facts that are, in his words, ``true for no reason''. But these results do not say whether a \emph{natural} question can be of this kind. A candidate is the problem of the Boolean Pythagorean triples. Its computer proof has almost $200$ terabytes, and its authors ask whether a proof for people exists, or whether the large case distinction is the best possible \cite{Heule}.
+
+\emph{(2) There is a reason, and we have not found it.} The first coefficient that matters in the $j$-function is $196884$, and the smallest interesting representation of the Monster group has dimension $196883$. This looked like an accident. It became a conjecture of Conway and Norton \cite{ConwayNorton} and a theorem of Borcherds \cite{Borcherds}. Our table is a small example. Its symmetry was observed in the thesis in 2018, and could have been an accident of counting. For $p>3$ we now know a reason. For $p=3$ the numbers are symmetric too, but our theorem does not explain this. We do not know whether there is a reason.
+
+\emph{(3) There is a reason, and no person can grasp it.} We cannot exclude this. Chiang's short story \cite{Chiang} describes a future in which people only interpret the science of greater minds. But there are arguments against giving up early. People do not hold long proofs in their heads. They invent concepts that make them shorter, and write down the rest. And some knowledge of machines can be taught: four leading chess grandmasters solved more positions of a certain kind after they had studied examples that were chosen from the inner workings of the program AlphaZero \cite{Schut}. This was a small study, and chess is not mathematics.
+
+From outside we usually cannot tell these situations apart. That no explanation has been found does not show that there is none. In particular, a long and ugly first proof says little about the theorem. It may only say something about the search that found it.
+
+\subsection{A famous test case}
+One can ask what would happen if a problem that had been open for centuries were solved by a machine, by a proof that nobody understands. In November 2026 something close to this happened. The first formal proof of the Riemann hypothesis had about $17.4$ million lines, and came with a short note and no written proof \cite{LeanRH,Banks}. Within days it was rewritten in a much shorter form; the edition that Banks describes has about $479\,000$ lines. By 5 December there were written proofs of several hundred pages, and an account of $39$ pages that asks how the argument is organised and why the exponent is $\frac12$ \cite{Banks}. Askianakis \cite{Askianakis} compared $58$ selected steps with older literature, and found a known technique in each of them.
+
+So far this looks like the second situation and not like the first. The proof was unreadable when it appeared, but it has ideas, and they are being found. Two points call for caution. It is too early to say how well the proof is understood. And the explaining is also done with AI: Banks states that a language model read the source and drafted most of the text, and that parts of the argument go beyond his own background. The next question may therefore be who understands the explanation.
+
+\subsection{What this means for the work}
+A formal proof separates two things that used to come together. We trusted a proof partly because somebody had understood it. Now we can have the trust without the understanding. This is a gain, because nobody has to look for a counterexample any more, and because a verified proof can be simplified without fear of breaking it. But for an important problem the theorem is often not the main prize. The mathematics that is built on the way matters at least as much. If a proof brings no such mathematics, then ``is it true?'' has been answered, and ``why is it true?'' becomes the open problem.
+
+For our own work we take three practical rules from this.
+\begin{enumerate}[leftmargin=2em]
+\item Treat ``proved'' and ``explained'' as two different states of a theorem, and record both.
+\item Ask for the same proof in the language of a particular reader. This can also improve the proof.
+\item When numbers agree and nobody knows why, write this down as a question, also after the numbers have been proved.
+\end{enumerate}
+This section rests on one project and one reader. The remarks on the three situations are opinions, not results. We should also say that the first proof of the Riemann hypothesis was made with Claude, and that Claude was the coordinator of our project and helped to draft this section.
+
 \section{What we would do again}\label{sec:lessons}
 \begin{enumerate}[leftmargin=2em]
 \item \emph{Enumerate first.} The errors in the results were found by a finite computation in two days, before any formal proof.
@@ -188,7 +230,7 @@ This is one project, on a subject that suits the method: finite groups, explicit
 Some things are not formal. The theorems of Greither--Pareigis and Byott, which relate the counted objects to field extensions, are not proved in Lean: the formula that follows from them is used as the definition. For $p=2$ and $p=3$ only the two corrected values are proved. The statement on equal orders for non-abelian additive groups, the section on geometry, and several smaller statements have proofs on paper only; \cite{NZ26} gives the complete list. The symmetry formulas are proved in Lean from the values in the tables, and on paper from the new theorem. The definitions were approved by the author and compared with the thesis by agents. No independent expert in Lean has reviewed them.
 The final formal proofs were checked by Lean, but not every line was read by a person. A last pass shortened the longest file from 1\,047 to 252 lines, because its main argument became a general one that other files use too. Other files can probably be shortened as well.
 
-Both papers are preprints. They have not been peer reviewed, and the author is still reviewing them. A formal proof shows that a statement is true, but a reader also wants to know why, and some arguments may still need a better explanation. \cite{NZ26} lists which statements are proved in Lean and which on paper only.
+Both papers are preprints and have not been peer reviewed. \cite{NZ26} lists which statements are proved in Lean and which on paper only.
 Since the Lean files are public, another mathematician can run them, and can use an AI system to go through any step that is not clear. We see this as a new way to read a proof, but not as a substitute for a referee.
 
 We measured time only partly. For one column we know the total time from the first run to the last, but planning, review and merging were not timed separately, and the author's own hours were not recorded.

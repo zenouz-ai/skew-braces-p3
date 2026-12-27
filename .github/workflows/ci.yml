@@ -14,6 +14,6 @@ jobs:
         with:
           lake-package-directory: lean_src
       - name: Every theorem named in the paper is proved, with standard axioms only
-        run: python3 scripts/check_paper.py
+        run: python3 scripts/check_paper.py && python3 scripts/check_paper.py thesis_style/main.tex
       - name: Examples in the paper
         run: python3 scripts/check_examples.py && python3 scripts/check_geometry.py

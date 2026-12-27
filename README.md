@@ -13,7 +13,7 @@
   <img src="docs/poster.png" alt="Skew braces of order p³: the symmetric table of results beside the Heisenberg group with 125 elements and its mirror image in a bronze gear ring" width="100%">
 </p>
 
-**Read:** [the mathematics](paper/main.pdf) · [how it was done with AI agents](process/main.pdf)
+**Read:** [the mathematics](paper/main.pdf) · [how it was done with AI agents](process/main.pdf) · [the same results in the style of the thesis](thesis_style/main.pdf)
 
 <p align="center">
   <img src="docs/duality.svg" alt="A skew brace with additive group N and multiplicative group G. Adding one form ω to the addition, and keeping the maps λ, gives its dual, with additive group G and multiplicative group N." width="820">
@@ -49,7 +49,7 @@ No proof uses `sorry`, and only the axioms `propext`, `Classical.choice` and `Qu
 
 ## Status
 
-The two papers are preprints. They have not been peer reviewed, and the author is still reviewing them. Lean shows that the formal statements are true, but not why, so some arguments may still need a better explanation.
+The two papers are preprints and have not been peer reviewed. The third text, in the style of the thesis, was written by an AI system for reading side by side, and has not been reviewed.
 The statements proved on paper only are listed under "Status of this paper" in Section 11 of the first paper, and need the most care. To study a proof, open the Lean theorem named in the paper and follow it step by step, also with the help of an AI system.
 Questions, corrections and simpler proofs are welcome as [issues](https://github.com/zenouz-ai/skew-braces-p3/issues).
 
@@ -59,6 +59,7 @@ Questions, corrections and simpler proofs are welcome as [issues](https://github
 |---|---|
 | `paper/` | *Skew braces of order p³: a uniform classification, a duality, and a formal proof* |
 | `process/` | *From a thesis to Lean and back*, on how this was done with AI agents, and the log of all agent runs (`runs.csv`) |
+| `thesis_style/` | the results of the first paper, proved again with the generators and matrices of the thesis |
 | `lean_src/` | the Lean project |
 | `gap/`, `data/` | enumeration of all cases of order 8, 27 and 125; `gap/order_p4/` counts the pairs of groups of order 5⁴ |
 | `corrections/` | errors found in the thesis and later slides. "Thesis line" means a line of its LaTeX source |

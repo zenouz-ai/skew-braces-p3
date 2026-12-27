@@ -4,13 +4,13 @@
 \\lean{A,B}: every name must exist and use only the standard axioms.
 \\leandraft{A,B}: every name must exist and still depend on `sorry`.
 Every numbered statement must have \\lean, \\leandraft or \\notlean (not in Lean, with the reason).
-Run after `lake build`. With --pdf, also compile the paper.
+Run after `lake build`. A path ending in .tex checks that paper instead. With --pdf, also compile the paper.
 """
 import re, subprocess, sys
 from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
-tex = re.sub(r"(?<!\\)%.*", "", (root / "paper/main.tex").read_text())
+tex = re.sub(r"(?<!\\)%.*", "", (Path(next((a for a in sys.argv[1:] if a.endswith(".tex")), root / "paper/main.tex"))).read_text())
 body = tex.split(r"\begin{document}", 1)[1]
 
 

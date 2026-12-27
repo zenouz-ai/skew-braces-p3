@@ -42,7 +42,7 @@ private theorem isMaxCyclic_circ {N : Type*} [Group N] {S : SkewBrace N} {x : N}
     (orderOf_circElem Fact.out hk h.card S u).symm
 
 private theorem odd_card (h : IsMaxCyclic p k x) : Odd (Nat.card B) :=
-  h.card ▸ ((Fact.out : p.Prime).odd_of_ne_two (by have := h.two_le; have := h.lt; omega)).pow
+  h.card ▸ ((Fact.out : p.Prime).odd_of_ne_two h.two_lt.ne').pow
 
 /-- The dual if `⊕` is not abelian: the form is `-½c`. -/
 private theorem exists_isDual_of_circ_comm (h : IsMaxCyclic p k x) (hS : ∀ a b : CircElem S, a * b = b * a) :
@@ -145,7 +145,7 @@ private theorem isMaxCyclic_circ_twist (hk3 : 3 ≤ k) {ω : TwistForm S}
       rw [CircElem.ext_iff, Twist.ext_iff, circ_pow_twist h hk hT hZ a hm, CircElem.ext_iff,
         show (1 : CircElem S).val = 1 from S.circOne_eq_one]; rfl
   obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
-  refine ⟨hcard, orderOf_eq_prime_pow (fun h1 => ?_) ((key x (by omega)).mpr (hC.pow_eq_one _)), fun hc => ?_, h.two_le, h.lt⟩
+  refine ⟨hcard, orderOf_eq_prime_pow (fun h1 => ?_) ((key x (by omega)).mpr (hC.pow_eq_one _)), fun hc => ?_, h.two_le, h.two_lt⟩
   · have h2 := orderOf_dvd_of_pow_eq_one ((key x (by omega)).mp h1)
     rw [hC.order] at h2
     exact absurd ((Nat.pow_dvd_pow_iff_le_right hp.one_lt).mp h2) (by omega)

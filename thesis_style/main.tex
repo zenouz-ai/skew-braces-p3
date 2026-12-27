@@ -1,0 +1,1286 @@
+% Companion to ../paper/main.tex, written with the methods and the notation of the thesis.
+% Build with ./build.sh. Check the formulas with python3 check.py 5.
+% Every numbered statement needs \lean or \notlean:  scripts/check_paper.py with the path of this file
+\documentclass[11pt]{amsart}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,enumitem,xcolor}
+\usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
+\emergencystretch=4em
+\allowdisplaybreaks
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\,}
+\newcommand{\lean}[1]{{\footnotesize\color{green!35!black}\ [Lean: \nolinkurl{#1}]}}
+\newcommand{\notlean}[1]{{\footnotesize\color{orange!75!black}\ [Not in Lean: #1]}}
+
+% A box that compares with the other paper
+\newenvironment{compare}{\par\medskip\noindent\begin{minipage}{\linewidth}\color{blue!45!black}\hrule height .6pt\smallskip\small\noindent\textbf{Side by side.}\ }{\par\smallskip\hrule height .6pt\end{minipage}\par\medskip}
+% Numbers of statements in the other paper
+\makeatletter
+\input{mainrefs}
+\newcommand{\MP}[1]{\@ifundefined{mp@#1}{\errmessage{Unknown label #1}}{\@nameuse{mp@#1}}}
+\makeatother
+
+\newcommand{\F}{\mathbb F_p}
+\newcommand{\Z}{\mathbb Z}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Hol}{Hol}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SL}{SL}
+\newcommand{\et}{\widetilde e}
+\newcommand{\Th}{\varTheta}
+\newcommand{\gen}[1]{\left\langle #1\right\rangle}
+\newcommand{\Cpp}{C_{p^2}\times C_p}
+\newcommand{\sm}[1]{\begin{psmallmatrix}#1\end{psmallmatrix}}
+
+\title[Skew braces of order $p^3$ by generators and matrices]{Skew braces of order $p^3$ by generators and matrices:\\ a companion for reading side by side}
+\author[Companion in the style of the thesis]{Written by an AI system (Claude) in the style of the thesis of Kayvan Nejabati Zenouz}
+\date{December 2026. Not yet reviewed by the author of the thesis.}
+
+\begin{document}
+\begin{abstract}
+The paper \emph{Skew braces of order $p^3$: a uniform classification, a duality, and a formal proof} (``the first paper'') gives short proofs that were found with AI systems. Its main results were first obtained in the author's thesis, by a different way of working: with generators of regular subgroups, explicit matrices, and cases according to the size of the image in the automorphism group.
+
+Here we prove the same results again in the language of the thesis. Where the thesis has a proof, we follow its organisation and shorten it. Where the thesis has no proof, as for the symmetry of the tables, we give one with the same tools. This leads to a simple description of the duality: if a regular subgroup is written as $\langle e_1X,e_2Y\rangle$ with automorphisms $X$ and $Y$, then its dual is $\langle\sigma X,\tau Y\rangle$, where $\sigma,\tau$ are the generators of the non-abelian group. After each result we compare the two proofs. At the end we collect what this says about possible generalisations.
+\end{abstract}
+\maketitle
+\tableofcontents
+
+\section{Introduction}
+
+\subsection{Purpose}
+There are now two ways to classify the skew braces of order $p^3$ for a prime $p>3$. The thesis \cite{NZ18} lists regular subgroups by generators, such as
+\[
+\gen{e_2,\ e_1\alpha_2^{s}\alpha_3}\qquad\text{or}\qquad \gen{\tau^{-2}\alpha_1,\ \rho^s\tau\alpha_2,\ \sigma^2\tau^{t}\alpha_3},
+\]
+and works through the possible sizes of the image in the automorphism group. The first paper describes all regular subgroups at once by functions $\lambda(x,y)=(A,B,C)$ with five parameters. The second way is shorter, and it was easier to formalise. But for somebody who thinks in generators and matrices it is harder to see why the arguments work.
+
+This paper is written to be read next to the first one. It has the same sections in the same order up to Section~\ref{sec:sym}, and it proves the same theorems, but with the notation and the arguments of the thesis. We distinguish three kinds of proofs.
+\begin{itemize}
+\item \emph{Thesis:} the proof follows the thesis, usually shortened. We name the lemma.
+\item \emph{Reconstructed:} the statement is not in the thesis. The proof uses only the tools of the thesis, and is our suggestion of how it could have been approached there.
+\item \emph{Shortened:} the result is in the thesis, but the proof was changed because the tools of the thesis give a shorter one.
+\end{itemize}
+The reconstructed proofs were written by an AI system and not by the author of the thesis. They should be read as a proposal.
+
+The blue boxes compare a statement with its counterpart in the first paper. References such as ``Theorem~\MP{thm:family} of the first paper'' use the numbers there. References such as ``Lemma 4.2.2 of the thesis'' use the numbers of \cite{NZ18}.
+
+Every numbered statement has a label. A green label gives the Lean theorems which contain the statement; they are the ones of the first paper, and they may be formulated with parameters instead of generators. An orange label says that a statement is not formalised, and why.
+
+\subsection{Notation}\label{sec:notation}
+We follow the thesis. Let $N$ be a group and $\Hol(N)=N\rtimes\Aut(N)$. We write $v\alpha$ for the element with $v\in N$ and $\alpha\in\Aut(N)$, and we identify $v$ with $v\cdot 1$ and $\alpha$ with $1\cdot\alpha$. Automorphisms act on the left, so
+\begin{equation}\label{eq:holmul}
+(u\alpha)(v\beta)=\bigl(u\,\alpha(v)\bigr)\,\alpha\beta ,\qquad \alpha v\alpha^{-1}=\alpha(v).
+\end{equation}
+The element $v\alpha$ acts on $N$ by $x\mapsto v\,\alpha(x)$. In particular it moves the identity element to $v$, and we call $v\alpha$ an element \emph{over} $v$. The projection
+\[
+\Th:\Hol(N)\to\Aut(N),\qquad v\alpha\mapsto\alpha,
+\]
+is a homomorphism with kernel $N$. A subgroup $G\le\Hol(N)$ is \emph{regular} if it contains exactly one element over each $v\in N$. A regular subgroup $G$ is the same as a skew brace with additive group $N$ and multiplicative group isomorphic to $G$; two of them give isomorphic skew braces exactly when they are conjugate by an element of $\Aut(N)$. As in the first paper we use
+\begin{itemize}
+\item $e'(G,N)$ for the number of regular subgroups of $\Hol(N)$ isomorphic to $G$,
+\item $\et(G,N)$ for the number of their classes under $\Aut(N)$, that is, of $G$-skew braces of type $N$,
+\item $e(G,N)=\dfrac{|\Aut G|}{|\Aut N|}\,e'(G,N)$ for the number of Hopf--Galois structures (Byott \cite{Byo96}).
+\end{itemize}
+We write $e'(G,N,m)$ and $\et(G,N,m)$ if we count only the $G$ with $|\Th(G)|=m$. As $\ker\Th=N$, we have $|\Th(G)|\cdot|G\cap N|=|G|$.
+
+\subsection{Dictionary}\label{sec:dictionary}
+These are the points where the two papers look different, although they say the same.
+
+\medskip
+\noindent\emph{What is the triple $(A,B,C)$?} It is the automorphism $\alpha_1^A\alpha_2^B\alpha_3^C$. The first paper writes only the exponents. For $N=C_p^3$ it is the upper triangular matrix
+\[
+(A,B,C)=A_1^{A}A_2^{B}A_3^{C}=\begin{pmatrix}1&C&A\\0&1&B\\0&0&1\end{pmatrix}.
+\]
+The product rule $(A,B,C)(A',B',C')=(A+A'+CB',B+B',C+C')$ is the multiplication of these matrices. In the thesis the same rule is the relation $\alpha_3\alpha_2=\alpha_1\alpha_2\alpha_3$: if we move $\alpha_3^{C}$ past $\alpha_2^{B'}$, we collect $\alpha_1^{CB'}$.
+
+\medskip
+\noindent\emph{What is $\lambda_u$?} It is $\Th$ of the element over $u$. So $G=\{u\lambda_u\}$, and to know the function $\lambda$ is to know the subgroup $G$.
+
+\medskip
+\noindent\emph{What are the parameters $(a,b,c,s,t)$?} They are the exponents in two generators:
+\begin{equation}\label{eq:XY}
+G=\gen{e_1X,\ e_2Y},\qquad X=\alpha_1^a\alpha_2^b\alpha_3^c,\quad Y=\alpha_1^s\alpha_3^t,\quad bt=0 .
+\end{equation}
+
+\medskip
+\noindent\emph{What does ``$P$ acts trivially on $Z$'' mean, and why is it important?} For $N=\Cpp$ the group $Z$ is $\gen{pe_1}$, and the statement is that $\alpha_i(pe_1)=pe_1$ for $i=1,2,3$. By \eqref{eq:holmul} this says that $pe_1$ commutes with every element $v\alpha$ that we consider. So $pe_1$ is central, and we can calculate ``modulo $pe_1$'' first. In the thesis this is the step where a product such as $(v\alpha)^r$ is replaced by a simpler element of the same coset of $\gen{pe_1}$.
+
+\medskip
+\noindent\emph{What does Lemma~\MP{lem:powers} of the first paper say?} It is formula (4.6) of the thesis: $(v\alpha_1^{a_1}\alpha_2^{a_2}\alpha_3^{a_3})^p=pv$. We use it for one purpose. A regular subgroup $G$ contains an element $e_1X$ over $e_1$. Its $p$-th power is $pe_1$. So $pe_1\in G$ for \emph{every} regular subgroup $G$. In the thesis one adds $\gen{pe_1}$ to the generators in each case; the lemma says that this is not a case but always true.
+
+\medskip
+\noindent\emph{Why is there a term $\frac{x(x-1)}2$?} It does not appear in the generators \eqref{eq:XY}. It appears when we write the element over $xe_1+ye_2$ explicitly, because $(e_1X)^x$ does not lie over $xe_1$, but over $xe_1+b\frac{x(x-1)}2e_2$, up to multiples of $pe_1$. With generators we do not need it.
+
+\medskip
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+Here and in the thesis & First paper & Statement\\
+\midrule
+$v\alpha$ & $[v,\alpha]$ & element of the holomorph\\
+$\Th(G)$ & $\{\lambda_u\}$ & image in $\Aut(N)$\\
+$G\cap N$ & $T$, or $\{u:\lambda_u=1\}$ & translations in $G$\\
+$\alpha_1^A\alpha_2^B\alpha_3^C$ & $(A,B,C)$ & element of the Sylow subgroup $P$\\
+$pe_1$, or $e_1$ for $C_p^3$ & $z_0$, $\rho$ & generator of $Z$\\
+$e_1,e_2,e_3$ of $C_p^3$ & $\rho,\tau,\sigma$ & basis; $ze_1+ye_2+xe_3=(z;x,y)$\\
+$\gen{e_1X,e_2Y}$ & $H(a,b,c,s,t)$ & regular subgroup\\
+\bottomrule
+\end{tabular}
+\end{center}
+Note the order of the basis for $C_p^3$: the coordinate $x$ of the first paper belongs to $e_3$. With this order the matrices are upper triangular, as in the thesis.
+
+\subsection{The results}
+Let $p>3$. The five groups of order $p^3$ are
+\begin{align*}
+&C_{p^3},\qquad \Cpp,\qquad C_p^3,\\
+&M_1=\gen{\rho,\sigma,\tau\mid\rho^p=\sigma^p=\tau^p=1,\ \rho\text{ central},\ \tau\sigma=\rho\sigma\tau},\\
+&M_2=\gen{\sigma,\tau\mid\sigma^{p^2}=\tau^p=1,\ \tau\sigma=\sigma^{p+1}\tau}.
+\end{align*}
+For $M_2$ we also write $\rho=\sigma^p$, so that $\tau\sigma=\rho\sigma\tau$ in both cases. The orders of the automorphism groups are (Lemmas 3.1.1, 3.2.1, 3.3.1, 3.4.1 and 3.5.1 of the thesis)
+\begin{gather*}
+|\Aut C_{p^3}|=(p-1)p^2,\quad|\Aut(\Cpp)|=(p-1)^2p^3,\quad|\Aut M_2|=(p-1)p^3,\\
+|\Aut C_p^3|=(p^3-1)(p^3-p)(p^3-p^2),\quad|\Aut M_1|=(p^2-1)(p-1)p^3 .
+\end{gather*}
+The numbers of skew braces and Hopf--Galois structures are in Table~\ref{tab:sum}.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{llllll}
+\toprule
+$\et(G,N)$ & $N=C_{p^3}$ & $\Cpp$ & $M_2$ & $C_p^3$ & $M_1$\\
+\midrule
+$G=C_{p^3}$ & $3$\\
+$\Cpp$ & & $9$ & $4p+1$\\
+$M_2$ & & $4p+1$ & $(p-1)(4p+1)$\\
+$C_p^3$ & & & & $5$ & $2p+1$\\
+$M_1$ & & & & $2p+1$ & $(p-1)(2p+1)+4$\\
+\bottomrule
+\end{tabular}
+
+\bigskip
+\begin{tabular}{llllll}
+\toprule
+$e'(G,N)/p^2$ & $N=C_{p^3}$ & $\Cpp$ & $M_2$ & $C_p^3$ & $M_1$\\
+\midrule
+$G=C_{p^3}$ & $1$\\
+$\Cpp$ & & $2p-1$ & $2p-1$\\
+$M_2$ & & $(2p-1)(p-1)$ & $(2p-1)(p-1)$\\
+$C_p^3$ & & & & $p^4+p^3-1$ & $p^2+p-1$\\
+$M_1$ & & & & $(p^3-1)(p^2+p-1)$ & $2p^3-3p+1$\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\caption{Skew braces and regular subgroups of order $p^3$, $p>3$. All other entries are $0$.}\label{tab:sum}
+\end{table}
+
+\section{The method}\label{sec:method}
+
+\subsection{How the thesis finds regular subgroups}
+We recall Section 2.1.1 of the thesis. Let $m$ divide $|N|$. To find the regular subgroups $G$ with $|\Th(G)|=m$ we take
+\begin{itemize}
+\item a subgroup $H_1=\gen{\eta_1,\dots,\eta_r}$ of $N$ of order $|N|/m$, which will be $G\cap N$,
+\item a subgroup $H_2=\gen{\alpha_1,\dots,\alpha_s}$ of $\Aut(N)$ of order $m$, which will be $\Th(G)$,
+\item elements $v_1,\dots,v_s\in N$,
+\end{itemize}
+and put $G=\gen{\eta_1,\dots,\eta_r,v_1\alpha_1,\dots,v_s\alpha_s}$. We say that $H_1$ is \emph{paired} with $H_2$. Then we look for the $v_i$ for which $G$ has order $|N|$ and is transitive. This needs two things: every relation between the $\alpha_i$ must hold for the $v_i\alpha_i$ up to $H_1$, and $H_1$ must be mapped to itself by $x\mapsto v_i\alpha_i(x)v_i^{-1}$.
+
+To find isomorphism classes we conjugate with $\beta\in\Aut(N)$:
+\begin{equation}\label{eq:conjgen}
+\beta(v\alpha)\beta^{-1}=\beta(v)\cdot\beta\alpha\beta^{-1}.
+\end{equation}
+Then we replace the new generators by products and powers that have a simpler form.
+
+The number of pairings can be reduced, because we may choose $\Th(G)$ in a fixed Sylow subgroup.
+
+\begin{lemma}\label{lem:syl}
+Let $N$ be a $p$-group and $P$ a Sylow $p$-subgroup of $\Aut(N)$. Every regular subgroup $G$ of $\Hol(N)$ is conjugate under $\Aut(N)$ to one with $\Th(G)\le P$. If $P$ is normal in $\Aut(N)$, then $\Th(G)\le P$ for all $G$.
+\lean{exists_autConj_le_holSubgroup,le_holSubgroup_of_normal}
+\end{lemma}
+\begin{proof}
+$\Th(G)$ is a $p$-subgroup of $\Aut(N)$. By Sylow's theorem $\beta\Th(G)\beta^{-1}\le P$ for some $\beta$, and this is $\Th(\beta G\beta^{-1})$. If $P$ is normal, it contains every $p$-subgroup.
+\end{proof}
+
+\subsection{Order \texorpdfstring{$p^2$}{p2}}
+This is Proposition 5.4.1 of the thesis. It shows the method in the smallest case.
+
+\begin{example}\label{ex:p2}
+Let $N=\F^2$ with basis $e_1,e_2$, and let $A=\sm{1&1\\0&1}$, so that $Ae_1=e_1$ and $Ae_2=e_2+e_1$. The matrix $A$ generates a Sylow $p$-subgroup of $\GL_2(\F)$.
+
+If $|\Th(G)|=1$, then $G=N$. Let $|\Th(G)|=p$. After a conjugation $\Th(G)=\gen A$. The group $G\cap N$ has order $p$ and is mapped to itself by $A$, so $G\cap N=\gen{e_1}$. Hence $G=\gen{e_1,\,vA}$ with $v\notin\gen{e_1}$, and we may take $v=b'e_2$ with $b'\neq0$. A power of $(b'e_2)A$ lies over $e_2$ modulo $e_1$, so we can also write
+\[
+G=G_b=\gen{e_1,\ e_2A^{b}},\qquad b=1/b'\neq0 .
+\]
+The two generators commute, and $(e_2A^b)^p=1$ for $p>2$. So $G_b\cong C_p^2$. It is regular, because $(e_2A^b)^y$ lies over $ye_2$ modulo $e_1$.
+
+\emph{Numbers.} For the line $\gen{e_1}$ there are $p-1$ groups $G_b$ with $b\ne0$. There are $p+1$ lines. So there are $1+(p+1)(p-1)=p^2$ regular subgroups.
+
+\emph{Classes.} For $\beta=\sm{n&0\\0&1}$ we have $\beta A\beta^{-1}=A^n$, so $\beta G_b\beta^{-1}=G_{nb}$. All $G_b$ with $b\neq0$ are conjugate, and there are two braces, $N$ and $\gen{e_1,e_2A}$.
+\notlean{it shows the method in a small case}
+\end{example}
+
+\begin{compare}
+Example~\MP{ex:p2} of the first paper gives the same list. There the element of $G_b$ over every point is written down, $\lambda(x,y)=A^{bx}$. With generators the argument has three lines. One point needs attention: the parameter has to be attached to the generator \emph{outside} $G\cap N$. The groups $\gen{be_1,e_2A}$ with $b\neq0$ are all equal, because $\gen{be_1}=\gen{e_1}$. The different groups are $\gen{e_1,(b'e_2)A}$, or $\gen{e_1,e_2A^b}$.
+\end{compare}
+
+\section{\texorpdfstring{$N=C_{p^n}$}{N = C(p n)}}\label{sec:cyc}
+This is Section 4.1 of the thesis. Let $N=\Z/p^n$ with $p>2$, written additively. The element over $1$ is written $1\beta$, where $1\in\Z/p^n$ is the generator and not the identity. The Sylow $p$-subgroup of $\Aut(N)$ is cyclic of order $p^{n-1}$, generated by $\alpha:x\mapsto(1+p)x$, and it is normal.
+
+\begin{theorem}[Thesis; Rump \cite{Rum07b}, Kohl \cite{Koh98}]\label{thm:cyc}
+Let $p>2$. The regular subgroups of $\Hol(C_{p^n})$ are $G_\beta=\gen{1\beta}$ with $\beta\in\gen\alpha$. All of them are cyclic. So $e(C_{p^n},C_{p^n})=p^{n-1}$ and $\et(C_{p^n},C_{p^n})=n$. For each $m=0,\dots,n-1$ there is one skew brace with $|\Th(G)|=p^m$, given by $\gen{1\alpha^{p^{n-1-m}}}$.
+\lean{eTilde_Cp3_Cp3,hgs_Cp3_Cp3,eTilde_eq_zero_Cp3,hgsCount_eq_zero_Cp3}
+\notlean{the case $n\neq3$. It is a known result}
+\end{theorem}
+\begin{proof}
+By \eqref{eq:holmul}, $(1\beta)^r=(1+\beta+\dots+\beta^{r-1})\,\beta^r$. Write $s_r$ for the number in brackets. As $\beta\equiv1$ modulo $p$ and $p>2$, the numbers $s_r$ and $r$ are divisible by the same powers of $p$, up to $p^n$. So the elements $(1\beta)^r$ with $0\le r<p^n$ lie over different points. Hence $G_\beta$ is transitive. Since $\beta^{p^{n}}=1$, it has order $p^n$, so it is regular and cyclic.
+
+Let $G$ be regular. By Lemma~\ref{lem:syl} it contains an element $1\beta$ with $\beta\in\gen\alpha$. So $G_\beta\le G$, and both have order $p^n$. As the element over $1$ is unique, there are exactly $p^{n-1}$ regular subgroups.
+
+Clearly $|\Th(G_\beta)|$ is the order of $\beta$. This is invariant under conjugation, because $\Aut(N)$ is abelian. Conversely let $\beta$ and $\beta'$ have the same order. Then $\beta'=\beta^r$ with $p\nmid r$. The element $(1\beta)^r=s_r\beta'$ generates $G_\beta$, and $s_r$ is a unit. Conjugation by the automorphism $x\mapsto s_r^{-1}x$ gives $1\beta'$ by \eqref{eq:conjgen}. So $G_\beta$ and $G_{\beta'}$ are conjugate.
+\end{proof}
+
+\begin{compare}
+The two proofs are almost the same here (Theorem~\MP{thm:cyclic} of the first paper). For cyclic groups there is one generator and so nothing to simplify.
+\end{compare}
+
+\section{\texorpdfstring{$N=C_{p^2}\times C_p$}{N = C(p2) x C(p)}}\label{sec:mix}
+This is Section 4.2 of the thesis. Let $p>3$, and let $N=\Z/p^2\times\Z/p$ with generators $e_1$ of order $p^2$ and $e_2$ of order $p$. We write $N$ additively, and we write $u+v$ for the product of $u,v\in N$ in $\Hol(N)$.
+
+\subsection{Automorphisms}
+An automorphism is given by a matrix
+\begin{equation}\label{eq:beta}
+\beta=\begin{pmatrix}b_1&b_2p\\b_3&b_4\end{pmatrix},\qquad \beta(e_1)=b_1e_1+b_3e_2,\quad\beta(e_2)=b_2\,pe_1+b_4e_2,
+\end{equation}
+where $b_1\in(\Z/p^2)^\times$, $b_4\in\F^\times$ and $b_2,b_3\in\F$. Let
+\[
+\alpha_1=\begin{pmatrix}p+1&0\\0&1\end{pmatrix},\qquad\alpha_2=\begin{pmatrix}1&0\\1&1\end{pmatrix},\qquad\alpha_3=\begin{pmatrix}1&p\\0&1\end{pmatrix}.
+\]
+These have order $p$. In words:
+\begin{center}\small
+\begin{tabular}{lll}
+$\alpha_1$ adds $pe_1$ to $e_1$, & $\alpha_2$ adds $e_2$ to $e_1$, & $\alpha_3$ adds $pe_1$ to $e_2$.
+\end{tabular}
+\end{center}
+The element $\alpha_1$ commutes with $\alpha_2$ and $\alpha_3$, and
+\begin{equation}\label{eq:rel}
+\alpha_3\alpha_2=\alpha_1\alpha_2\alpha_3 .
+\end{equation}
+Indeed $\alpha_3\alpha_2(e_1)=\alpha_3(e_1+e_2)=e_1+e_2+pe_1$ and $\alpha_2\alpha_3(e_1)=e_1+e_2$, and both sides agree on $e_2$. So $P=\gen{\alpha_1,\alpha_2,\alpha_3}\cong M_1$, with
+\[
+\alpha_1^{a_1}\alpha_2^{a_2}\alpha_3^{a_3}=\begin{pmatrix}a_1p+1&a_3p\\a_2&1\end{pmatrix}.
+\]
+This group has order $p^3$, and it is normal in $\Aut(N)$, because it is the kernel of $\beta\mapsto(b_1\bmod p,\,b_4)$. By Lemma~\ref{lem:syl}, $\Th(G)\le P$ for every regular subgroup $G$.
+
+Three facts are used all the time.
+
+\begin{lemma}[Thesis, (4.6) and (4.8)]\label{lem:facts}
+Let $p>3$, $v\in N$ and $\alpha=\alpha_1^{a_1}\alpha_2^{a_2}\alpha_3^{a_3}$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\alpha$ fixes $pe_1$. So $pe_1$ commutes with $v\alpha$.
+\item $(v\alpha)^p=pv$.
+\item For $\beta$ as in \eqref{eq:beta},
+\begin{equation}\label{eq:conjalpha}
+\beta\alpha_1\beta^{-1}=\alpha_1,\qquad\beta\alpha_2\beta^{-1}=\alpha_1^{b_2/b_1}\alpha_2^{b_4/b_1},\qquad\beta\alpha_3\beta^{-1}=\alpha_1^{-b_3/b_4}\alpha_3^{b_1/b_4}.
+\end{equation}
+\end{enumerate}
+\lean{hol_cp2xCp_pow_p,autMat_mul_sylAut_mul_inv}
+\end{lemma}
+\begin{proof}
+(i) Each $\alpha_i$ changes $e_1$ by $pe_1$ or $e_2$, and $p$ times these is $0$. The second statement follows from \eqref{eq:holmul}.
+
+(ii) We have $(v\alpha)^p=(v+\alpha(v)+\dots+\alpha^{p-1}(v))\,\alpha^p$. By induction on $j$, for $v=v_1e_1+v_2e_2$,
+\[
+\alpha^j(v)=v+j\bigl((a_1v_1+a_3v_2)pe_1+a_2v_1e_2\bigr)+\tfrac{j(j-1)}2\,a_2a_3v_1\,pe_1 .
+\]
+If we sum over $j=0,\dots,p-1$, the coefficients are $p$, $\binom p2$ and $\binom p3$. The last two are divisible by $p$, because $p>3$, and they are multiplied by elements of order $p$. So the sum is $pv$. For $j=p$ the formula gives $\alpha^p=1$.
+
+(iii) Compare both sides after multiplication by $\beta$ on the right. For example, $\beta\alpha_3(e_2)=\beta(e_2+pe_1)=\beta(e_2)+b_1pe_1$, and $\alpha_1^{r}\alpha_3^{k}\beta(e_2)=\beta(e_2)+kb_4\,pe_1$, so $k=b_1/b_4$. On $e_1$ the left side is $\beta(e_1)$, and the right side is $\beta(e_1)+(rb_1+kb_3)pe_1$, so $r=-kb_3/b_1=-b_3/b_4$. The other two are similar.
+\end{proof}
+
+\begin{compare}
+(i) is ``$P$ acts trivially on $Z$'', and (ii) is Lemma~\MP{lem:powers} of the first paper. There the sum in (ii) is written as $\sum\alpha^j=p+\binom p2J+\binom p3J^2$ with $J=\alpha-1$. This is the binomial formula for $(1+J)^j$; it saves the explicit formula for $\alpha^j(v)$.
+\end{compare}
+
+\subsection{All regular subgroups}
+
+\begin{theorem}[Shortened]\label{thm:gen}
+Let $p>3$. The regular subgroups of $\Hol(\Cpp)$ are exactly the groups
+\[
+G=\gen{e_1X,\ e_2Y},\qquad X=\alpha_1^a\alpha_2^b\alpha_3^c,\quad Y=\alpha_1^s\alpha_3^t,\qquad bt=0 ,
+\]
+and different $(a,b,c,s,t)\in\F^5$ give different groups. We have
+\begin{equation}\label{eq:comm}
+(e_2Y)(e_1X)=(s-c)\,pe_1\cdot(e_1X)(e_2Y).
+\end{equation}
+So $G\cong\Cpp$ if $c=s$, and $G\cong M_2$ if $c\neq s$. There are $(2p-1)p^3$ regular subgroups; $(2p-1)p^2$ of them have type $\Cpp$, and $(2p-1)(p-1)p^2$ have type $M_2$.
+\lean{cp2xCpSubgroup_bijective,mem_cp2xCpSubgroup,card_param,cp2xCpSubgroup_iso_Cp2xCp,cp2xCpSubgroup_iso_M2,ePrime_Cp2xCp_Cp2xCp,ePrime_M2_Cp2xCp}
+\end{theorem}
+\begin{proof}
+Let $G$ be regular, with elements $e_1X$ and $e_2Y$ over $e_1$ and $e_2$. By Lemma~\ref{lem:syl} we can write $X=\alpha_1^a\alpha_2^b\alpha_3^c$ and $Y=\alpha_1^s\alpha_2^k\alpha_3^t$. By Lemma~\ref{lem:facts}(ii), $(e_1X)^p=pe_1\in G$. This element is central in $G$. The quotient $G/\gen{pe_1}$ has order $p^2$, so it is abelian, and the commutator of $e_1X$ and $e_2Y$ is a multiple of $pe_1$. We calculate both products:
+\[
+(e_1X)(e_2Y)=(e_1+e_2+c\,pe_1)\,XY,\qquad(e_2Y)(e_1X)=(e_1+e_2+s\,pe_1+k\,e_2)\,YX .
+\]
+They differ by a multiple of $pe_1$, so $k=0$ and $XY=YX$. By \eqref{eq:rel}, $\alpha_3^t\alpha_2^b=\alpha_1^{bt}\alpha_2^b\alpha_3^t$, so $XY=YX$ means $bt=0$. We have also proved \eqref{eq:comm}. The subgroup $\gen{e_1X}$ has order $p^2$ and does not contain $e_2Y$, so the two elements generate $G$.
+
+Conversely let $bt=0$. By the same calculation the two generators commute up to a multiple of $pe_1=(e_1X)^p$, and $(e_2Y)^p=1$. So every element of $G$ can be written as $(k\,pe_1)(e_1X)^i(e_2Y)^j$ with $0\le i,j,k<p$, and $|G|\le p^3$. Over which point does this element lie? Modulo $pe_1$ it is $ie_1+(j+b\frac{i(i-1)}2)e_2$. So for a given point $xe_1+ye_2$ modulo $pe_1$ we choose $i\equiv x$, then $j$, and then $k$. Hence $G$ is transitive, and it is regular. The elements over $e_1$ and $e_2$ are unique, so $G$ determines the parameters.
+
+If $c=s$, then $G$ is abelian, generated by an element of order $p^2$ and an element of order $p$ outside the first subgroup. If $c\neq s$, put $g=e_1X$ and $h=(e_2Y)^{r}$ with $r(s-c)=1$. Then $hgh^{-1}=g^{1+p}$ by \eqref{eq:comm}, so $G\cong M_2$. There are $2p-1$ pairs $(b,t)$ with $bt=0$, and $a$, $c$ and $s$ are free.
+\end{proof}
+
+\begin{compare}
+This is Theorem~\MP{thm:family} and Proposition~\MP{prop:types} of the first paper. The idea is the same in both: $pe_1$ is in every $G$, the quotient has order $p^2$ and is abelian, and so $X$ and $Y$ commute. The first paper then calculates $\lambda(x,y)=X^xY^{j}$ with $j=y-b\frac{x(x-1)}2$ and checks that this function is a homomorphism. With generators this check is not needed, because a group given by generators is automatically closed. We only have to bound its order.
+\end{compare}
+
+\subsection{The cases of the thesis}
+The thesis orders these groups by $|\Th(G)|$. We go through its cases, to see where each one is in Theorem~\ref{thm:gen}. By Lemma~\ref{lem:facts}(ii), $pe_1\in G\cap N$, so $|G\cap N|\geq p$, and the size $|\Th(G)|=p^3$ does not occur. If $|\Th(G)|=1$, then $G=N$.
+
+\begin{lemma}[Thesis, Lemma 4.2.2]\label{lem:mixp}
+For $|\Th(G)|=p$ there are $(2p+1)(p-1)$ regular subgroups of type $\Cpp$ and $2(p-1)p^2$ of type $M_2$. They are
+\begin{align*}
+\text{\textup{Case I:}}&\quad\gen{pe_1,\ e_2,\ e_1\alpha_1^{a_1}\alpha_2^{a_2}\alpha_3^{a_3}},&&(a_1,a_2,a_3)\neq0,&&\text{abelian iff }a_3=0;\\
+\text{\textup{Case II:}}&\quad\gen{e_1+de_2,\ e_2\alpha_1^{a_1}\alpha_3^{a_3}},&&(a_1,a_3)\neq0,&&\text{abelian iff }a_1+a_3d=0.
+\end{align*}
+\notlean{the numbers for each $|\Th(G)|$. In Lean only their sum is proved, which is what the main theorem needs}
+\end{lemma}
+\begin{proof}
+The group $G\cap N$ has order $p^2$ and contains $pe_1$. So it is $\gen{pe_1,e_2}$ or $\gen{e_1+de_2}$ with $d\in\F$.
+
+\emph{Case I:} $G\cap N=\gen{pe_1,e_2}$. We need one more generator $v\alpha$ with $v_1\neq0$. We replace it by a power and multiply it by elements of $G\cap N$, so that $v=e_1$. Then $\alpha\in P$ is any element except $1$, which gives $p^3-1$ groups. The commutator of $e_1\alpha$ and $e_2$ is $a_3\,pe_1$. So $p^2-1$ of them are abelian, and $(p-1)p^2$ are not.
+
+\emph{Case II:} $G\cap N=\gen{e_1+de_2}$. Now $e_2\notin G\cap N$, and we can take $v=e_2$. The element $e_2\alpha$ must normalise $G\cap N$. We have $\alpha(e_1+de_2)=e_1+de_2+(a_1+a_3d)pe_1+a_2e_2$, and this lies in $\gen{e_1+de_2}$ only if $a_2=0$. For each $d$ there are $p^2-1$ pairs $(a_1,a_3)\neq0$, and $p-1$ of them satisfy $a_1+a_3d=0$. So there are $p(p-1)$ abelian groups and $p(p^2-p)=(p-1)p^2$ others.
+
+The sums are $(p^2-1)+p(p-1)=(2p+1)(p-1)$ and $2(p-1)p^2$.
+\end{proof}
+
+In Theorem~\ref{thm:gen}, Case I is $Y=1$, that is, $s=t=0$. In Case II we get $s=a_1$ and $t=a_3$; the element over $e_1$ is $(e_1+de_2)(e_2Y)^{-d}$, so $X=Y^{-d}$. Hence $b=0$, $a=-ds$ and $c=-dt$. In both cases ``abelian'' is the condition $c=s$.
+
+\begin{lemma}[Thesis, Lemma 4.2.4]\label{lem:mixpp}
+For $|\Th(G)|=p^2$ there are $(2p-1)(p-1)p$ regular subgroups of type $\Cpp$ and $(2p-3)(p-1)p^2$ of type $M_2$. They are
+\begin{align*}
+\text{\textup{Case I:}}&\quad\gen{pe_1,\ u\alpha_1,\ v\alpha_3},\quad B_0=\begin{pmatrix}u_1&v_1\\u_2&v_2\end{pmatrix}\in\GL_2(\F),&&\text{abelian iff }u_2=v_1;\\
+\text{\textup{Case II:}}&\quad\gen{pe_1,\ u_2e_2\alpha_1,\ v\alpha_2\alpha_3^d},\quad u_2v_1\neq0,&&\text{abelian iff }du_2=v_1 .
+\end{align*}
+\notlean{as for Lemma~\ref{lem:mixp}}
+\end{lemma}
+\begin{proof}
+Now $G\cap N=\gen{pe_1}$, and $u,v$ matter only modulo $pe_1$. The subgroups of order $p^2$ in $P\cong M_1$ contain its centre $\gen{\alpha_1}$. They are $\gen{\alpha_1,\alpha_3}$ and $\gen{\alpha_1,\alpha_2\alpha_3^d}$ with $d\in\F$.
+
+\emph{Case I.} We have
+\[
+(u\alpha_1)(v\alpha_3)=(u+v+v_1pe_1)\alpha_1\alpha_3,\qquad(v\alpha_3)(u\alpha_1)=(u+v+u_2pe_1)\alpha_1\alpha_3 .
+\]
+They differ by $(v_1-u_2)pe_1$, so $G$ has order $p^3$ for all $u$ and $v$. As $\alpha_1$ and $\alpha_3$ are the identity modulo $pe_1$, $G$ is transitive exactly when $u$ and $v$ generate $N/\gen{pe_1}$, that is, $\det B_0\neq0$. There are $(p^2-1)(p^2-p)$ matrices $B_0$, and $p^3-p^2$ of them are symmetric.
+
+\emph{Case II.} Here
+\[
+(u\alpha_1)(v\alpha_2\alpha_3^d)=(u+v+v_1pe_1)\alpha_1\alpha_2\alpha_3^d,\qquad(v\alpha_2\alpha_3^d)(u\alpha_1)=(u+v+du_2pe_1+u_1e_2)\alpha_1\alpha_2\alpha_3^d .
+\]
+So we need $u_1=0$. Then $G$ is transitive exactly when $u_2\neq0$ and $v_1\neq0$. There are $p\cdot(p-1)^2\cdot p$ choices of $d,u_2,v_1,v_2$. For the abelian ones $d=v_1/u_2$ is determined.
+
+The sums are $p^2(p-1)+p(p-1)^2=(2p-1)(p-1)p$ and
+\[
+p(p-1)(p^2-1)-p^2(p-1)+p(p-1)^3=p(p-1)\bigl(2p^2-3p\bigr). \qedhere
+\]
+\end{proof}
+
+In Case I we have $b=0$ and
+\begin{equation}\label{eq:B0D}
+\begin{pmatrix}a&c\\s&t\end{pmatrix}=\bigl(B_0^{\mathsf T}\bigr)^{-1}.
+\end{equation}
+For if $w=xe_1+ye_2$, the element of $G$ over $w$ is $\alpha_1^{ax+sy}\alpha_3^{cx+ty}$ modulo $pe_1$, and this must be $\alpha_1$ for $w=u$ and $\alpha_3$ for $w=v$. In Case II, $t=0$, $s=1/u_2$, $b=1/v_1$ and $c=d/v_1$. Adding the numbers for $|\Th(G)|=1,p,p^2$ gives
+\[
+1+(2p+1)(p-1)+(2p-1)(p-1)p=(2p-1)p^2,\qquad 2(p-1)p^2+(2p-3)(p-1)p^2=(2p-1)(p-1)p^2,
+\]
+as in Theorem~\ref{thm:gen}.
+
+\begin{compare}
+Here one sees what the five parameters replace. The thesis has several cases because it chooses $G\cap N$ and $\Th(G)$ first; the vectors $u$ and $v$ are then the unknowns. Theorem~\ref{thm:gen} fixes the points $e_1$ and $e_2$ first; the automorphisms $X$ and $Y$ are then the unknowns. The second choice has no cases, because every regular subgroup has elements over $e_1$ and $e_2$. The matrix of unknowns in one description is the inverse of the one in the other, see \eqref{eq:B0D}. The price is that $|\Th(G)|$ is less visible.
+\end{compare}
+
+\subsection{The braces}
+We now conjugate by $\beta$ as in \eqref{eq:beta}. We write $\delta$ for a fixed non-square modulo $p$, as in the thesis. (The first paper uses $\delta$ for the difference $c-s$. We always write $c-s$.)
+
+\begin{proposition}\label{prop:mixconj}
+Let $G=\gen{e_1X,e_2Y}$ and $\beta G\beta^{-1}=\gen{e_1X',e_2Y'}$ with parameters $(a',b',c',s',t')$. Then
+\[
+b'=\frac{b\,b_4}{b_1^2},\quad t'=\frac{t\,b_1}{b_4^2},\quad c'=\frac c{b_4}-\frac{t\,b_3}{b_4^2},\quad s'=\frac s{b_4}-\frac{t\,b_3}{b_4^2},\quad c'-s'=\frac{c-s}{b_4}.
+\]
+If $b=0$, then $a'=\dfrac a{b_1}-\dfrac{(c+s)b_3}{b_1b_4}+\dfrac{t\,b_3^2}{b_1b_4^2}$. If $b\neq0$, then we can choose $b_2$ so that $a'=0$, for any $b_1,b_3,b_4$.
+\lean{autConj_cp2xCpSubgroup_iff}
+\end{proposition}
+\begin{proof}
+By \eqref{eq:conjgen} and \eqref{eq:conjalpha}, $\beta(e_2Y)\beta^{-1}=(b_4e_2+b_2pe_1)\,\alpha_1^{s-tb_3/b_4}\alpha_3^{tb_1/b_4}$. Its power with exponent $1/b_4$ lies over $e_2$ modulo $pe_1$, and $pe_1\in\beta G\beta^{-1}$. This gives $Y'$. Similarly
+\[
+\beta(e_1X)\beta^{-1}=(b_1e_1+b_3e_2)\cdot\beta X\beta^{-1},\qquad\beta X\beta^{-1}=\alpha_1^{a-cb_3/b_4+bb_2/b_1}\alpha_2^{bb_4/b_1}\alpha_3^{cb_1/b_4}.
+\]
+We multiply it on the right by $(e_2Y')^{-b_3}$, take the power with exponent $1/b_1$, and, if $b\neq0$, multiply by a power of $e_2Y'$, so that the result lies over $e_1$. This gives $X'$. The exponents of $\alpha_2$ and $\alpha_3$ can be read off directly; if $b\neq0$, then $t=0$, and the last multiplication does not change them. If $b=0$, then all automorphisms commute, and the exponent of $\alpha_1$ is
+\[
+\frac1{b_1}\Bigl(a-\frac{cb_3}{b_4}-b_3s'\Bigr)=\frac1{b_1}\Bigl(a-\frac{(c+s)b_3}{b_4}+\frac{tb_3^2}{b_4^2}\Bigr).
+\]
+If $b\neq0$, then $b_2$ occurs in the exponent of $\alpha_1$ only as the term $bb_2/b_1^2$, so we can make $a'$ equal to $0$.
+\end{proof}
+
+\begin{theorem}[Thesis]\label{thm:mixbraces}
+Let $p>3$. There are $9$ $(\Cpp)$-braces and $4p+1$ $M_2$-braces of type $\Cpp$. Table~\ref{tab:mix} gives representatives.
+\lean{eTilde_Cp2xCp_Cp2xCp,eTilde_M2_Cp2xCp,eTilde_eq_zero_Cp2xCp}
+\notlean{the list of representatives as a separate statement. It was checked by computer for $p=5$ and $p=7$}
+\end{theorem}
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{llll}
+\toprule
+$|\Th(G)|$ & Type $\Cpp$ & Type $M_2$ & Numbers\\
+\midrule
+$1$ & $\gen{e_1,e_2}$ & & $1$\\
+\addlinespace
+$p$ & $\gen{e_2,e_1\alpha_1}$ & $\gen{e_2,e_1\alpha_3}$ & $1,\ 1$\\
+ & $\gen{e_2,e_1\alpha_2}$ & $\gen{e_2,e_1\alpha_2^{\varepsilon}\alpha_3}$ & $1,\ 2$\\
+ & $\gen{e_1,e_2\alpha_3}$ & $\gen{e_1,e_2\alpha_1}$, $\ \gen{e_1,e_2\alpha_1\alpha_3}$ & $1,\ 2$\\
+\addlinespace
+$p^2$ & $\gen{e_2\alpha_1,e_1\alpha_3}$ & $\gen{e_2\alpha_1,re_1\alpha_3}$, $\ r=2,\dots,p-2$ & $1,\ p-3$\\
+ & & $\gen{e_2\alpha_1,(re_2-e_1)\alpha_3}$, $\ r=0,1$ & $0,\ 2$\\
+ & $\gen{e_1\alpha_1,\varepsilon e_2\alpha_3}$ & $\gen{e_1\alpha_1,(re_1+\varepsilon e_2)\alpha_3}$, $\ r=1,\dots,\frac{p-1}2$ & $2,\ p-1$\\
+ & $\gen{e_2\alpha_1,\varepsilon e_1\alpha_2\alpha_3^{\varepsilon}}$ & $\gen{e_2\alpha_1,\varepsilon e_1\alpha_2\alpha_3^{r\varepsilon}}$, $\ r\neq1$ & $2,\ 2(p-1)$\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\caption{The braces of type $\Cpp$, from Lemmas 4.2.2 and 4.2.4 of the thesis. Here $\varepsilon\in\{1,\delta\}$, and $pe_1$ is always contained in $G$.}\label{tab:mix}
+\end{table}
+
+\begin{proof}
+The groups in different rows are not conjugate, because $G\cap N$, or whether $\Th(G)=\gen{\alpha_1,\alpha_3}$, or the properties of $u$ and $v$ that we use below are different.
+
+\emph{$|\Th(G)|=p$, Case I.} Here $s=t=0$. If $c=0$ and $b\neq0$, we make $a=0$ and then $b=1$ with $b_4$. If $c=b=0$, we make $a=1$ with $b_1$. If $c\neq0$, we make $c=1$ with $b_4$ and $a=0$ with $b_3$ or $b_2$. Then $b'=b/b_1^2$, so $b\in\{0,1,\delta\}$.
+
+\emph{Case II.} The automorphism $\beta$ with $b_1=b_4=1$, $b_2=0$, $b_3=-d$ sends $e_1+de_2$ to $e_1$, so we may assume $d=0$. Then $G=\gen{e_1,e_2\alpha_1^s\alpha_3^t}$, and we may only use $\beta$ with $b_3=0$. This gives $s'=s/b_4$ and $t'=tb_1/b_4^2$. So we can make $s$ and $t$ equal to $0$ or $1$ independently, not both $0$.
+
+\emph{$|\Th(G)|=p^2$, Case I.} By \eqref{eq:conjalpha}, $\beta G\beta^{-1}$ is generated by $\beta(u)\alpha_1$ and $\beta(v)\alpha_1^{-b_3/b_4}\alpha_3^{b_1/b_4}$. We multiply the second by the first to the power $b_3/b_4$, and take the power with exponent $b_4/b_1$. In terms of $B_0$ this gives
+\begin{equation}\label{eq:B0conj}
+B_0'=\frac1{b_1}\,B_1B_0B_1^{\mathsf T},\qquad B_1=\begin{pmatrix}b_1&0\\b_3&b_4\end{pmatrix}.
+\end{equation}
+If $u_1=0$, then $u'=b_4u_2e_2$, and we make $u=e_2$. Then $v_1'=v_1/u_2=:r$, which cannot be changed any more. With $b_4=1$ and $u=e_2$ we have $v_2'=\bigl(b_3(r+1)+v_2\bigr)/b_1$. If $r\neq-1$, we make $v_2=0$. If $r=-1$, we make $v_2$ equal to $0$ or $1$. The group is abelian for $r=1$.
+
+If $u_1\neq0$, we make $u=e_1$ with $b_1$ and $b_3$. The remaining $\beta$ have $b_1=1$ and $b_3=0$, and they change $v$ to $(b_4v_1,\,b_4^2v_2)$. So $v_2$ becomes $1$ or $\delta$. Then $b_4=\pm1$ remains, and $v_1$ is determined up to its sign. The group is abelian for $v_1=0$.
+
+\emph{Case II.} We have $u=u_2e_2$. In the parameters, $t=0$, $b\neq0$ and $s\neq0$. The quotient $c/s=du_2/v_1=:r$ does not change, because $c'=c/b_4$ and $s'=s/b_4$. We make $s=1$ with $b_4$. Then $b'=b/b_1^2$, so $b\in\{1,\delta\}$ up to squares; and we make $a=0$. As $v_1=1/b$ and $d=cv_1$, we can write $v_1=\varepsilon$ and $d=r\varepsilon$. In the notation of Lemma~\ref{lem:mixpp} the choice of $a$ is the choice of $v_2$, so we can take $v_2=0$ in place of $a=0$. The group is abelian for $r=1$.
+
+The numbers in the table add up to $1+3+5=9$ and $5+4(p-1)=4p+1$.
+\end{proof}
+
+\begin{compare}
+The first paper has the same classes in Table~\MP{tab:orbits}, with eight rows and no reference to $|\Th(G)|$. There the cases are $b\neq0$, $t\neq0$ and $b=t=0$. In the language here: does $\alpha_2$ occur in $X$, does $\alpha_3$ occur in $Y$, or neither? Those three questions are invariant under conjugation by Proposition~\ref{prop:mixconj}, and each is easier than the question for $\Th(G)$. For instance the $p$ classes with $t\neq0$ and $c\neq s$ contain $\gen{e_1,e_2\alpha_1\alpha_3}$ with $|\Th(G)|=p$ and $p-1$ classes with $|\Th(G)|=p^2$. The thesis lists them in two different lemmas.
+\end{compare}
+
+By Theorem~\ref{thm:gen}, the formula of Byott and $|\Aut(\Cpp)|=(p-1)|\Aut M_2|$ we get $e(\Cpp,\Cpp)=e(M_2,\Cpp)=(2p-1)p^2$. This proves the column $\Cpp$ of Table~\ref{tab:sum}.
+
+\section{\texorpdfstring{$N=M_2$}{N = M2}, and two additions on one set}\label{sec:m2}
+The thesis treats $\Hol(M_2)$ in Section 4.5 from the beginning, with the same cases and longer calculations. We first explain why the answer looks so similar to the one for $\Cpp$. This replaces ``Two additions on one set'' in the first paper. The idea is that $M_2$ is itself one of the regular subgroups that we have just found.
+
+\subsection{\texorpdfstring{$M_2$}{M2} is a regular subgroup of \texorpdfstring{$\Hol(C_{p^2}\times C_p)$}{Hol(C(p2) x C(p))}}
+In Theorem~\ref{thm:gen} take $X=\alpha_3^{-1/2}$ and $Y=\alpha_1^{1/2}$, where $\frac12$ is the inverse of $2$ modulo $p$. We put
+\begin{equation}\label{eq:letters}
+\sigma=e_1\alpha_3^{-1/2},\qquad\tau=e_2\alpha_1^{1/2},\qquad\rho=\sigma^p=pe_1 .
+\end{equation}
+Here $c-s=-1$. So $\gen{\sigma,\tau}$ is regular, and \eqref{eq:comm} says $\tau\sigma=\rho\,\sigma\tau$. This is the group $M_2$. As a group of permutations of the set $N$ it is regular, so we can identify each element of $M_2$ with the point over which it lies. In this way $\Cpp$ and $M_2$ act on the same set, both by left multiplication.
+
+Now let $K$ be the group of the $\beta$ in \eqref{eq:beta} with $b_4=1$.
+
+\begin{lemma}[Reconstructed]\label{lem:two}
+We have $\Aut(M_2)=K$, if both groups are regarded as groups of permutations of the set $N$, and
+\[
+\Hol(M_2)=M_2\,K=N\,K\ \le\ \Hol(\Cpp).
+\]
+\lean{exists_holTransport,exists_regSubTransport}
+\end{lemma}
+\begin{proof}
+Let $\beta\in\Aut(N)$. Both $\beta\sigma\beta^{-1}$ and the element of $M_2$ over the same point $\beta(e_1)=b_1e_1+b_3e_2$ are known. By \eqref{eq:conjalpha},
+\[
+\beta\sigma\beta^{-1}=(b_1e_1+b_3e_2)\,\alpha_1^{b_3/(2b_4)}\alpha_3^{-b_1/(2b_4)} .
+\]
+The element of $M_2$ over $xe_1+ye_2$ is $(xe_1+ye_2)\,\alpha_1^{y/2}\alpha_3^{-x/2}$. So $\beta\sigma\beta^{-1}\in M_2$ exactly when $b_4=1$. In the same way $\beta\tau\beta^{-1}=(b_2pe_1+b_4e_2)\alpha_1^{1/2}$ is in $M_2$ exactly when $b_4=1$. So conjugation by $\beta\in K$ is an automorphism of $M_2$, and different $\beta$ give different automorphisms, because $\beta$ is determined by its action on the points. As $|K|=(p-1)p^3=|\Aut(M_2)|$, these are all automorphisms.
+
+The holomorph of $M_2$ consists of the permutations $v\beta$ with $v\in M_2$ and $\beta\in K$. Finally $P\le K$, and by \eqref{eq:letters} $\sigma,\tau\in NK$ and $e_1=\sigma\alpha_3^{1/2}$, $e_2=\tau\alpha_1^{-1/2}\in M_2K$. So $M_2K=NK$.
+\end{proof}
+
+By Lemma~\ref{lem:syl}, every regular subgroup of $\Hol(\Cpp)$ lies in $NP$, and so in $NK=\Hol(M_2)$. So the two holomorphs have \emph{the same regular subgroups}. We only have to write them in new letters. If $G=\gen{e_1X_+,e_2Y_+}$, then
+\begin{equation}\label{eq:shift}
+e_1X_+=\sigma\cdot\alpha_3^{1/2}X_+,\qquad e_2Y_+=\tau\cdot\alpha_1^{-1/2}Y_+ .
+\end{equation}
+
+\begin{theorem}[Shortened]\label{thm:m2}
+Let $p>3$. The regular subgroups of $\Hol(M_2)$ are exactly the groups
+\[
+G=\gen{\sigma X,\ \tau Y},\qquad X=\alpha_1^a\alpha_2^b\alpha_3^c,\quad Y=\alpha_1^s\alpha_3^t,\qquad bt=0,
+\]
+with $(a,b,c,s,t)\in\F^5$, without repetition. Moreover
+\begin{equation}\label{eq:comm2}
+(\tau Y)(\sigma X)=\rho^{\,s-c+1}\,(\sigma X)(\tau Y) .
+\end{equation}
+So $G\cong\Cpp$ if $c-s=1$, and $G\cong M_2$ if $c-s\neq1$. Hence $e'(\Cpp,M_2)=(2p-1)p^2$ and $e'(M_2,M_2)=(2p-1)(p-1)p^2$.
+\lean{exists_regSub_M2_equiv,ePrime_M2}
+\end{theorem}
+\begin{proof}
+By \eqref{eq:shift} and \eqref{eq:rel}, $\gen{e_1X_+,e_2Y_+}$ with parameters $(a_+,b_+,c_+,s_+,t_+)$ is $\gen{\sigma X,\tau Y}$ with
+\begin{equation}\label{eq:shiftpar}
+a=a_++\tfrac12b_+,\quad b=b_+,\quad c=c_++\tfrac12,\quad s=s_+-\tfrac12,\quad t=t_+ .
+\end{equation}
+So the list follows from Theorem~\ref{thm:gen}. By \eqref{eq:comm} the commutator is $(s_+-c_+)pe_1$, and $s_+-c_+=s-c+1$.
+
+One can also see \eqref{eq:comm2} directly. We have $Y(\sigma)=\rho^s\sigma$ and $X(\tau)=\rho^c\tau$. So the left side is $\tau\rho^s\sigma\,YX=\rho^{s+1}\sigma\tau\,YX$ and the product on the right is $\sigma\rho^c\tau\,XY$.
+\end{proof}
+
+So this is the whole content of ``Two additions on one set'':
+\begin{quote}\itshape
+The groups $\gen{e_1X,e_2Y}$ and $\gen{\sigma X,\tau Y}$ look the same. The only difference is that $\tau$ and $\sigma$ already contribute a commutator $\rho$. So the condition ``abelian'' is $c-s=0$ for the first and $c-s=1$ for the second.
+\end{quote}
+
+\begin{remark}\label{rem:alpha2}
+The automorphisms $\alpha_1$ and $\alpha_3$ are the ones of the thesis: $\alpha_1$ sends $\sigma$ to $\rho\sigma$, and $\alpha_3$ sends $\tau$ to $\rho\tau$. Our $\alpha_2$ sends $\sigma$ to $\rho^{1/2}\sigma\tau$, because the element of $M_2$ over $e_1+e_2$ is $\rho^{1/2}\sigma\tau$. The thesis uses $\alpha_2:\sigma\mapsto\sigma\tau$, which is $\alpha_1^{-1/2}\alpha_2$ in our letters. So in the lists of the thesis the exponent of $\alpha_1$ differs from ours by $\frac12b$. All other exponents are the same.
+\notlean{it compares two notations}
+\end{remark}
+
+\begin{compare}
+Lemma~\MP{lem:transport} of the first paper defines a second addition by a formula, $u*u'=u+u'+\frac12\omega(u,u')z_0$ with $\omega(u,u')=yx'-xy'$, and compares the automorphism groups. The formula is what we get from \eqref{eq:letters}: the element of $M_2$ over $u=xe_1+ye_2$ is $u\,\alpha_1^{y/2}\alpha_3^{-x/2}$, and it moves $u'$ to $u+u'+\frac12(yx'-xy')pe_1$. So $*$ is nothing else than the left multiplication of the regular subgroup $\gen{\sigma,\tau}$. The factor $\frac12$ and the minus sign are there to treat $\sigma$ and $\tau$ in the same way. One could also take $\gen{e_1,e_2\alpha_1}$, which is Case II of Lemma~\ref{lem:mixp}, but then $\alpha_2$ is not an automorphism of both groups.
+\end{compare}
+
+\subsection{The cases of the thesis}
+We can now read off Lemmas 4.5.2 and 4.5.4 of the thesis, which have the most complicated conditions. Put $\Th_M(G)=\gen{X,Y}$, the image of $G$ in $\Aut(M_2)$. This is not the image in $\Aut(\Cpp)$, because the letters have changed.
+
+\begin{proposition}[Thesis, Lemmas 4.5.2 and 4.5.4]\label{prop:m2cases}
+The regular subgroups of $\Hol(M_2)$ are $M_2$ and the following. The last column gives the condition for $G\cong\Cpp$; if it does not hold, then $G\cong M_2$.
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+$|\Th_M(G)|$ & $G$ & $G\cong\Cpp$ iff\\
+\midrule
+$p$ & $\gen{\rho,\tau,\sigma\alpha_1^{a_1}\alpha_2^{a_2}\alpha_3^{a_3}}$ & $a_3=1$\\
+ & $\gen{\sigma\tau^d,\tau\alpha_1^{a_1}\alpha_3^{a_3}}$ & $a_3d+a_1+1=0$\\
+\addlinespace
+$p^2$ & $\gen{\rho,u\alpha_1,v\alpha_3}$, $\ B_0=\sm{u_1&v_1\\u_2&v_2}\in\GL_2(\F)$ & $v_1=u_2+\det B_0$\\
+ & $\gen{\rho,\tau^{u_2}\alpha_1,\sigma^{v_1}\tau^{v_2}\alpha_2\alpha_3^d}$, $\ u_2v_1\neq0$ & $v_1=du_2-u_2v_1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The numbers are
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+$|\Th_M(G)|$ & Type $\Cpp$ & Type $M_2$\\
+\midrule
+$p$ & $2p^2$ & $2p^3-2p^2-p-1$\\
+$p^2$ & $(2p-3)p^2$ & $(2p^3-5p^2+3p+1)p$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\notlean{the numbers for each $|\Th(G)|$, as for Lemma~\ref{lem:mixp}. The formulas were checked by computer for $p=5$ and $p=7$}
+\end{proposition}
+\begin{proof}
+The pairings are the same as in Lemmas~\ref{lem:mixp} and~\ref{lem:mixpp}, with the same proofs, because modulo $\rho$ nothing has changed. All four conditions are the single condition $c-s=1$:
+\begin{itemize}
+\item In the first row $c=a_3$ and $s=0$.
+\item In the second row $s=a_1$ and $c=-da_3$, as after Lemma~\ref{lem:mixp}.
+\item In the third row \eqref{eq:B0D} gives $c-s=(v_1-u_2)/\det B_0$.
+\item In the fourth row $c-s=d/v_1-1/u_2$.
+\end{itemize}
+
+\emph{Numbers for $p$.} The first row has $p^3-1$ groups, and $p^2$ of them have $a_3=1$. The second row has $p(p^2-1)$ groups, and $p^2$ of them satisfy the condition, because $a_1$ is determined by $a_3$ and $d$.
+
+\emph{Numbers for $p^2$.} In the third row we count the matrices $\sm{a&c\\s&t}$ with $c=s+1$ and $at\neq s(s+1)$. For $s\in\{0,-1\}$ there are $(p-1)^2$ pairs $(a,t)$ with $at\neq0$. For the other $p-2$ values of $s$ there are $p^2-(p-1)$ pairs. The sum is $p(p^2-p-1)$. In the fourth row $d$ is determined, so there are $(p-1)^2p$ groups. Together these are $(2p-3)p^2$. The total number of groups in the last two rows is $(p^2-1)(p^2-p)+(p-1)^2p^2$, and the difference is $(2p^3-5p^2+3p+1)p$.
+\end{proof}
+
+\begin{compare}
+In the thesis each of these four conditions comes from its own calculation. For example, for $u=\tau^{u_2}$ and $v=\sigma^{v_1}$ the third condition is $v_1=u_2(1+u_2)^{-1}$, and in this form it is in the list (4.92) there. It looks as if it had nothing to do with the first condition. In the letters $X,Y$ they are the same equation. This is probably the best single example of what the change of parameters does.
+\end{compare}
+
+\subsection{The skew braces}
+\begin{theorem}[Shortened]\label{thm:m2braces}
+Let $p>3$ and $q\in\F$. The regular subgroups $\gen{\sigma X,\tau Y}$ of $\Hol(M_2)$ with $c-s=q$ form $4p+1$ classes under $\Aut(M_2)$. So $\et(\Cpp,M_2)=4p+1$ and $\et(M_2,M_2)=(p-1)(4p+1)=4p^2-3p-1$. Representatives are, with $\varepsilon\in\{1,\delta\}$ and $s,w\in\F$,
+\begin{align*}
+&\gen{\sigma\alpha_2^\varepsilon\alpha_3^{s+q},\ \tau\alpha_1^s}, && 2p\text{ classes},\\
+&\gen{\sigma\alpha_1^w\alpha_3^{q/2},\ \tau\alpha_1^{-q/2}\alpha_3}, && p\text{ classes},\\
+&\gen{\sigma\alpha_3^{s+q},\ \tau\alpha_1^s}, && p\text{ classes},\\
+&\gen{\sigma\alpha_1\alpha_3^{q/2},\ \tau\alpha_1^{-q/2}}, && 1\text{ class}.
+\end{align*}
+\lean{card_m2Orbits_of_eq,card_m2Orbits_of_ne,eTilde_Cp2xCp_M2,eTilde_M2_M2,eTilde_eq_zero_M2}
+\notlean{the list of representatives. It was checked by computer for $p=5$ and $p=7$}
+\end{theorem}
+\begin{proof}
+The group $\Aut(M_2)=K$ consists of the $\beta$ with $b_4=1$. We use Proposition~\ref{prop:mixconj}. The change of letters \eqref{eq:shiftpar} adds $\frac12$ to $c$ and $-\frac12$ to $s$, and changes $a$ by $\frac12b$. Neither $c+s$ nor the formulas for $b,t$ are affected. So we have for $b_4=1$
+\[
+b'=\frac b{b_1^2},\qquad t'=tb_1,\qquad c'=c-tb_3,\qquad s'=s-tb_3,
+\]
+and in particular $c-s$ does not change. We fix $c-s=q$.
+\begin{itemize}
+\item If $b\neq0$, then $t=0$. So $c$ and $s$ are fixed. We make $b\in\{1,\delta\}$ and $a=0$. The free parameter is $s$, so there are $2p$ classes.
+\item If $t\neq0$, then $b=0$. We make $t=1$ with $b_1$ and $c+s=0$ with $b_3$. After this $b_1=1$ and $b_3=0$, so $a$ cannot be changed any more. There are $p$ classes.
+\item If $b=t=0$, then $c$ and $s$ are fixed, and $a'=\bigl(a-(c+s)b_3\bigr)/b_1$. If $c+s\neq0$, we make $a=0$, which gives $p-1$ classes. If $c+s=0$, we make $a=0$ or $a=1$, which gives two classes.
+\end{itemize}
+The sum is $2p+p+(p-1)+2=4p+1$. By Theorem~\ref{thm:m2} the type is $\Cpp$ for $q=1$, and $M_2$ for the other $p-1$ values of $q$.
+\end{proof}
+
+In the thesis the numbers are $5+4(p-1)=4p+1$ and $1+(5p-6)+4(p-1)^2=4p^2-3p-1$, for $|\Th_M(G)|=1,p,p^2$. With Byott's formula and $|\Aut(\Cpp)|=(p-1)|\Aut M_2|$ we get $e(\Cpp,M_2)=e(M_2,M_2)=(2p-1)(p-1)p^2$.
+
+\begin{compare}
+Proposition~\MP{prop:M2orbits} of the first paper treats the value $q=0$ of $\delta=c-s$ separately, with a map $\tau_d$ that shifts $c-s$. The proof here does not need this map: the count is the same for every value of $q$, with no case distinction in $q$. This is a small simplification, and it came from working with generators.
+\end{compare}
+
+\section{\texorpdfstring{$N=C_p^3$}{N = C(p)3}}\label{sec:elem}
+This is Section 4.3 of the thesis. Let $N=\F^3$ with the standard basis $e_1,e_2,e_3$, and let $p>3$ if nothing else is said.
+
+\subsection{Upper triangular matrices}
+Let
+\[
+A_1=\begin{pmatrix}1&0&1\\0&1&0\\0&0&1\end{pmatrix},\qquad A_2=\begin{pmatrix}1&0&0\\0&1&1\\0&0&1\end{pmatrix},\qquad A_3=\begin{pmatrix}1&1&0\\0&1&0\\0&0&1\end{pmatrix}.
+\]
+So $A_1$ adds $e_1$ to $e_3$, $A_2$ adds $e_2$ to $e_3$, and $A_3$ adds $e_1$ to $e_2$. As in \eqref{eq:rel}, $A_1$ is central in $P=\gen{A_1,A_2,A_3}$, and $A_3A_2=A_1A_2A_3$. The group $P$ of the upper unitriangular matrices is a Sylow $p$-subgroup of $\GL_3(\F)$, and
+\[
+A_1^{a}A_2^{b}A_3^{c}=\begin{pmatrix}1&c&a\\0&1&b\\0&0&1\end{pmatrix}.
+\]
+These are the relations of Section~\ref{sec:mix}. The dictionary between the two cases is
+\begin{equation}\label{eq:samepicture}
+(pe_1,\ e_2,\ e_1)\ \text{in }\Cpp\quad\longleftrightarrow\quad(e_1,\ e_2,\ e_3)\ \text{in }C_p^3,\qquad\alpha_i\longleftrightarrow A_i .
+\end{equation}
+The only difference is that $p$ times the last vector is the first one in $\Cpp$, and $0$ in $C_p^3$.
+
+It is useful to write an element of $\Hol(N)$ as a $4\times4$ matrix. The element $vA$ acts by $x\mapsto v+A(x)$, so
+\begin{equation}\label{eq:four}
+vA=\begin{pmatrix}A&v\\0&1\end{pmatrix},\qquad (v_1e_1+v_2e_2+v_3e_3)A_1^aA_2^bA_3^c=\begin{pmatrix}1&c&a&v_1\\0&1&b&v_2\\0&0&1&v_3\\0&0&0&1\end{pmatrix}.
+\end{equation}
+So $NP$ is the group of all upper unitriangular $4\times4$ matrices, and a regular subgroup contained in it is a subgroup with exactly one matrix for each last column $(v_1,v_2,v_3)$. The question is how the entries $a,b,c$ depend on the last column.
+
+\begin{lemma}[Thesis, (4.28)]\label{lem:expp}
+Let $p>3$. Every element of $p$-power order in $\Hol(C_p^3)$ has order $1$ or $p$. So every regular subgroup is isomorphic to $C_p^3$ or $M_1$.
+\lean{mulEquiv_CpCubed_or_M1_of_isRegular}
+\end{lemma}
+\begin{proof}
+The element is conjugate to a matrix $M=1+J$ as in \eqref{eq:four}, where $J$ is strictly upper triangular of size $4$. So $J^4=0$, and $M^p=1+\binom p1J+\binom p2J^2+\binom p3J^3=1$. A group of order $p^3$ and exponent $p$ is $C_p^3$ or $M_1$.
+\end{proof}
+
+The thesis proves this by calculating $1+B+\dots+B^{p-1}$ for a block matrix $B$. The $4\times4$ matrices shorten the calculation.
+
+\subsection{All regular subgroups}
+The analogue of the fact that $pe_1\in G$ is less obvious here. There is no element whose $p$-th power gives a translation. In the thesis this is Lemma 4.3.6.
+
+\begin{lemma}[Thesis, Lemma 4.3.6]\label{lem:nop3}
+Let $p>2$, and let $G$ be a regular subgroup of $\Hol(C_p^3)$. Then $|\Th(G)|\neq p^3$. So $G$ contains a translation $v\neq0$, and we can choose $v$ so that it is fixed by $\Th(G)$. After a conjugation we have $e_1\in G$ and $\Th(G)\le P$.
+\lean{exists_fixesLine,exists_autConj_famOne}
+\end{lemma}
+\begin{proof}
+We may assume $\Th(G)\le P$. Suppose that $|\Th(G)|=p^3$. Then $\Th(G)=P$, and $G=\gen{uA_1,vA_2,wA_3}$. As $\Th$ is injective on $G$, the generators satisfy the relations of $A_1,A_2,A_3$. We calculate
+\begin{align*}
+(uA_1)(vA_2)&=(u+v+v_3e_1)A_1A_2, & (vA_2)(uA_1)&=(v+u+u_3e_2)A_1A_2,\\
+(uA_1)(wA_3)&=(u+w+w_3e_1)A_1A_3, & (wA_3)(uA_1)&=(w+u+u_2e_1)A_1A_3 .
+\end{align*}
+So $u_3=v_3=0$ and $w_3=u_2$. The relation $A_3A_2=A_1A_2A_3$ gives $(wA_3)(vA_2)=(uA_1)(vA_2)(wA_3)$, that is,
+\[
+w+v+v_2e_1=u+v+w+w_3e_2+w_3e_1 .
+\]
+The coefficients of $e_2$ give $u_2+w_3=0$. So $2w_3=0$ and $w_3=0$. Now $u$, $v$ and $w$ all have third coordinate $0$, and $G$ is not transitive. This is a contradiction.
+
+So $G\cap N\neq0$. For $g=u\alpha\in G$ and $v\in G\cap N$ we have $gvg^{-1}=\alpha(v)$. So $\Th(G)$ maps $G\cap N$ to itself. It is a $p$-group, so it fixes some $v\neq0$ in $G\cap N$. After a conjugation $v=e_1$. Now $\Th(G)$ acts on $N/\gen{e_1}$, and again it fixes a vector there. We conjugate by a matrix that fixes $e_1$ and moves this vector to the class of $e_2$. Then every element of $\Th(G)$ is upper unitriangular, because its order is a power of $p$.
+\end{proof}
+
+So $e_1$ now plays the role of $pe_1$. It is contained in $G$ and it is central.
+
+\begin{theorem}[Shortened]\label{thm:elemgen}
+Let $p>3$. The regular subgroups $G$ of $\Hol(C_p^3)$ with $e_1\in G$ and $\Th(G)\le P$ are exactly the groups
+\[
+G=\gen{e_1,\ e_3X,\ e_2Y},\qquad X=\begin{pmatrix}1&c&a\\0&1&b\\0&0&1\end{pmatrix},\quad Y=\begin{pmatrix}1&t&s\\0&1&0\\0&0&1\end{pmatrix},\qquad bt=0 ,
+\]
+without repetition. We have $(e_2Y)(e_3X)=(s-c)e_1\cdot(e_3X)(e_2Y)$. So $G\cong C_p^3$ if $c=s$, and $G\cong M_1$ if $c\neq s$. Every regular subgroup of $\Hol(C_p^3)$ is conjugate to one of these.
+\lean{exists_fam_of_isRegular,mem_famOne,famOne_isRegular,famOne_injective,famOne_iso_iff,exists_autConj_famOne}
+\end{theorem}
+\begin{proof}
+We have $X=A_1^aA_2^bA_3^c$ and $Y=A_1^sA_3^t$. By the dictionary \eqref{eq:samepicture} the proof of Theorem~\ref{thm:gen} applies, with $e_1\in G$ as an assumption. We repeat the main step. Let $e_3X$ and $e_2Y$ be the elements of $G$ over $e_3$ and $e_2$, where $Y=A_1^sA_2^kA_3^t$. Then
+\[
+(e_3X)(e_2Y)=(e_3+e_2+ce_1)XY,\qquad(e_2Y)(e_3X)=(e_2+e_3+se_1+ke_2)YX .
+\]
+As $G/\gen{e_1}$ has order $p^2$, it is abelian. So $k=0$ and $XY=YX$, which means $bt=0$. The last statement is Lemma~\ref{lem:nop3}, and the types follow from Lemma~\ref{lem:expp}.
+\end{proof}
+
+In the form \eqref{eq:four} the two generators are
+\[
+e_3X=\begin{pmatrix}1&c&a&0\\0&1&b&0\\0&0&1&1\\0&0&0&1\end{pmatrix},\qquad e_2Y=\begin{pmatrix}1&t&s&0\\0&1&0&1\\0&0&1&0\\0&0&0&1\end{pmatrix},\qquad e_1=\begin{pmatrix}1&0&0&1\\0&1&0&0\\0&0&1&0\\0&0&0&1\end{pmatrix}.
+\]
+So $c$ is the entry of $e_3X$ above the diagonal in the first row, and $s$ is the entry of $e_2Y$ to the right of it. The commutator of the two matrices has the entry $\pm(c-s)$ in the corner, and it has $\pm bt$ next to the corner. This is a picture of the whole classification: \emph{the entry next to the corner must vanish, and the entry in the corner decides the type.}
+
+\begin{compare}
+This is family (I) of Theorem~\MP{thm:families} of the first paper. The function there, $\lambda(z;x,y)=(ax+sy+b(c-s)\frac{x(x-1)}2,\,bx,\,cx+ty)$, is the matrix part of $e_1^{k}(e_3X)^x(e_2Y)^{j}$ with $j=y-b\frac{x(x-1)}2$. The first paper also lists the regular subgroups of $NP$ that do not contain $e_1$, and calls them family (II). For $N=C_p^3$ they are conjugate to groups that contain $e_1$, by Lemma~\ref{lem:nop3}, so we do not need them here. We need them for $M_1$, and we find them in Theorem~\ref{thm:m1}.
+\end{compare}
+
+\subsection{The cases of the thesis, and the numbers}
+\begin{proposition}[Thesis, Lemmas 4.3.2 and 4.3.4]\label{prop:elemcases}
+The numbers of regular subgroups of $\Hol(C_p^3)$ are
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+$|\Th(G)|$ & Type $C_p^3$ & Type $M_1$\\
+\midrule
+$1$ & $1$ & $0$\\
+$p$ & $(p^3-1)(p+1)$ & $(p^3-1)(p+1)p^2$\\
+$p^2$ & $(p^3-1)(p^2+p-1)p$ & $(p^3-1)(p^2-2)p^2$\\
+\midrule
+Sum & $(p^4+p^3-1)p^2$ & $(p^3-1)(p^2+p-1)p^2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\lean{ePrime_CpCubed_CpCubed,ePrime_M1_CpCubed}
+\notlean{the numbers for each $|\Th(G)|$, as for Lemma~\ref{lem:mixp}}
+\end{proposition}
+\begin{proof}
+\emph{$|\Th(G)|=p$.} Then $G\cap N=U$ is a plane, and there are $p^2+p+1$ planes. Let $U=\gen{e_1,e_2}$. Then $G=\gen{e_1,e_2,e_3B}$ with a matrix $B$ of order $p$ that maps $U$ to itself:
+\[
+B=\begin{pmatrix}B_1&y\\0&1\end{pmatrix},\qquad B_1\in\GL_2(\F),\ B_1^p=1,\ y\in\F^2 .
+\]
+If $B_1=1$, then $G$ is abelian, and there are $p^2-1$ choices of $y\neq0$. If $B_1\neq1$, then $G$ is not abelian. There are $p+1$ subgroups of order $p$ in $\SL_2(\F)$, so there are $p^2-1$ choices of $B_1$, and $p^2$ choices of $y$. Now multiply by $p^2+p+1$.
+
+\emph{$|\Th(G)|=p^2$.} Then $G\cap N$ is a line, and there are $p^2+p+1$ lines. Let $G\cap N=\gen{e_1}$. The group $\Th(G)$ fixes $e_1$ and acts on $N/\gen{e_1}\cong\F^2$.
+
+\emph{Case I:} it acts trivially on $N/\gen{e_1}$. Then $\Th(G)=\gen{A_1,A_3}$, and as in Lemma~\ref{lem:mixpp}
+\begin{equation}\label{eq:elemcase1}
+G=\gen{e_1,\ uA_1,\ vA_3},\qquad B_0=\begin{pmatrix}u_3&v_3\\u_2&v_2\end{pmatrix}\in\GL_2(\F),\qquad\text{abelian iff }u_2=v_3 .
+\end{equation}
+There are $(p^2-1)(p^2-p)$ such groups, and $p^2(p-1)$ of them are abelian.
+
+\emph{Case II:} it does not act trivially. Then it fixes exactly one of the $p+1$ lines of $N/\gen{e_1}$. If this line is spanned by $e_2$, then $\Th(G)=\gen{A_1,A_2A_3^d}$ and
+\[
+G=\gen{e_1,\ u_2e_2A_1,\ vA_2A_3^d},\qquad u_2v_3\neq0,\qquad\text{abelian iff }v_3=du_2 .
+\]
+As in Lemma~\ref{lem:mixpp} there are $p^2(p-1)^2$ such groups, and $p(p-1)^2$ of them are abelian. We multiply by $p+1$, because all lines of $N/\gen{e_1}$ look the same.
+
+So for each line of $N$ there are
+\begin{align*}
+p^2(p-1)+(p+1)p(p-1)^2&=p(p-1)(p^2+p-1),\\
+p(p-1)(p^2-p-1)+(p+1)p(p-1)^3&=p^2(p-1)(p^2-2)
+\end{align*}
+groups of the two types. We multiply by $p^2+p+1$, and use $(p^2+p+1)(p-1)=p^3-1$. The sums follow.
+\end{proof}
+
+\begin{compare}
+The first paper counts pairs of a regular subgroup and a line that it fixes, and corrects for groups that fix several lines (Proposition~\MP{prop:elemeprime}). The thesis fixes $G\cap N$, which is determined by $G$, so nothing is counted twice. Here the way of the thesis is more direct.
+\end{compare}
+
+\subsection{The braces}
+The matrices in $\GL_3(\F)$ that map $\gen{e_1}$ to itself are
+\begin{equation}\label{eq:stab}
+B=\begin{pmatrix}e&f\\0&B_1\end{pmatrix},\qquad e\in\F^\times,\ B_1\in\GL_2(\F),\ f=(f_2,f_3)\in\F^2 .
+\end{equation}
+
+\begin{proposition}\label{prop:elemconj}
+Let $B$ be as in \eqref{eq:stab}, and let $G$ be as in Theorem~\ref{thm:elemgen}.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $b=0$, put $D=\sm{a&c\\s&t}$. Then $BGB^{-1}$ also has $b'=0$, and $D'=e\,X_1^{-\mathsf T}DX_1^{-1}$, where $X_1$ is the matrix of $B_1$ for the basis $e_3,e_2$ of $N/\gen{e_1}$. If $D$ is invertible, then $D=(B_0^{\mathsf T})^{-1}$ in \eqref{eq:elemcase1}, and $B_0'=\frac1e\,X_1B_0X_1^{\mathsf T}$.
+\item If $b\neq0$, then $BGB^{-1}$ has the form in Theorem~\ref{thm:elemgen} exactly when $B$ is upper triangular. Let $n$ and $l$ be the diagonal entries of $B_1$, so $B(e_2)\in ne_2+\gen{e_1}$ and $B(e_3)\in le_3+\gen{e_1,e_2}$. Then
+\[
+b'=\frac{bn}{l^2},\qquad c'=\frac{e}{ln}c,\qquad s'=\frac e{ln}s,
+\]
+and we can choose $f_2$ so that $a'=0$.
+\end{enumerate}
+In both cases $c'-s'=\dfrac{e}{\det B_1}(c-s)$.
+\lean{famOne_map_iff_formMat,famOne_map_lower}
+\end{proposition}
+\begin{proof}
+(i) The automorphism of the element of $G$ over $w=xe_3+ye_2$ is $A_1^{ax+sy}A_3^{cx+ty}$. It sends $w'=x'e_3+y'e_2$ to $w'+(w^{\mathsf T}Dw')e_1$, where $w$ and $w'$ are written as columns $(x,y)^{\mathsf T}$. After conjugation the automorphism over $X_1w$ adds $e\,(w^{\mathsf T}Dw')e_1$ to $X_1w'$. So $D'$ satisfies $(X_1w)^{\mathsf T}D'(X_1w')=e\,w^{\mathsf T}Dw'$. The formula for $B_0$ follows by taking inverses, and it is \eqref{eq:B0conj} if $e=l$. For $2\times2$ matrices the alternating part of $X_1^{-\mathsf T}DX_1^{-1}$ is the one of $D$ divided by $\det X_1$, and this gives $c'-s'$.
+
+(ii) If $b\neq0$, then $e_2$ spans the only line of $N/\gen{e_1}$ that is fixed by $\Th(G)$, so $B$ has to map this line to itself. Conversely, upper triangular matrices normalise $P$. For such $B$ one finds, as in \eqref{eq:conjalpha},
+\[
+BA_1B^{-1}=A_1^{e/l},\qquad BA_2B^{-1}=A_1^{f_2/l}A_2^{n/l},\qquad BA_3B^{-1}=A_1^{r}A_3^{e/n}
+\]
+for some $r$. Here $t=0$. The conjugate of $e_2Y$ lies over $ne_2$ modulo $e_1$, and its automorphism is $A_1^{se/l}$. We take the power with exponent $1/n$ and get $s'$. The conjugate of $e_3X$ lies over $le_3$ modulo $\gen{e_1,e_2}$, and we take the power with exponent $1/l$ and multiply by a power of $e_2Y'$. This gives $b'$ and $c'$, and $f_2$ occurs in the exponent of $A_1$ only as the term $bf_2/l^2$.
+\end{proof}
+
+\begin{theorem}[Thesis]\label{thm:elembraces}
+Let $p>3$. There are $5$ $C_p^3$-braces and $2p+1$ $M_1$-braces of type $C_p^3$. Representatives are, with $\varepsilon\in\{1,\delta\}$:
+\begin{center}\small
+\begin{tabular}{llll}
+\toprule
+$|\Th(G)|$ & Type $C_p^3$ & Type $M_1$ & Numbers\\
+\midrule
+$1$ & $\gen{e_1,e_2,e_3}$ & & $1$\\
+$p$ & $\gen{e_1,e_2,e_3A_2}$ & $\gen{e_1,e_2,e_3A_3}$, $\ \gen{e_1,e_2,e_3A_2A_3}$ & $1,\ 2$\\
+$p^2$ & $\gen{e_1,e_3A_1,\varepsilon e_2A_3}$ & $\gen{e_1,e_3A_1,(e_3+re_2)A_3}$, $\ r\neq0$ & $2,\ p-1$\\
+ & & $\gen{e_1,e_2A_1,-e_3A_3}$ & $0,\ 1$\\
+ & $\gen{e_1,e_2A_1,e_3A_2A_3}$ & $\gen{e_1,e_2A_1,e_3A_2A_3^d}$, $\ d\neq1$ & $1,\ p-1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\lean{eTilde_CpCubed_CpCubed,eTilde_M1_CpCubed,eTilde_eq_zero_CpCubed}
+\notlean{the list of representatives. It was checked by computer for $p=5$ and $p=7$}
+\end{theorem}
+\begin{proof}
+\emph{$|\Th(G)|=p$.} As in the proof of Proposition~\ref{prop:elemcases} let $G=\gen{e_1,e_2,e_3B}$. If $B_1=1$, then $B$ is determined by $y\in\gen{e_1,e_2}$, $y\neq0$, and a conjugation makes $y=e_2$. If $B_1\neq1$, we make $B_1=\sm{1&1\\0&1}$, so $B=A_1^{a}A_2^{b}A_3$. If $b=0$, we remove $a$ by conjugation with a power of $A_2$, because $A_2A_3A_2^{-1}=A_1^{-1}A_3$; this changes the generator only by elements of $\gen{e_1,e_2}$. If $b\neq0$, we do the same and make $b=1$ with a diagonal matrix. The groups for $b=0$ and $b\neq0$ are not conjugate, because $\Th(G)$ fixes a plane pointwise only for $b=0$.
+
+\emph{$|\Th(G)|=p^2$, Case I.} By Proposition~\ref{prop:elemconj}, $B_0'=\frac1e X_1B_0X_1^{\mathsf T}$. So we have to classify invertible $2\times2$ matrices up to this action. If $B_0$ is alternating, we can make $u=e_2$ and $v=-e_3$. If not, there is a row $x$ with $xB_0x^{\mathsf T}=\varepsilon_0\neq0$. Choose a row $y\neq0$ with $yB_0x^{\mathsf T}=0$. Then $x$ and $y$ are independent, and with $X_1=\sm{x\\y}$ we get
+\[
+X_1B_0X_1^{\mathsf T}=\begin{pmatrix}\varepsilon_0&xB_0y^{\mathsf T}\\0&yB_0y^{\mathsf T}\end{pmatrix}.
+\]
+If $B_0$ is symmetric, then $xB_0y^{\mathsf T}=0$. With $e=\varepsilon_0$ we get $u=e_3$ and $v=v_2e_2$. Scaling $y$ changes $v_2$ by squares, and $\det B_0$ changes only by the square $(\det X_1/e)^2$. So $v_2\in\{1,\delta\}$. If $B_0$ is not symmetric, then $xB_0y^{\mathsf T}\neq yB_0x^{\mathsf T}=0$. We scale $y$ so that $xB_0y^{\mathsf T}=\varepsilon_0$, and with $e=\varepsilon_0$ we get $u=e_3$ and $v=e_3+re_2$. Here $r=\det B_0/(v_3-u_2)^2$ is invariant.
+
+\emph{Case II.} Now $b\neq0$, $t=0$ and $s\neq0$. By Proposition~\ref{prop:elemconj}(ii) we make $b=1$ with $n$, then $s=1$ with $e$, and $a=0$. The quotient $c/s$ is invariant. As in the proof of Theorem~\ref{thm:mixbraces} it is $d$, and the group is abelian for $d=1$.
+\end{proof}
+
+With $|\Aut C_p^3|=(p^3-1)|\Aut M_1|$ we get the column $C_p^3$ of Table~\ref{tab:sum} and $e(M_1,C_p^3)=(p^2+p-1)p^2$.
+
+\begin{compare}
+The first paper has a table with the same classes (Theorem~\MP{thm:elemorbits}). It works with the matrix $D$ and the thesis with $B_0$, which is the transpose of the inverse of $D$. If $D$ is not invertible, then $|\Th(G)|=p$ or $1$, and there is no $B_0$. This is why the thesis needs separate lemmas, and the first paper does not. On the other hand, in \eqref{eq:elemcase1} one sees the vectors $u$ and $v$ and the matrices $A_1$ and $A_3$, and in $D$ one does not.
+\end{compare}
+
+\section{\texorpdfstring{$N=M_1$}{N = M1}}\label{sec:m1}
+This is Section 4.4 of the thesis, published in \cite{NZ19}. We proceed as in Section~\ref{sec:m2}. In $\Hol(C_p^3)$ let
+\[
+\rho=e_1,\qquad\sigma=e_3A_3^{-1/2},\qquad\tau=e_2A_1^{1/2}.
+\]
+By Theorem~\ref{thm:elemgen}, $\gen{\rho,\sigma,\tau}$ is regular with $\tau\sigma=\rho\,\sigma\tau$. So it is the group $M_1$. In $4\times4$ matrices, the element over $ze_1+ye_2+xe_3$ is
+\[
+\begin{pmatrix}1&-\frac x2&\frac y2&z\\0&1&0&y\\0&0&1&x\\0&0&0&1\end{pmatrix}.
+\]
+
+\begin{lemma}[Reconstructed]\label{lem:twoM1}
+Let $K$ be the group of the matrices \eqref{eq:stab} with $e=\det B_1$. Then $\Aut(M_1)=K$, as groups of permutations of the set $N=\F^3$, and $\Hol(M_1)=M_1K=NK\le\Hol(C_p^3)$. We have $P\le K$.
+\lean{exists_holTransport,mem_autM1Lin,triAut_mem_autM1Lin,card_mulAut_M1,exists_regSub_M1_equiv}
+\end{lemma}
+\begin{proof}
+For $u=ze_1+ye_2+xe_3$ let $D_u=A_1^{y/2}A_3^{-x/2}$, so that $uD_u$ is the element of $M_1$ over $u$. It sends $u'$ to $u+u'+\frac12(yx'-xy')e_1$. The expression $yx'-xy'$ is the determinant of the classes of $u'$ and $u$ in $N/\gen{e_1}$. So for $B$ as in \eqref{eq:stab},
+\[
+BD_uB^{-1}(u')=u'+\frac e{\det B_1}\cdot\tfrac12\,(y_1x'-x_1y')\,e_1,
+\]
+where $x_1,y_1$ belong to $B(u)$. This is $D_{B(u)}$ for all $u$ exactly when $e=\det B_1$. So conjugation by $B\in K$ is an automorphism of $M_1$. The order of $K$ is $p^2|\GL_2(\F)|=(p^2-1)(p-1)p^3=|\Aut(M_1)|$, so these are all automorphisms. The matrices in $P$ have $e=\det B_1=1$. As $D_u\in P\le K$, we get $M_1K=NK$.
+\end{proof}
+
+There is one important difference to Section~\ref{sec:m2}. The group $P$ is not normal in $\GL_3(\F)$, so not every regular subgroup of $\Hol(C_p^3)$ lies in $\Hol(M_1)$. Also, $\gen\rho$ is now special, because it is the centre of $M_1$. So we cannot move an arbitrary fixed line to $\gen{e_1}$ any more, as we did in Lemma~\ref{lem:nop3}. We have to consider the regular subgroups with $\rho\notin G$.
+
+\subsection{The regular subgroups}
+\begin{theorem}[Shortened]\label{thm:m1}
+Let $p>3$. Up to conjugation by $\Aut(M_1)$, a regular subgroup $G$ of $\Hol(M_1)$ is one of the following.
+\begin{enumerate}[label=\textup{(\Roman*)}]
+\item If $\rho\in G$, then
+\[
+G=\gen{\rho,\ \sigma X,\ \tau Y},\qquad X=A_1^aA_2^bA_3^c,\quad Y=A_1^sA_3^t,\qquad bt=0,
+\]
+and $(\tau Y)(\sigma X)=\rho^{s-c+1}(\sigma X)(\tau Y)$. So $G\cong C_p^3$ if $c-s=1$, and $G\cong M_1$ if $c-s\neq1$.
+\item If $\rho\notin G$, then in the letters of $\Hol(C_p^3)$
+\begin{equation}\label{eq:fam2}
+G=\gen{\,\kappa e_1A_1^{r}A_2,\ \ (e_3+qe_1)A_1^{w},\ \ e_2+re_1\,},\qquad\kappa\in\F^\times,\ q,r,w\in\F .
+\end{equation}
+All these groups are regular and isomorphic to $M_1$, and $|\Th_M(G)|=p^3$ for the image $\Th_M(G)$ in $\Aut(M_1)$.
+\end{enumerate}
+\lean{exists_autM1Lin_map_eq_fam,exists_fam_of_isRegular,famTwo_isRegular,famTwo_iso_M1,famTwo_not_fixesZ}
+\notlean{that $|\Th_M(G)|=p^3$ in \textup{(II)}. It is not needed for the numbers}
+\end{theorem}
+\begin{proof}
+As $P$ is a Sylow $p$-subgroup of $\GL_3(\F)$ and so of $K$, we may assume $\Th(G)\le P$ by Lemma~\ref{lem:syl}.
+
+(I) By Theorem~\ref{thm:elemgen}, $G=\gen{e_1,e_3X_+,e_2Y_+}$. We change the letters: $e_3X_+=\sigma\cdot A_3^{1/2}X_+$ and $e_2Y_+=\tau\cdot A_1^{-1/2}Y_+$. This is the calculation in the proof of Theorem~\ref{thm:m2}.
+
+(II) \emph{Step 1: the element over $e_1$.} Let it be $R=e_1A_1^{r_1}A_2^{r_2}A_3^{r_3}$. The elements over points of $\gen{e_1,e_2}$ form a subgroup of order $p^2$, which is abelian. So $R$ commutes with the element $e_2Y$ over $e_2$. As $Y$ fixes $e_1$, the products are $(e_1+e_2+r_3e_1)\cdots$ and $(e_2+e_1)\cdots$. So $r_3=0$.
+
+If $r_2=0$, then $R=e_1A_1^{r_1}$. Its commutator with the element $e_3X$ over $e_3$ is the translation $r_1e_1$, because $A_1$ is central. If $r_1\neq0$, then $e_1\in G$. If $r_1=0$, then $R=e_1\in G$. Both contradict $\rho\notin G$. So $r_2\neq0$.
+
+\emph{Step 2: better generators.} All elements of $P$ fix $e_1$. So $R^i=ie_1A_1^{ir_1}A_2^{ir_2}$, and a power of $R$ has the form $R_1=\kappa e_1A_1^rA_2$ with $\kappa\neq0$. If we multiply $e_3X$ on the right by a power of $R_1$, we can remove $A_2$, and the point changes only by a multiple of $e_1$. This gives an element $S=(e_3+qe_1)A_1^wA_3^{k}\in G$. We calculate
+\begin{align*}
+R_1S&=\bigl((\kappa+q+r)e_1+e_2+e_3\bigr)A_1^{r+w}A_2A_3^k,\\
+SR_1&=\bigl((\kappa+q)e_1+e_3\bigr)A_1^{r+w+k}A_2A_3^k .
+\end{align*}
+So the commutator is
+\[
+Q=R_1SR_1^{-1}S^{-1}=\bigl(e_2+(r+k)e_1\bigr)A_1^{-k}.
+\]
+A commutator in a group of order $p^3$ is central, so $QS=SQ$. The coefficients of $e_1$ in the two products are $r+q$ and $q+r+2k$. So $k=0$, and $G$ contains the three elements in \eqref{eq:fam2}.
+
+\emph{Step 3: these groups are regular.} The element $Q=e_2+re_1$ commutes with $R_1$ and $S$, and $Q=R_1SR_1^{-1}S^{-1}$. By Lemma~\ref{lem:expp} all three have order $p$. So they generate a group of order at most $p^3$. The element $S^jR_1^iQ^m$ lies over a point $je_3+(\dots)e_1$ plus $(i\kappa+rm)e_1+me_2$. So $j$, $m$ and $i$ can be chosen in turn to reach every point. Hence the group is regular and it is $M_1$. It does not contain $e_1$: the element over $e_1$ is $R_1^{1/\kappa}\neq e_1$.
+
+\emph{Step 4: the image in $\Aut(M_1)$.} We translate to the letters of $M_1$:
+\[
+Q=\rho^r\tau A_1^{-1/2},\qquad R_1=\rho^\kappa A_1^rA_2,\qquad S=\rho^q\sigma A_3^{1/2}A_1^w .
+\]
+So $\Th_M(G)=\gen{A_1^{-1/2},A_1^rA_2,A_1^wA_3^{1/2}}=P$, which has order $p^3$.
+\end{proof}
+
+\begin{remark}\label{rem:thesisform}
+The powers $Q^{-2}$ and $S^2$ have the automorphisms $A_1$ and $A_3A_1^{2w}$. So we can choose generators whose automorphisms are the $\alpha_1$, $\alpha_2$ and $\alpha_3$ of the thesis, and these are the groups
+\[
+\gen{\rho^{u_1}\tau^{-2}\alpha_1,\ \rho^{v_1}\tau^{1-u_1}\alpha_2,\ \rho^{w_1}\sigma^2\tau^{w_3}\alpha_3}
+\]
+of Lemma 4.4.6 of the thesis. The exponents $-2$ and $2$, which look strange there, come from $\tau=e_2A_1^{1/2}$ and $\sigma=e_3A_3^{-1/2}$: in the letters of $C_p^3$ the first generator is a pure translation.
+\notlean{it compares two notations}
+\end{remark}
+
+\begin{compare}
+The groups in (II) are family (II) of Theorem~\MP{thm:families}. The first paper finds them for $N=C_p^3$, where they are conjugate to groups in family (I), and uses them for $M_1$. The thesis finds them only for $M_1$, from the relations between $u\alpha_1$, $v\alpha_2$ and $w\alpha_3$. The function $\lambda$ in the first paper is the matrix part of $Q^{y}S^{x}R_1^{j}$, where $j$ is chosen so that the product lies over the given point.
+\end{compare}
+
+\subsection{The numbers}
+\begin{proposition}[Thesis, Lemmas 4.4.2, 4.4.4 and 4.4.6]\label{prop:m1cases}
+The numbers of regular subgroups of $\Hol(M_1)$ are
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+$|\Th_M(G)|$ & Type $C_p^3$ & Type $M_1$\\
+\midrule
+$1$ & $0$ & $1$\\
+$p$ & $(p+1)p^2$ & $p^4-p^2-p-1$\\
+$p^2$ & $(p^2-2)p^2$ & $(p^4-p^3-2p^2+2p+1)p$\\
+$p^3$ & $0$ & $(p^2-1)p^3$\\
+\midrule
+Sum & $(p^2+p-1)p^2$ & $(2p^3-3p+1)p^2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\lean{ePrime_CpCubed_M1,ePrime_M1_M1}
+\notlean{the numbers for each $|\Th_M(G)|$, as for Lemma~\ref{lem:mixp}. They were checked by computer for $p=5$ and $p=7$}
+\end{proposition}
+\begin{proof}
+\emph{The groups with $\rho\in G$.} The group $\Th(G)$ acts on $M_1/\gen\rho$. If $b=0$, it acts trivially, and then $\Th(G)\le P$ without a conjugation. If $b\neq0$, it fixes exactly one of the $p+1$ lines of $M_1/\gen\rho$, and $\Th(G)\le P$ exactly when this line is spanned by $\tau$. The group $K$ permutes these lines transitively. So the groups with $b\neq0$ have to be counted $p+1$ times.
+
+The image $\Th_M(G)=\gen{X,Y}$ has order at most $p$ in the following cases: $Y=1$, or $b=0$ and the matrix $\sm{a&c\\s&t}$ is not invertible. So we can use the numbers in the proof of Proposition~\ref{prop:m2cases}.
+\begin{itemize}
+\item Type $C_p^3$, $b=0$: among the $p^3$ matrices with $c-s=1$ there are $p(p^2-p-1)$ invertible ones and $p(p+1)$ others.
+\item Type $C_p^3$, $b\neq0$: here $t=0$ and $c=s+1$. For $s=0$ there are $(p-1)p$ groups, and for $s\neq0$ there are $(p-1)^2p$.
+\end{itemize}
+So for type $C_p^3$ we get $p(p+1)+(p+1)(p-1)p=(p+1)p^2$ groups with $|\Th_M(G)|=p$, and $p(p^2-p-1)+(p+1)(p-1)^2p=(p^2-2)p^2$ with $|\Th_M(G)|=p^2$.
+
+Now consider all types. With $b=0$ there are $|\GL_2(\F)|=(p^2-1)(p^2-p)$ invertible matrices, and $p^4-|\GL_2(\F)|=p^3+p^2-p$ others, one of which is $0$. With $b\neq0$ there are $(p-1)p^2$ groups with $s=0$ and $(p-1)^2p^2$ with $s\neq0$. So there are $(p^3+p^2-p-1)+(p+1)(p-1)p^2=p^4+p^3-p-1$ groups with $|\Th_M(G)|=p$, and $(p^2-1)(p^2-p)+(p+1)(p-1)^2p^2$ with $|\Th_M(G)|=p^2$. If we subtract the numbers for type $C_p^3$, we get the numbers for type $M_1$.
+
+\emph{The groups with $\rho\notin G$.} There are $(p-1)p^3$ groups \eqref{eq:fam2}, and they are different, because $\kappa$, $r$, $q$ and $w$ can be read off from the elements over $e_1$ and $e_3$. In each of them $\Th(G)$ contains $A_1^rA_2$, so it fixes only the line spanned by $\tau$ in $M_1/\gen\rho$. As before we multiply by $p+1$.
+\end{proof}
+
+\subsection{The skew braces}
+\begin{theorem}[Shortened]\label{thm:m1braces}
+Let $p>3$ and $q\in\F$. The regular subgroups of $\Hol(M_1)$ with $\rho\in G$ and $c-s=q$ form $2p+1$ classes under $\Aut(M_1)$. Representatives are, with $s,w\in\F$,
+\begin{align*}
+&\gen{\rho,\ \sigma A_2A_3^{s+q},\ \tau A_1^s}, && p\text{ classes},\\
+&\gen{\rho,\ \sigma A_1A_3^{q/2},\ \tau A_1^{-q/2}A_3^w}, && p\text{ classes},\\
+&\gen{\rho,\ \sigma A_3^{q/2},\ \tau A_1^{-q/2}}, && 1\text{ class}.
+\end{align*}
+The regular subgroups with $\rho\notin G$ form $4$ classes, represented by
+\[
+\gen{\varepsilon e_1A_2,\ e_3A_1^w,\ e_2},\qquad\varepsilon\in\{1,\delta\},\ w\in\{0,1\}.
+\]
+So $\et(C_p^3,M_1)=2p+1$ and $\et(M_1,M_1)=(p-1)(2p+1)+4=2p^2-p+3$.
+\lean{card_famOneOrbitsA_of_eq,card_famOneOrbitsA_of_ne,card_famTwoOrbitsA,eTilde_CpCubed_M1,eTilde_M1_M1,eTilde_eq_zero_M1}
+\notlean{the list of representatives. It was checked by computer for $p=5$ and $p=7$}
+\end{theorem}
+\begin{proof}
+\emph{$\rho\in G$.} We use Proposition~\ref{prop:elemconj} with $e=\det B_1$. By the last formula there, $c-s$ does not change. This is true for the letters of $C_p^3$, and so also for those of $M_1$, because $c-s$ differs by $1$. Let $b\neq0$. Then $e=ln$, so $c$ and $s$ do not change. We make $b=1$ and $a=0$. The free parameter is $s$, so there are $p$ classes.
+
+Let $b=0$. We split $D=\sm{a&c\\s&t}$ into the symmetric matrix $D_0=\sm{a&(c+s)/2\\(c+s)/2&t}$ and the alternating part $\frac{c-s}2\sm{0&1\\-1&0}$. The second part does not change. The first changes to $e\,X_1^{-\mathsf T}D_0X_1^{-1}$ with $e=\det X_1$. So $\det D_0$ is invariant. If $D_0=0$, there is one class. If $D_0\neq0$, choose a column $v$ with $v^{\mathsf T}D_0v=\varepsilon_0\neq0$ and a column $v'\neq0$ with $v'^{\mathsf T}D_0v=0$, scaled so that $\det(v\,|\,v')=\varepsilon_0$. For $X_1^{-1}=(v\,|\,v')$ we have $e=\varepsilon_0^{-1}$ and get $D_0'=\sm{1&0\\0&\det D_0}$. So there are $p$ classes, one for each value of $\det D_0$. The sum is $p+1+p=2p+1$.
+
+\emph{$\rho\notin G$.} The matrix $B$ must map the line spanned by $e_2$ in $N/\gen{e_1}$ to itself, so it is upper triangular, with diagonal entries $e=ln$, $n$, $l$. In \eqref{eq:fam2} we use $f_2$ to make $r=0$, so that $e_2\in G$, and $f_3$ to make $q=0$. A diagonal matrix changes $\kappa e_1A_2$ to $ln\kappa\,e_1A_2^{n/l}$. The power with exponent $l/n$ is $l^2\kappa\,e_1A_2$. It changes $e_3A_1^w$ to $le_3A_1^{nw}$. The power with exponent $1/l$ is $e_3A_1^{nw/l}$, up to a multiple of $e_1$, which we remove with $f_3$ again. So $\kappa$ becomes $1$ or $\delta$ with $l$, and $w$ becomes $0$ or $1$ with $n$. The entry of $B$ above the diagonal in the last two rows adds a multiple of $e_2\in G$ to the second generator, so it does not change $\kappa$ and $w$. Hence the four groups are not conjugate.
+
+The types follow from Theorem~\ref{thm:m1}.
+\end{proof}
+
+In the thesis the numbers for type $C_p^3$ are $2+(2p-1)$, and those for type $M_1$ are $1+2(p-1)+(2p-3)p+4$. With $|\Aut C_p^3|=(p^3-1)|\Aut M_1|$ we get $e(C_p^3,M_1)=(p^3-1)(p^2+p-1)p^2$. This completes Table~\ref{tab:sum}.
+
+\subsection{The prime \texorpdfstring{$3$}{3}}
+The $4\times4$ matrices also show what changes for $p=3$. In Lemma~\ref{lem:expp} the term $\binom p3J^3$ no longer vanishes, and $M^3=1+J^3$. The matrix $J^3$ has only one entry that can be non-zero, the one in the corner, and by \eqref{eq:four} it is $c\cdot b\cdot v_3$, the product of the entries above the diagonal. So
+\[
+(vA_1^aA_2^bA_3^c)^3=bc\,v_3\,e_1 .
+\]
+
+\begin{proposition}\label{prop:three}
+For $p=3$ we have $e'(C_3^3,M_1)=51$ and $e'(M_1,M_1)=318$.
+\lean{ePrime_CpCubed_M1_three,ePrime_M1_M1_three,famOne_iso_iff_three,famTwo_iso_M1_three}
+\end{proposition}
+\begin{proof}
+We use the letters of $C_3^3$. The arguments in Theorems~\ref{thm:elemgen} and~\ref{thm:m1} give the same groups for $p=3$; only their types change. In Step 3 of Theorem~\ref{thm:m1} no element has $A_3$, so all cubes are $1$, and these groups are still isomorphic to $M_1$. There are $(p^2-1)p^3=216$ of them. A group $\gen{e_1,e_3X,e_2Y}$ has exponent $3$ exactly when $bc=0$, because $t=0$ if $b\neq0$. It is abelian exactly when $c=s$. As in Proposition~\ref{prop:m1cases} the groups with $b\neq0$ are counted four times.
+\begin{itemize}
+\item Abelian, exponent $3$: $27$ groups with $b=0$, and $4\cdot2\cdot3$ with $b\neq0$ and $c=s=0$. The sum is $51$.
+\item Not abelian, exponent $3$: $54$ groups with $b=0$, and $4\cdot2\cdot3\cdot2$ with $b\neq0$, $c=0$ and $s\neq0$. Together with the $216$ groups above this is $318$. \qedhere
+\end{itemize}
+\end{proof}
+
+These are the two values that correct the thesis; see Section~\MP{sec:small} of the first paper.
+
+\section{The symmetry of the tables}\label{sec:sym}
+The thesis observed that $\et(G,N)=\et(N,G)$ and $|\Aut N|\,e(G,N)=|\Aut G|\,e(N,G)$, also for each value of $|\Th(G)|$ separately (formulas (4.102) and (4.103)), and asked for the reason. We now explain it with generators.
+
+\subsection{A hint in the lists}
+Compare the $M_2$-braces of type $\Cpp$ and the $(\Cpp)$-skew braces of type $M_2$ with $|\Th(G)|=p$. By Theorems~\ref{thm:mixbraces} and~\ref{thm:m2braces} there are five of each. If we choose the representatives well, the lists are
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+$G\cong M_2$, $N=\Cpp$ & $G\cong\Cpp$, $N=M_2$\\
+\midrule
+$\gen{e_2,\ e_1\alpha_3}$ & $\gen{\tau,\ \sigma\alpha_3}$\\
+$\gen{e_2,\ e_1\alpha_2^{\varepsilon}\alpha_3}$, $\ \varepsilon=1,\delta$ & $\gen{\tau,\ \sigma\alpha_2^{\varepsilon}\alpha_3}$, $\ \varepsilon=1,\delta$\\
+$\gen{e_1,\ e_2\alpha_1^{-1}}$ & $\gen{\sigma,\ \tau\alpha_1^{-1}}$\\
+$\gen{e_1,\ e_2\alpha_1^{-1}\alpha_3}$ & $\gen{\sigma,\ \tau\alpha_1^{-1}\alpha_3}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two columns are the same, with $\sigma$ and $\tau$ in place of $e_1$ and $e_2$. For example, $e_2$ and $e_1\alpha_3$ do not commute, because $\alpha_3(e_2)=e_2+pe_1$. But $\tau$ and $\sigma\alpha_3$ commute, because
+\[
+(\sigma\alpha_3)\tau=\sigma\rho\tau\,\alpha_3=\tau\sigma\,\alpha_3=\tau(\sigma\alpha_3).
+\]
+The commutator that comes from $\alpha_3$ is cancelled by the commutator that $\sigma$ and $\tau$ have themselves. This is the whole idea of the duality.
+
+\subsection{The duality}
+We treat both cases together. Let $(N,M)$ be $(\Cpp,M_2)$ or $(C_p^3,M_1)$. We write $z$ for $pe_1$ or $e_1$, and $e$ for $e_1$ or $e_3$, respectively. So $z=\rho$ is central, and the letters are $e,e_2$ for $N$ and $\sigma,\tau$ for $M$. We write $\alpha_i$ also for $A_i$. Let $K=\Aut(M)\le\Aut(N)$ be as in Lemmas~\ref{lem:two} and~\ref{lem:twoM1}. For $u\in N$ let $u_M=uD_u$ be the element of $M$ over $u$, so $e_M=\sigma$ and $(e_2)_M=\tau$.
+
+\begin{theorem}[Reconstructed]\label{thm:dual}
+Let $p>3$. For $X=\alpha_1^a\alpha_2^b\alpha_3^c$ and $Y=\alpha_1^s\alpha_3^t$ with $bt=0$ and $c-s=1$ let
+\begin{equation}\label{eq:dualgen}
+G=\gen{z,\ eX,\ e_2Y}\le\Hol(N),\qquad\widehat G=\gen{z,\ \sigma X,\ \tau Y}\le\Hol(M).
+\end{equation}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $G$ is regular and isomorphic to $M$. $\widehat G$ is regular and isomorphic to $N$.
+\item Over every point $u$ the elements of $G$ and $\widehat G$ have the same automorphism: if $G=\{u\lambda_u\}$, then $\widehat G=\{u_M\lambda_u\}$.
+\item For $\beta\in K$ we have $\widehat{\beta G\beta^{-1}}=\beta\widehat G\beta^{-1}$, if we define $\widehat G$ by \textup{(ii)} for all conjugates.
+\item Every regular subgroup of $\Hol(M)$ isomorphic to $N$ is conjugate under $K$ to some $\widehat G$.
+\end{enumerate}
+\lean{lambdaFun_twist,existsUnique_isDual,TwistForm.IsDual.exchange}
+\notlean{the form with generators. The Lean theorems state the duality with an alternating form, and Remark~\ref{rem:form} shows that it is the same}
+\end{theorem}
+\begin{proof}
+(i) This is Theorems~\ref{thm:gen}, \ref{thm:m2}, \ref{thm:elemgen} and~\ref{thm:m1}: for $N$ the type is non-abelian because $c-s\neq0$, and for $M$ it is abelian because $c-s=1$.
+
+(ii) Modulo $z$ the letters $e$ and $\sigma$ act in the same way on the points, because $\alpha_3$ is the identity modulo $z$. The same is true for $e_2$ and $\tau$. So for all $i,j$ the elements $(eX)^i(e_2Y)^j$ and $(\sigma X)^i(\tau Y)^j$ lie over the same point modulo $z$. They have the same automorphism $X^iY^j$. The translations by multiples of $z$ belong to both groups. So they have the same automorphism over every point.
+
+(iii) Conjugation by $\beta$ sends $u\lambda_u$ to $\beta(u)\cdot\beta\lambda_u\beta^{-1}$. As $\beta$ is an automorphism of $M$, it sends $u_M\lambda_u$ to $\beta(u)_M\cdot\beta\lambda_u\beta^{-1}$.
+
+(iv) An abelian regular subgroup of $\Hol(M)$ is conjugate under $K$ to $\gen{z,\sigma X,\tau Y}$ with $bt=0$ and $c-s=1$, by Theorems~\ref{thm:m2} and~\ref{thm:m1}. For $M_1$ we use that the groups with $\rho\notin G$ are not abelian.
+\end{proof}
+
+So \emph{we keep the automorphisms and change the letters}. This is the duality of the first paper. It is defined for $c-s=1$. For the other groups of type $M$ we first conjugate.
+
+\begin{theorem}[Reconstructed]\label{thm:symm}
+Let $p>3$ and let $(N,M)$ be as above. Then
+\[
+\et(M,N)=\et(N,M),\quad e'(M,N)=\frac{|\Aut N|}{|\Aut M|}\,e'(N,M),\quad|\Aut N|\,e(M,N)=|\Aut M|\,e(N,M).
+\]
+The first two formulas also hold if we count only the groups with $|\Th(G)|=m$, for each $m$.
+\lean{exists_braceIsoClasses_equiv,eTilde_symm,hgsCount_symm,ePrime_M1_CpCubed_eq_card_altForms,ePrime_M2_Cp2xCp_eq_card_altForms}
+\notlean{the statement for each $m$}
+\end{theorem}
+\begin{proof}
+Let $\mathcal R$ be the set of the regular subgroups $G\le\Hol(N)$ which are conjugate under $K$ to a group $\gen{z,eX,e_2Y}$ with $c-s=1$. By Theorem~\ref{thm:dual}, $G\mapsto\widehat G$ is a bijection from $\mathcal R$ to the regular subgroups of $\Hol(M)$ of type $N$, and it respects conjugation by $K=\Aut(M)$. It also preserves $\Th(G)$. So it remains to compare $\mathcal R$ with the set $\mathcal R'$ of all regular subgroups of $\Hol(N)$ of type $M$. We claim:
+\begin{quote}\itshape
+Every class of $\mathcal R'$ under $\Aut(N)$ contains exactly one class of $\mathcal R$ under $K$, and $|\mathcal R'|=\dfrac{|\Aut N|}{|\Aut M|}\,|\mathcal R|$.
+\end{quote}
+Let $G\in\mathcal R'$. After a conjugation $G=\gen{z,eX,e_2Y}$ with $c-s\neq0$. If $\beta$ maps $\gen z$ to itself, it changes $c-s$ by a factor $\mu(\beta)$. This is $1/b_4$ in Proposition~\ref{prop:mixconj} and $e/\det B_1$ in Proposition~\ref{prop:elemconj}. The factor can be any element of $\F^\times$, and $K$ is the group of the $\beta$ with $\mu(\beta)=1$. So we can make $c-s=1$, and $G$ is conjugate to an element of $\mathcal R$. Now let $\beta$ take one element of $\mathcal R$ to another. We may assume that both have the form $\gen{z,eX,e_2Y}$. The centre of both is $\gen z$, because they are not abelian. So $\beta$ maps $\gen z$ to itself, and $\mu(\beta)=1$. Hence $\beta\in K$. This proves the first part of the claim, and $\et(M,N)=\et(N,M)$.
+
+The stabiliser of $G\in\mathcal R$ in $\Aut(N)$ lies in $K$, by what we just proved. So the class of $G$ under $\Aut(N)$ has $|\Aut N|/|K|$ times as many elements as its class under $K$. This is the second part. The last formula follows from Byott's formula. Conjugation does not change $|\Th(G)|$.
+\end{proof}
+
+The factor is $|\Aut N|/|\Aut M|=p-1$ for $(\Cpp,M_2)$ and $(p^2+p+1)(p-1)=p^3-1$ for $(C_p^3,M_1)$. In the first case it counts the values of $c-s\neq0$. In the second it also counts the lines $\gen z$ of $C_p^3$.
+
+\begin{example}\label{ex:dual}
+In the first paper, Example~\MP{ex:notbiskew} treats the group with parameters $(0,1,0,1,0)$, that is, $\gen{e_1,e_3A_2,e_2A_1}$ in $\Hol(C_p^3)$. Here $c-s=-1$. The matrix $B$ with $B(e_1)=-e_1$ that fixes $e_2$ and $e_3$ commutes with $A_2$ and inverts $A_1$. So it takes this group to $G=\gen{e_1,\ e_3A_2,\ e_2A_1^{-1}}$ with $c-s=1$. The dual is
+\[
+\widehat G=\gen{\rho,\ \sigma A_2,\ \tau A_1^{-1}}\le\Hol(M_1).
+\]
+We check that it is abelian: $(\tau A_1^{-1})(\sigma A_2)=\tau\rho^{-1}\sigma\,A_1^{-1}A_2=\sigma\tau\,A_1^{-1}A_2$, and $(\sigma A_2)(\tau A_1^{-1})=\sigma\tau\,A_2A_1^{-1}$.
+\notlean{this form of the example. The example itself is formalised with the parameters of the first paper}
+\end{example}
+
+\begin{remark}\label{rem:form}
+We compare \eqref{eq:dualgen} with the alternating form of the first paper. There one starts with $G=\{u\lambda_u\}$ and any $c-s=q\neq0$, and changes the addition of $N$ to $u\oplus u'=u+u'+\omega(u,u')$. The element of the new group over $u=xe+ye_2$ is $u\alpha_1^{qy/2}\alpha_3^{-qx/2}$. So the new group is generated by $z$ and
+\[
+\sigma_q=e\,\alpha_3^{-q/2},\qquad\tau_q=e_2\,\alpha_1^{q/2},\qquad\tau_q\sigma_q=z^{q}\,\sigma_q\tau_q ,
+\]
+and the dual is $\gen{z,\sigma_qX,\tau_qY}$. It is abelian because the commutator $s-c$ of $X$ and $Y$ and the commutator $q$ of $\sigma_q$ and $\tau_q$ cancel. For $q=1$ this is \eqref{eq:dualgen}. In the letters of $N$ we have
+\[
+\gen{z,\sigma_qX,\tau_qY}=\gen{z,\ e\,\alpha_1^{a-bq/2}\alpha_2^b\alpha_3^{(c+s)/2},\ e_2\,\alpha_1^{(c+s)/2}\alpha_3^t} .
+\]
+So the dual replaces both $c$ and $s$ by their mean value. That $q=c-s$ is the only choice which works is the uniqueness in Proposition~\MP{prop:form} of the first paper.
+\notlean{it compares two notations. The formulas follow from \eqref{eq:rel}}
+\end{remark}
+
+\begin{compare}
+The first paper proves the duality without the classification. It needs that $Z$ is contained in the annihilator, and then it argues with forms on $B/Z$. That is more general. The proof here uses the lists, so it works only when we have them. But one sees on each skew brace what happens. Both proofs have the same core: the automorphisms $\lambda_u$ do not change, and one commutator cancels another.
+\end{compare}
+
+\subsection{The connection with semidirect products}
+The thesis explains the symmetry for skew braces of semidirect product type (Lemma 4.6.11 and Proposition 4.6.12). Let $\alpha,\beta:H\to\Aut(N_0)$ be homomorphisms such that the image of $\alpha$ is abelian and commutes with the image of $\beta$. Then the set $N_0\times H$ carries an $(N_0\rtimes_\beta H)$-skew brace of type $N_0\rtimes_\alpha H$, and also an $(N_0\rtimes_\alpha H^{\mathrm{op}})$-skew brace of type $N_0\rtimes_\beta H$.
+
+For $N=C_p^3$ take $H=\gen{e_3}$, $N_0=\gen{e_1,e_2}$, $\alpha=1$, and let $\beta$ send $e_3$ to the restriction of $A_3$ to $N_0$. The first skew brace is given by $G=\gen{e_1,e_2,e_3A_3}$: the additive group is $N_0\times H$, and in $G$ the third generator acts on $N_0$ by $A_3$. This is \eqref{eq:dualgen} with $X=A_3$ and $Y=1$. After the exchange $H$ acts on $N_0$ in the additive group, and $\widehat G=\gen{\rho,\tau,\sigma A_3}$ is abelian. The new point in Theorem~\ref{thm:dual} is that $X$ and $Y$ can both be non-trivial, as for all skew braces with $|\Th(G)|=p^2$. Then one cannot see fixed factors $N_0$ and $H$.
+
+\subsection{Which skew braces are bi-skew?}
+A skew brace is \emph{bi-skew} if it is still a skew brace after $+$ and $\circ$ are exchanged. By a result of Caranti \cite{Car20} (Lemma~\MP{lem:biskew} of the first paper), $G=\{u\lambda_u\}$ gives a bi-skew brace if and only if $\lambda_{uv}=\lambda_v\lambda_u$ for all $u,v\in N$, where $uv$ is the product in $N$. In our examples this is easy to see from the generators.
+
+\begin{proposition}[Reconstructed]\label{prop:biskew}
+Let $N$ be one of $\Cpp$, $M_2$, $C_p^3$, $M_1$, and let $G$ be given by $X=\alpha_1^a\alpha_2^b\alpha_3^c$ and $Y=\alpha_1^s\alpha_3^t$, $bt=0$, in the letters of $N$. Then $G$ gives a bi-skew brace if and only if $\alpha_2$ does not occur in $X$, or $Y=1$. In formulas: $bs=0$. The groups in Theorem~\textup{\ref{thm:m1}(II)} do not give bi-skew braces.
+\lean{isBiSkew_cp2xCp_iff,isBiSkew_famOne_iff}
+\notlean{the groups $M_2$ and $M_1$. The Lean theorems treat $\Cpp$ and $C_p^3$. All cases were checked by computer for $p=5$ and $p=7$}
+\end{proposition}
+\begin{proof}
+Let $x$ and $y$ be the exponents of $e$ and $e_2$, or of $\sigma$ and $\tau$, in $u$. The element of $G$ over $u$ is $(eX)^x(e_2Y)^{y-bx(x-1)/2}$ up to a power of $z$, or the same with $\sigma,\tau$. So $\lambda_u=X^xY^{\,y-bx(x-1)/2}$. As $X$ and $Y$ commute, $\lambda_{uv}=\lambda_v\lambda_u$ holds for all $u,v$ exactly when the exponent of $Y$ is additive modulo the order of $Y$. The exponent of $Y$ in $\lambda_{uv}$ minus the one in $\lambda_v\lambda_u$ is $-bxx'$. So the condition is $Y^b=1$. As $bt=0$, this means $bs=0$. If $b\neq0$, then $t=0$, so $bs=0$ is $Y=1$.
+
+In Theorem~\ref{thm:m1}(II) the elements $\rho$ and $\sigma$ commute, so $\lambda_\rho\lambda_\sigma=\lambda_\sigma\lambda_\rho$ if the skew brace is bi-skew. But the powers $R_1$ and $S$ of Step 4 show that $\lambda_\rho$ contains $A_2$ and not $A_3$, and $\lambda_\sigma$ contains $A_3^{1/2}$. So they do not commute.
+\end{proof}
+
+By Theorems~\ref{thm:m2braces} and~\ref{thm:m1braces} we can count. For each value of $c-s$ there are $2p$ or $p$ classes with $b\neq0$, and $2$ or $1$ of them have $s=0$. So for each value of $c-s$ there are $2p+3$ bi-skew braces among the $4p+1$ of type $M_2$, and $p+2$ among the $2p+1$ of type $M_1$ with $\rho\in G$. For type $\Cpp$ we have $7$ of $9$ and $2p+3$ of $4p+1$, and for type $C_p^3$ we have $4$ of $5$ and $p+2$ of $2p+1$. For $C_{p^3}$ it is $2$ of $3$. Altogether $3p^2+8p+18$ of the $6p^2+8p+23$ skew braces of order $p^3$ are bi-skew.
+
+The condition $bs=0$ depends only on $X$ and $Y$. So $G$ gives a bi-skew brace if and only if $\widehat G$ does. The duality concerns the $12p+4$ skew braces with $G\not\cong N$. Of these $6p+10$ are bi-skew. For the other $6p-6$ the exchange of $+$ and $\circ$ is not possible, but the exchange of letters is.
+
+\subsection{Where the symmetry stops}
+The thesis asked whether the symmetry holds for larger $p$-groups. The description by letters shows what can go wrong. The dual $\widehat G$ has the same automorphisms $\lambda_u$ as $G$. If $\widehat G$ is abelian, then $\Th(\widehat G)=\Th(G)$ is abelian. So a group $G$ with non-abelian $\Th(G)$ cannot have an abelian dual.
+
+\begin{proposition}\label{prop:p4}
+Let $p>3$ and $N=C_p^4$ with basis $e_1,\dots,e_4$. There is a regular subgroup $G\cong M_1\times C_p$ of $\Hol(N)$ for which $\Th(G)$ is not abelian. So there is no group $M$ of order $p^4$ on the set $N$, and no abelian regular subgroup $\widehat G$ of $\Hol(M)$, such that $G$ and $\widehat G$ have the same automorphisms over all points.
+\notlean{the separate statement. It is part of the formal proof of the strict inequality \nolinkurl{eTilde_CpFourth_M1xCp_lt}, see Proposition~\MP{prop:fail} of the first paper}
+\end{proposition}
+\begin{proof}
+Consider the unitriangular matrices
+\[
+X=\begin{pmatrix}1&1&1&0\\0&1&2&0\\0&0&1&0\\0&0&0&1\end{pmatrix},\qquad Y=\begin{pmatrix}1&0&0&0\\0&1&0&1\\0&0&1&0\\0&0&0&1\end{pmatrix},\qquad W=\begin{pmatrix}1&0&0&1\\0&1&0&0\\0&0&1&0\\0&0&0&1\end{pmatrix},
+\]
+and $G=\gen{e_4X,\ e_3Y,\ e_2W,\ e_1}$. So $X$ sends $e_2$ to $e_2+e_1$ and $e_3$ to $e_3+2e_2+e_1$, $Y$ sends $e_4$ to $e_4+e_2$, and $W$ sends $e_4$ to $e_4+e_1$. Then $XY=WYX$, and $W$ is central. We check this relation for the elements of $G$:
+\begin{align*}
+(e_4X)(e_3Y)&=(e_4+e_3+2e_2+e_1)\,XY,\\
+(e_2W)(e_3Y)(e_4X)&=(e_2W)\bigl((e_3+e_4+e_2)YX\bigr)=(2e_2+e_3+e_4+e_1)\,WYX .
+\end{align*}
+So they agree. In the same way $e_2W$ commutes with $e_4X$: the products are $(e_4+e_2+e_1)XW$ and $(e_2+e_4+e_1)WX$. It also commutes with $e_3Y$ and $e_1$. As $5\le p$, all elements have order $p$, as in Lemma~\ref{lem:expp}. So $|G|\le p^4$. The group is transitive, because we can adjust the coordinates of $e_4,e_3,e_2,e_1$ in turn. So $G$ is regular, and $G\cong M_1\times C_p$. But $X$ and $Y$ do not commute.
+\end{proof}
+
+The first paper shows more: for $N=C_p^4$ and $M=M_1\times C_p$ the map from abelian groups to non-abelian ones is still injective, but by this example it is not surjective. So $\et(N,M)<\et(M,N)$.
+
+\section{Two additions in general}\label{sec:general}
+We collect what is needed for the change of letters, to see how far it can be generalised. Let $M$ be a finite group of odd order and of nilpotency class at most $2$. We write $M$ multiplicatively and put $[u,v]=uvu^{-1}v^{-1}$. This commutator is central, and it is multiplicative in $u$ and in $v$. For $u\in M$ let $u^{1/2}$ be the unique element with square $u$. It is a power of $u$. By an idea of Baer \cite{Bae38},
+\begin{equation}\label{eq:baer}
+u+v=uv\,[u,v]^{-1/2}
+\end{equation}
+is the addition of an abelian group $M^+$ on the same set. For $M=M_1,M_2$ this is $C_p^3$ and $\Cpp$.
+
+\begin{theorem}[Reconstructed]\label{thm:general}
+Let $M$ be a finite group of odd order and class at most $2$. As groups of permutations of the set $M$ we have
+\[
+\Aut(M)\le\Aut(M^+)\qquad\text{and}\qquad\Hol(M)=M^+\,\Aut(M)\le\Hol(M^+).
+\]
+For $u\in M$ the left multiplication $u_M$ in $M$ is $u_M=u_+\cdot c$, where $u_+$ is the translation by $u$ in $M^+$, and $c$ is the inner automorphism of $M$ given by $u^{1/2}$.
+\notlean{not planned for this paper. For $M_1$ and $M_2$ it is contained in \nolinkurl{exists_holTransport}. For all groups of class $2$ it would be the first step of a formalisation at order $p^4$}
+\end{theorem}
+\begin{proof}
+The addition \eqref{eq:baer} is defined by the product of $M$. So every automorphism of $M$ respects it. Let $w=u^{1/2}$. As the commutator is multiplicative and $w^2=u$, $[w,v]=[u,v]^{1/2}$. This element is central, so $[u,[w,v]]=1$ and $x+[w,v]=x\,[w,v]$ for all $x$. Hence
+\[
+u+wvw^{-1}=u+[w,v]\,v=(u+v)\,[u,v]^{1/2}=uv .
+\]
+So $u_M=u_+c$ with $c(v)=wvw^{-1}$ and $c\in\Aut(M)$. Therefore $u_M\in M^+\Aut(M)$ and $u_+\in M\Aut(M)$, and the two products of groups are equal.
+\end{proof}
+
+So for every such $M$ the regular subgroups of $\Hol(M)$ are the regular subgroups $G$ of $\Hol(M^+)$ with $\Th(G)\le\Aut(M)$. In other words, \emph{every skew brace with additive group $M$ is obtained from a brace with additive group $M^+$ and the same multiplication $\circ$.} The connection between skew braces and Baer's construction is also studied in \cite{EGGK26}, which should be compared with this section before it is used elsewhere.
+
+\subsection{Four steps for another group}
+Let $M$ be a $p$-group of class $2$, $p$ odd. The method of Sections~\ref{sec:m2} and~\ref{sec:m1} becomes the following.
+\begin{enumerate}[leftmargin=2em]
+\item Find the regular subgroups of $\Hol(M^+)$ with $\Th(G)$ in a Sylow $p$-subgroup $P$ of $\Aut(M^+)$. Write them with generators $e_iX_i$, where $e_i$ are generators of $M^+$.
+\item Keep those for which all $X_i$ are automorphisms of $M$.
+\item Write the generators in the letters of $M$, with $\sigma_i=e_ic_i$ and $c_i$ the inner automorphism of $e_i^{1/2}$. The commutators of the $\sigma_iX_i$ are those of the $e_iX_i$ in $M^+$. So the type of $G$ does not have to be calculated again.
+\item Find the classes under $\Aut(M)$, which is smaller than $\Aut(M^+)$.
+\end{enumerate}
+The abelian group $M^+$ is the only one for which the first step has to be done. At order $p^4$, $p>3$, six of the ten non-abelian groups have class $2$. The other four have class $3$. For them \eqref{eq:baer} does not give an abelian group, and one needs the longer formula of Lazard, which works for class less than $p$.
+
+\subsection{When does the duality work?}
+Let $N$ be an abelian group of odd order and $G=\{u\lambda_u\}$ a regular subgroup of $\Hol(N)$. We want to keep the $\lambda_u$ and change the letters. So we look for a group $M$ of class $2$ with $M^+=N$, and put $\widehat G=\{u_M\lambda_u\}$. The following conditions are sufficient. The first paper proves this for any skew brace (Lemma~\MP{lem:twist}).
+
+\begin{proposition}\label{prop:twist}
+Let $[\,,]_M$ be the commutator of $M$, regarded as a map $N\times N\to N$, and let $Z\le N$ be a subgroup that contains its values. Suppose that
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\lambda_z=1$ and $\lambda_u(z)=z$ for all $z\in Z$ and $u\in N$, and $Z$ is central in $M$,
+\item every $\lambda_u$ is an automorphism of $M$.
+\end{enumerate}
+Then $\widehat G=\{u_M\lambda_u\}$ is a regular subgroup of $\Hol(M)$. Its commutators are the ones of $G$ multiplied by those that come from $M$: if $g,h\in G$ lie over $u,v$ and commute modulo $Z$, and $\hat g,\hat h\in\widehat G$ lie over the same points, then
+\begin{equation}\label{eq:cancel}
+\hat g\hat h\hat g^{-1}\hat h^{-1}=ghg^{-1}h^{-1}\cdot\bigl([u,\lambda_u(v)]_M\,[v,\lambda_v(u)]_M^{-1}\bigr)^{1/2}.
+\end{equation}
+\lean{lambdaFun_twist,mem_annihilator_twist}
+\notlean{formula \eqref{eq:cancel} in this form}
+\end{proposition}
+\begin{proof}
+By (b), $(u_M\lambda_u)(v_M\lambda_v)=\bigl(u\cdot\lambda_u(v)\bigr)_M\lambda_u\lambda_v$, with the product of $M$. The point $u\cdot\lambda_u(v)=u+\lambda_u(v)+\frac12[u,\lambda_u(v)]_M$ differs from the point $u+\lambda_u(v)$ of $gh$ by an element of $Z$. By (a), $Z\le G$, and the elements of $G$ over points that differ by an element of $Z$ have the same automorphism. So $\lambda_u\lambda_v$ belongs to the point $u\cdot\lambda_u(v)$, and $\widehat G$ is closed under multiplication. It has one element over each point.
+
+For the commutator we compare points. The point of $\hat g\hat h$ is the point of $gh$ plus $\frac12[u,\lambda_u(v)]_M$, and similarly for $\hat h\hat g$. The elements of $Z$ are central in $G$ and $\widehat G$. If $gh=k\cdot hg$ with $k\in Z$, then $\hat g\hat h=k'\cdot\hat h\hat g$, where $k'-k=\frac12\bigl([u,\lambda_u(v)]_M-[v,\lambda_v(u)]_M\bigr)$.
+\end{proof}
+
+So $\widehat G$ is abelian exactly when the commutators of $M$ cancel those of $G$ in \eqref{eq:cancel}. At order $p^3$ there is one central direction $z$ and one commutator $c-s$, so there is one equation with one unknown $q$, and it always has a solution. This is why the symmetry holds without exception. For larger groups there are three possible obstructions.
+\begin{enumerate}[leftmargin=2em]
+\item The commutator of $G$ may not lie in a subgroup $Z$ as in (a). Then $\Th(G)$ can be non-abelian, and there is no abelian dual at all. This happens in Proposition~\ref{prop:p4}.
+\item The condition (b) restricts $M$. If $N/Z$ has more than two generators, the automorphisms $\lambda_u$ need not preserve the commutator that we want to use. At order $p^3$ this is automatic, because a matrix of $p$-power order in $\GL_2(\F)$ has determinant $1$.
+\item There can be several commutators, and \eqref{eq:cancel} is then a system of linear equations for $[\,,]_M$.
+\end{enumerate}
+The first paper proves that the symmetry also holds for the two non-cyclic groups of order $p^n$, $3\le n<p$, with a cyclic subgroup of index $p$ (Proposition~\MP{prop:cyclic}). There is again only one central direction and one commutator.
+
+\subsection{Questions}
+\begin{enumerate}[leftmargin=2em]
+\item Let $N=C_{p^m}\times C_{p^n}$, and let $M=C_{p^m}\rtimes C_{p^n}$ have a commutator subgroup $\gen z$ of order $p$. A regular subgroup is $G=\gen{e_1X,e_2Y}$. Are the regular subgroups again given by a condition such as $bt=0$, and is the type given by $c-s$?
+\item For $N=C_p^4$, which groups $\Th(G)$ occur? For those with abelian $\Th(G)$, when does \eqref{eq:cancel} have a solution?
+\item For $M$ of class $3$, is there a description of $\Hol(M)$ as in Theorem~\ref{thm:general}? The left multiplication is then not a translation times an inner automorphism, because the formula of Lazard contains commutators of length $3$.
+\end{enumerate}
+We do not claim that these questions are open; the literature has not been searched for them.
+
+\section{What is different?}\label{sec:different}
+
+\subsection{Two ways to organise the same facts}
+\begin{center}\small
+\begin{tabular}{p{.16\linewidth}p{.37\linewidth}p{.37\linewidth}}
+\toprule
+ & Thesis and this paper & First paper\\
+\midrule
+Object & $G=\gen{e_1X,e_2Y}$, given by generators & $G=\{[u,\lambda_u]\}$, given by a function\\
+First choice & the sizes of $G\cap N$ and $\Th(G)$ & the points $e_1$ and $e_2$\\
+Unknowns & the vectors $u,v$ in $u\alpha_1$, $v\alpha_3$ & the exponents in $X$ and $Y$\\
+Closed under products & automatic; the order must be bounded & must be checked; the order is clear\\
+Types & four different conditions for $M_2$ & one condition on $c-s$\\
+$N=M_2$ and $M_1$ & new calculation in the thesis; new letters here & transport to $\Cpp$ and $C_p^3$\\
+Duality & exchange $e_1,e_2$ for $\sigma,\tau$ & add an alternating form\\
+Strength & one can see and test each example & no cases, short to formalise\\
+Weakness & many cases, mistakes in ranges & hard to see the individual groups\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{What the comparison shows}
+We make some observations. They are about these three texts, and not about AI or human mathematics in general.
+
+\emph{The key step is a change of the unknowns.} The thesis asks which vectors belong to given automorphisms. The first paper asks which automorphisms belong to given vectors. Formula \eqref{eq:B0D} says that the answers are inverse matrices. After this change most cases disappear. It is a small step, but it is hard to see from inside a long calculation.
+
+\emph{The first paper hides the generators.} It uses \eqref{eq:XY} only as a remark, although the parameters are easiest to remember as the exponents of two generators. The proof of Theorem~\ref{thm:gen} is shorter than its counterpart. A formal proof has to know the element over each point, and this may be the reason why the first paper works with the function $\lambda$. For a reader it is not necessary.
+
+\emph{Working in both languages gave something new.} The count with a fixed value of $c-s$ (Theorems~\ref{thm:m2braces} and~\ref{thm:m1braces}) and the description of the duality as an exchange of letters (Theorem~\ref{thm:dual}) were found when the arguments of the first paper were translated back. They could replace longer passages there.
+
+\emph{Mistakes are of a different kind.} The two wrong values in the thesis, both for $p=3$, come from two families in which the value $0$ of a parameter was left out. A long list of cases invites such mistakes, and a formal proof finds them. A short structural proof has another risk: the reader accepts a step such as ``$P$ acts trivially on $Z$'' without seeing what it is needed for.
+
+\subsection{Table of corresponding statements}
+\begin{center}\small
+\begin{tabular}{llll}
+\toprule
+This paper & First paper & Thesis & Subject\\
+\midrule
+Example~\ref{ex:p2} & Example \MP{ex:p2} & 5.4.1 & order $p^2$\\
+Theorem~\ref{thm:cyc} & Theorem \MP{thm:cyclic} & Section 4.1 & $C_{p^n}$\\
+Lemma~\ref{lem:facts} & (\MP{eq:mul}), \MP{lem:powers}, (\MP{eq:conjP}) & (4.6), (4.8) & $\alpha_1,\alpha_2,\alpha_3$\\
+Theorem~\ref{thm:gen} & \MP{thm:family}, \MP{prop:types}, \MP{cor:eprime} & 4.2.2, 4.2.4 & regular subgroups, $\Cpp$\\
+Theorem~\ref{thm:mixbraces} & \MP{thm:orbits} & 4.2.2, 4.2.4 & braces of type $\Cpp$\\
+Lemmas~\ref{lem:two}, \ref{lem:twoM1} & \MP{lem:transport} & --- & two additions\\
+Theorem~\ref{thm:m2} & \MP{prop:M2transport} & 4.5.2, 4.5.4 & regular subgroups, $M_2$\\
+Theorem~\ref{thm:m2braces} & \MP{prop:M2orbits} & 4.5.2, 4.5.4 & skew braces of type $M_2$\\
+Theorem~\ref{thm:elemgen} & \MP{thm:families}, \MP{prop:elemtypes}, \MP{lem:line} & 4.3.2--4.3.6 & regular subgroups, $C_p^3$\\
+Proposition~\ref{prop:elemcases} & \MP{lem:linecount}, \MP{prop:elemeprime} & 4.3.2, 4.3.4 & numbers, $C_p^3$\\
+Theorem~\ref{thm:elembraces} & \MP{lem:elemconj}, \MP{thm:elemorbits} & 4.3.2, 4.3.4 & braces of type $C_p^3$\\
+Theorem~\ref{thm:m1} & \MP{prop:M1transport}, \MP{prop:M1fam} & 4.4.2--4.4.6 & regular subgroups, $M_1$\\
+Proposition~\ref{prop:m1cases} & \MP{prop:M1eprime} & 4.4.2--4.4.6 & numbers, $M_1$\\
+Theorem~\ref{thm:m1braces} & \MP{prop:M1one}, \MP{prop:M1two} & 4.4.2--4.4.6 & skew braces of type $M_1$\\
+Theorems~\ref{thm:dual}, \ref{thm:symm} & Theorem B, \MP{prop:form}, \MP{prop:fibre} & (4.102), (4.103) & symmetry\\
+Proposition~\ref{prop:biskew} & \MP{rem:biskew}, \MP{prop:biskewcount} & --- & bi-skew braces\\
+Proposition~\ref{prop:p4} & \MP{prop:fail} & --- & order $p^4$\\
+Theorem~\ref{thm:general} & --- & --- & groups of class $2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Status}
+This text was written to be read next to the first paper, and is not meant for separate publication. The proofs marked \emph{Reconstructed} and \emph{Shortened} and all comparisons were written by an AI system. They have not been reviewed by a person. The theorems with a green label are proved in Lean, but by the arguments of the first paper; the proofs written here are not formalised. The lists and numbers for order $p^3$ were compared with a direct computer calculation for $p=5$ and $p=7$, with the script \texttt{check.py} that belongs to this text. The conjugation formulas, the change of letters and the example of order $p^4$ were tested with \texttt{check\_more.py}. A numerical check is not a proof. The numbers of the lemmas and formulas of the thesis were taken from a new compilation of its source file, and should be compared with the official version.
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+\end{document}

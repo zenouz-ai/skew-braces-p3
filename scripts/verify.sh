@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 (cd lean_src && { [[ -d .lake/packages/mathlib/.lake/build ]] || lake exe cache get; } && lake build)
 python3 scripts/check_paper.py
+python3 scripts/check_paper.py thesis_style/main.tex
 python3 scripts/check_examples.py & pid=$!
 python3 scripts/check_geometry.py
 wait "$pid"

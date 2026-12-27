@@ -27,6 +27,7 @@
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{example}[theorem]{Example}
 \newtheorem{remark}[theorem]{Remark}
+\newtheorem*{remark*}{Remark}
 \numberwithin{equation}{section}
 
 \expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\,}
@@ -134,17 +135,30 @@ $\widehat{\widehat B}\cong B$. Moreover $\widehat B$ can be taken on the same se
 
 Here $\lambda_a$ is the map $b\mapsto-a+a\circ b$ for $a\in B$.
 
+\subsection*{Skew braces in terms of the maps \texorpdfstring{$\lambda_a$}{lambda}}
+We use these maps throughout, because they give an equivalent definition of a skew brace. By definition $a\circ b=a+\lambda_a(b)$, so $+$ and the maps $\lambda_a$ determine $\circ$. If we add $-a$ on the left of \eqref{eq:brace}, we get
+\[
+\lambda_a(b+c)=(-a+a\circ b)+(-a+a\circ c)=\lambda_a(b)+\lambda_a(c).
+\]
+So \eqref{eq:brace} says exactly that each $\lambda_a$ is an automorphism of $(B,+)$; it is bijective because $(B,\circ)$ is a group. That $\circ$ is associative then says that
+\begin{equation}\label{eq:lambdahom}
+\lambda_{a\circ b}=\lambda_a\lambda_b\qquad(a,b\in B).
+\end{equation}
+\lean{lambdaFun_mul,lambdaAut_circ}
+Conversely, let $(B,+)$ be a group with an automorphism $\lambda_a$ for each $a\in B$, and put $a\circ b=a+\lambda_a(b)$. If \eqref{eq:lambdahom} holds, then $B$ is a skew brace. This is the content of Theorem~\ref{thm:dictionary}, where the pairs $[a,\lambda_a]$ form a group.
+
+So we can change the addition of a skew brace and keep the maps $\lambda_a$. If $\oplus$ is a new group operation on $B$, we put $a\odot b=a\oplus\lambda_a(b)$. Then $(B,\oplus,\odot)$ is a skew brace as soon as each $\lambda_a$ is an automorphism of $(B,\oplus)$ and $\lambda_{a\odot b}=\lambda_a\lambda_b$. This is how the duality works.
 
 \subsection*{The idea of the duality}
 The smallest example shows what happens. Let $B=\F^3$ with elements $(z;x,y)$, let $+$ be the usual addition and put
 \[
 u\circ u'=\bigl(z+z'+\tfrac12(xy'-yx');\;x+x',\;y+y'\bigr)\qquad\text{for } u=(z;x,y),\ u'=(z';x',y').
 \]
-Then $(B,\circ)\cong M_1$ and $B$ is a skew brace. Here $\lambda_u$ adds $\frac12(xy'-yx')$ to the first coordinate of $u'$. Now keep the maps $\lambda_u$, and subtract the same term from the addition:
+Here $xy'$ is the product in $\F$. The map $\lambda_u$ adds $\frac12(xy'-yx')$ to the first coordinate of $u'$. It is linear in $u'$, and it depends only on $x$ and $y$, which are added in $u\circ u'$. So \eqref{eq:lambdahom} holds, and $B$ is a skew brace. The products $u\circ u'$ and $u'\circ u$ differ by $xy'-yx'$ in the first coordinate, so $\circ$ is not commutative. For $u'=u$ the additional term is $0$, so every $u\neq0$ has order $p$ in $(B,\circ)$. Hence $(B,\circ)\cong M_1$. Now keep the maps $\lambda_u$, and subtract the same term from the addition:
 \[
 u\oplus u'=\bigl(z+z'-\tfrac12(xy'-yx');\;x+x',\;y+y'\bigr).
 \]
-The new second operation is $u\oplus\lambda_u(u')=u+u'$. So $\oplus$ is non-abelian, the second operation is abelian, and the two groups have changed places.
+The maps $\lambda_u$ do not change $x'$ and $y'$, so they are also automorphisms for $\oplus$. The new second operation is $u\odot u'=u\oplus\lambda_u(u')=u+u'$, because the two terms cancel, and $\lambda_{u\odot u'}=\lambda_u\lambda_{u'}$ as before. So $\oplus$ is non-abelian, the second operation is abelian, and the two groups have changed places.
 
 In this example the duality is only an exchange of $+$ and $\circ$, up to isomorphism: the map $u\mapsto-u$ carries $\circ$ to $\oplus$ and preserves the usual addition. In general $(B,\circ,+)$ is not a skew brace. But for every skew brace in Theorem~\ref{thm:duality} there is
 exactly one alternating form on $B/Z$, with values in a central subgroup $Z$ of order $p$, that makes the non-abelian operation abelian when it is added to $+$ and the maps $\lambda_a$ are kept. It always exchanges the two groups. Example~\ref{ex:notbiskew} is a case where this is not visible at first sight.
@@ -156,21 +170,13 @@ The author found the numbers in Table~\ref{tab:main} during doctoral research, w
 observations. Such a classification by hand soon becomes cumbersome. The symmetry of the tables was noticed then, but it could be explained only in special cases.
 
 In recent years generative AI, combined with proof assistants such as Lean, has been used with success in mathematics. AI systems have solved olympiad problems with proofs that Lean checks \cite{AlphaProof}, have found new constructions in several areas \cite{GGTW25}, and have
-helped to complete the formal proof of the optimal sphere packing in dimension $8$ \cite{SP26}. In the last months of 2026 they reached famous open problems. A proof of the Riemann hypothesis was released by Alp\"oge as a Lean library of $17$ million lines, and the Lean and Mathlib communities certified the statement and the proof \cite{LeanRH}. OpenAI announced a proof, found by one of its models, that the algebraic and the analytic rank of an
-elliptic curve over $\mathbb{Q}$ are equal, which is the main part of the conjecture of Birch and Swinnerton-Dyer. Its Lean version was checked independently \cite{QuantaBSD}. 
-
-Two well-known conjectures on sums of integers were also settled in this way in December 2026. The $abc$ conjecture says that for coprime positive integers with $a+b=c$ the number $c$ is rarely much larger than the product of the primes that divide $abc$. Beal's conjecture says that if $A^x+B^y=C^z$ with positive integers and all exponents at least $3$, then $A$, $B$ and $C$ have a common prime factor; it contains Fermat's Last Theorem.
-OpenAI released Lean proofs of both, and Sutherland checked them independently \cite{SutherlandABC,SutherlandBeal}. OpenAI's proofs for elliptic curves and for the $abc$ conjecture use a new technique, called arithmetic tensor geometry, which its model developed \cite{QuantaBSD}.
-
-OpenAI also announced solutions of the Navier--Stokes equations, with a smooth external force, that become singular in finite time \cite{NewtonNS}. In this case another paper argues that the Lean proof does not correspond to the written one \cite{NSLost}.
-
-The method is similar in all these cases: a model searches for the argument, and Lean checks it. The proof that Lean checks need not be the one that is written for people: for Beal's conjecture the two are different \cite{SutherlandBeal}. At the time of writing, experts are still working to understand these proofs. A formal proof shows that a theorem is true, but it need not show why.
+helped to complete the formal proof of the optimal sphere packing in dimension $8$ \cite{SP26}. In the last months of 2026 they reached famous open problems. Lean proofs were released of the Riemann hypothesis \cite{LeanRH}, of the main part of the conjecture of Birch and Swinnerton-Dyer \cite{QuantaBSD}, and of the $abc$ and Beal conjectures \cite{SutherlandABC,SutherlandBeal}, and they were checked independently. For a result on the Navier--Stokes equations \cite{NewtonNS} it is disputed whether the Lean proof corresponds to the written one \cite{NSLost}.
+In all these cases a model searches for the argument, and Lean checks it. A formal proof shows that a theorem is true, but it need not show why, and experts are still working to understand these proofs.
 
 Progress of this kind was the reason to return to the thesis. Our problem is much smaller, and we use the same tools with a different aim. The plan was to formalise the results of the thesis with the help of AI, to use this to find shorter proofs that a person can read, and to build a way of working that makes further progress on skew braces faster.
 
-This paper is the result. A thesis of about $200$ pages, which also contains background material, has become a paper of about thirty pages. Lean checks the main theorems. The computer algebra system GAP enumerates small cases; it exposed two wrong values, and it was used to test
+This paper is the result. A thesis of about $200$ pages, which also contains background material, has become a paper of fewer than forty pages. Lean checks the main theorems. The computer algebra system GAP enumerates small cases; it exposed two wrong values, and it was used to test
 statements before we tried to prove them. The symmetry now has an explanation, and we know that it does not extend to all groups of order $p^4$. A companion paper \cite{NZproc} describes how the work was organised, with the AI models, the time and the cost, so that others can use the same method.
-
 
 \subsection*{Earlier work and what is new}
 The complete Theorem~\ref{thm:main} is due to the author's thesis \cite{NZ18}. The case $N=M_1$ was published in \cite{NZ19}.
@@ -189,7 +195,7 @@ Mathlib \cite{Mathlib}. Section~\ref{sec:lean} says exactly what is formalised.
 \end{enumerate}
 
 Skew braces that remain skew braces when $+$ and $\circ$ are exchanged are called \emph{bi-skew}. They were introduced by Childs \cite{Chi19}, who proved the second formula in \eqref{eq:sym} for
-the Hopf--Galois structures that they give, and were studied further by Caranti \cite{Car20}. Not all skew braces of order $p^3$ are bi-skew (Remark~\ref{rem:biskew}).
+the Hopf--Galois structures that they give, and were studied further by Caranti \cite{Car20}. Not all skew braces of order $p^3$ are bi-skew; Proposition~\ref{prop:biskewcount} counts them.
 To make a non-abelian addition abelian by half of its commutator is an old idea of Baer \cite{Bae38}. It was recently applied to skew braces in \cite{EGGK26}, and in the other direction in \cite{Dam26}, with $\circ$ kept fixed.
 
 \subsection*{How to read this paper}
@@ -198,7 +204,7 @@ to~\ref{sec:M1} treat the five additive groups. In each case we first conjugate 
 unitriangular matrices. Then we read off the parameters, and count orbits. Section~\ref{sec:first} shows all steps of this method for groups of order $p^2$, where they take one page. We recommend to read it first. A reader who is interested only in the duality can go from Section~\ref{sec:prelim} directly to Section~\ref{sec:duality}, which uses only
 a few short facts from the sections in between. Section~\ref{sec:geometry} describes the results in geometric language, and is not used elsewhere.
 
-Every numbered statement has a label. A green label gives the names of the Lean theorems that prove it. An orange label says what is not proved in Lean, and why. Section~\ref{sec:lean} gives the details.
+Every numbered statement has a label. A green label gives the names of the Lean theorems that prove it. An orange label says what is not proved in Lean, and why. Readers who are interested in formalisation can look up the green names in the public Lean project, which is linked in Section~\ref{sec:lean}. There they can check the exact formal statement, rerun the proof, or use the theorem in their own work. Section~\ref{sec:lean} also says how the formal statements differ from the text.
 
 \section{Skew braces and regular subgroups}\label{sec:prelim}
 
@@ -309,7 +315,7 @@ Section~\ref{sec:small}.
 We use the same four steps for every additive group $N$:
 \begin{enumerate}[leftmargin=2em]
 \item By Lemma~\ref{lem:sylow} we may assume that every $\lambda_u$ lies in a Sylow subgroup $P$ of $\Aut(N)$. We write its elements as matrices with a few entries.
-\item The condition that $\lambda$ is a homomorphism on $(N,\circ)$ determines $\lambda$ from its values on two or three elements. This gives a list with few parameters.
+\item By \eqref{eq:lambda}, $\lambda$ is a homomorphism on $(N,\circ)$, so it is determined by its values on two or three generators of this group. This gives a list with few parameters. Note that the operation here is $\circ$, and not $+$: in general $\lambda_{u+v}$ is neither $\lambda_u\lambda_v$ nor $\lambda_v\lambda_u$ (see Lemma~\ref{lem:biskew}).
 \item We find the isomorphism type of each group in the list.
 \item We determine how $\Aut(N)$ changes the parameters, and count the orbits. This gives $\et$. The number of all regular subgroups gives $e'$, and with Theorem~\ref{thm:byott} it gives $e$.
 \end{enumerate}
@@ -317,13 +323,16 @@ We use the same four steps for every additive group $N$:
 We show this for $N=\F^2$, where $p$ is odd. The result is used again later.
 
 \begin{example}[Order $p^2$]\label{ex:p2}
-\emph{Step 1.} Let $P$ be the group of the maps $(x,y)\mapsto(x,\,y+Bx)$ with $B\in\F$. It is a Sylow $p$-subgroup of $\GL_2(\F)$. Let $H\le N\rtimes P$ be regular, and write $B(x,y)$ for the entry of $\lambda_{(x,y)}$. Then
+\emph{Step 1.} Let $\alpha$ be the map $(x,y)\mapsto(x,\,y+x)$, and let $P=\langle\alpha\rangle$. It has order $p$, and it is a Sylow $p$-subgroup of $\GL_2(\F)$. If we write the coordinates in the order $(y,x)$, then $\alpha$ is the upper triangular matrix $\begin{pmatrix}1&1\\0&1\end{pmatrix}$. Let $H\le N\rtimes P$ be regular, and let $\lambda_{(x,y)}=\alpha^{B(x,y)}$. Then
 \begin{equation}\label{eq:firstcirc}
 (x,y)\circ(x',y')=\bigl(x+x',\;y+y'+B(x,y)\,x'\bigr).
 \end{equation}
 
-\emph{Step 2.} A group of order $p^2$ is abelian. If we exchange the two factors, we get $B(x,y)\,x'=B(x',y')\,x$. For $(x',y')=(1,0)$ and $b=B(1,0)$ this says $B(x,y)=bx$. Conversely, for each $b\in\F$ the function $bx$ is additive for $\circ$, so it gives a regular subgroup $H_b$. So there are $p$
-regular subgroups in $N\rtimes P$, with one parameter $b$.
+\emph{Step 2.} Put $e_1=(1,0)$ and $e_2=(0,1)$, so $\alpha$ fixes $e_2$ and sends $e_1$ to $e_1+e_2$. The group $H$ contains one element $[e_1,\alpha^b]$ over $e_1$ and one element $[e_2,\alpha^k]$ over $e_2$. A group of order $p^2$ is abelian, so these two elements commute. Their products are $[e_1+e_2,\alpha^{b+k}]$ and $[e_2+e_1+ke_2,\alpha^{b+k}]$. So $k=0$, and
+\[
+H=H_b=\langle\,[e_2,1],\;[e_1,\alpha^b]\,\rangle,\qquad b\in\F.
+\]
+The elements of $H_b$ are the products $[e_1,\alpha^b]^x[e_2,1]^j$. Their first coordinate is $x$ and their automorphism is $\alpha^{bx}$. So $B(x,y)=bx$. Conversely, for each $b$ the two generators commute, and $H_b$ is regular. So there are $p$ regular subgroups in $N\rtimes P$, with one parameter $b$.
 
 \emph{Step 3.} An element of $N\rtimes P$ is a unipotent $3\times3$ matrix $1+M$, and $M^3=0$. So $(1+M)^p=1+M^p=1$ for $p\ge3$. Hence $H_b\cong C_p^2$ for all $b$.
 
@@ -333,7 +342,7 @@ regular subgroups in $N\rtimes P$, with one parameter $b$.
 \]
 To count all regular subgroups, note that for $b\neq0$ the maps $\lambda_u$ of $H_b$ fix exactly one line through $0$, the line $x=0$. There are $p+1$ lines, and all look the same. So $e'(C_p^2,C_p^2)=1+(p+1)(p-1)=p^2$.
 
-\emph{A curve.} For $b=1$ the powers of $(1,0)$ for $\circ$ are the points $\bigl(x,\frac{x(x-1)}2\bigr)$. They lie on a parabola. This is where the terms $\frac{x(x-1)}2$ in the formulas below come from.
+\emph{A curve.} For $b=1$ the powers of $(1,0)$ for $\circ$ are the points $\bigl(x,\frac{x(x-1)}2\bigr)$. They lie on a parabola. This is where the terms $\frac{x(x-1)}2$ in the formulas below come from. The generators alone do not show these terms. They appear when we write down the element of $H$ over every point.
 \notlean{it shows the method in a small case, and no formal proof uses it}
 \end{example}
 
@@ -1260,7 +1269,8 @@ Let $p>3$, and let $B$ be a skew brace of order $p^3$ whose groups $(B,+)$ and $
 
 \begin{lemma}\label{lem:Zann}
 $Z\le\Ann(B)$, and $B/Z$ is elementary abelian of order $p^2$ for both operations.
-\notlean{not yet a separate statement. What is needed from it is proved inside the formal proof of Proposition~\ref{prop:form}}
+\lean{annihilator_eq_center}
+\notlean{that $B/Z$ is elementary abelian for both operations, as a separate statement. No formal proof uses it}
 \end{lemma}
 \begin{proof}
 Let $(B,+)$ be non-abelian. Every $\lambda_a$ maps its centre $Z$ to itself. As $a\mapsto\lambda_a$ is a homomorphism on a $p$-group and $|Z|=p$, every $\lambda_a$ is the identity on $Z$. For $z\in Z$ and $a\in B$ we have $z\circ a=a\circ z$, because $(B,\circ)$ is abelian. This says $z+\lambda_z(a)=a+z$,
@@ -1346,6 +1356,33 @@ $A=\Cpp$, then $\omega$ is determined by $t=\omega(e_1,e_2)$, which has order $p
 
 With Theorem~\ref{thm:byott} this gives $|\Aut P|\,e(A,P)=|\Aut A|\,e'(A,P)=|\Aut P|\,e'(P,A)=|\Aut A|\,e(P,A)$ again.
 
+\begin{remark*}[The duality with generators]
+For the skew braces of this section, the change of addition can also be seen as a change of generators. Let $A$ be $\Cpp$ or $C_p^3$. For $A=C_p^3$ we write $e_1=(0;1,0)$ and $e_2=(0;0,1)$, so that in both cases $(A,B,C)$ sends $e_1$ to $e_1+Az_0+Be_2$ and $e_2$ to $e_2+Cz_0$. Let $G$ be a
+non-abelian regular subgroup of $\Hol(A)$. By Theorems~\ref{thm:family} and~\ref{thm:families} and Lemma~\ref{lem:line} we may assume, after a conjugation, that
+\[
+G=\bigl\langle\,[z_0,1],\ [e_1,X],\ [e_2,Y]\,\bigr\rangle,\qquad X=(a,b,c),\quad Y=(s,0,t),\quad bt=0,\quad q:=c-s\neq0 .
+\]
+Here $X$ and $Y$ commute. Put
+\[
+\sigma=[e_1,(0,0,-\tfrac q2)],\qquad\tau=[e_2,(\tfrac q2,0,0)] .
+\]
+Together with $[z_0,1]$ they generate a non-abelian regular subgroup. For $q=1$ it consists of the left multiplications of the group $(A,*)$ in Lemma~\ref{lem:transport}, which is $M_2$ or $M_1$. The dual of $G$ is
+\[
+\widehat G=\bigl\langle\,[z_0,1],\ \sigma X,\ \tau Y\,\bigr\rangle .
+\]
+So \emph{we keep the automorphisms $X$ and $Y$, and replace the generators $e_1,e_2$ of the abelian group by the generators $\sigma,\tau$ of the non-abelian group}. We can see why $\widehat G$ is abelian. In $\Hol(A)$ we have
+\[
+\tau\sigma=[q\,z_0,1]\,\sigma\tau,\qquad[e_2,Y][e_1,X]=[-q\,z_0,1]\,[e_1,X][e_2,Y] .
+\]
+In $\widehat G$ both effects occur together, and they cancel: the products $(\sigma X)(\tau Y)$ and $(\tau Y)(\sigma X)$ have the same automorphism, and they send $0$ to $e_1+e_2+(c-\frac q2)z_0$ and $e_1+e_2+(s+\frac q2)z_0$. These points are equal because $q=c-s$.
+
+To compare this with Proposition~\ref{prop:form}, let $u$ have the class $(x,y)$ in $A/Z$, and let $D_u=(\frac{qy}2,0,-\frac{qx}2)$. The new addition is $u\oplus v=u+D_u(v)=u+v+\frac q2(yx'-xy')z_0$, and $\widehat G$ consists of the elements $[u,D_u\lambda_u]$. For $u=e_1$ and $u=e_2$ these are $\sigma X$ and $\tau Y$.
+
+The simplest example is $X=(0,0,1)$ and $Y=1$, so $q=1$. In $G$ the elements $[e_1,X]$ and $[e_2,1]$ do not commute, because $X(e_2)=e_2+z_0$. In $\widehat G$ we have $\sigma X=[e_1,(0,0,\frac12)]$ and $\tau=[e_2,(\frac12,0,0)]$. Both products of these two are $[e_1+e_2+\frac12z_0,\,(\frac12,0,\frac12)]$.
+\lean{existsUnique_isDual,lambdaFun_twist}
+\notlean{the form with generators. It is an explanation, and no proof uses it. The Lean theorems state the duality with the form $\omega$}
+\end{remark*}
+
 \begin{example}\label{ex:notbiskew}
 Let $B=\F^3$ with the usual addition, and let $\circ$ be given by the member $(0,1,0,1,0)$ of family (I) in Theorem~\ref{thm:families}. For $u=(z;x,y)$ and $u'=(z';x',y')$ this says
 \[
@@ -1384,9 +1421,8 @@ So the condition is $\lambda_{a\circ b}=\lambda_a\lambda_b=\lambda_{\lambda_a(b)
 \begin{remark}\label{rem:biskew}
 At order $p^3$ not all skew braces are bi-skew. Let $N$ be $\Cpp$ or $C_p^3$, and let $B$ be given by the parameters $(a,b,c,s,t)$ of Theorem~\ref{thm:family} or of family (I) in Theorem~\ref{thm:families}. By
 \eqref{eq:mul}, the first entries of $\lambda(x',y')\lambda(x,y)$ and $\lambda(x+x',y+y')$ differ by $bs\,xx'$, and the other entries agree. So $B$ is
-bi-skew if and only if $bs=0$. By Tables~\ref{tab:orbits} and~\ref{tab:elemorbits}, among the $4p+1$ isomorphism classes with groups $(B,\circ)\cong M_2$ and $(B,+)\cong\Cpp$ there are $2p-2$ that are not
-bi-skew, and among the $2p+1$ with groups $M_1$ and $C_p^3$ there are $p-1$.
-\notlean{not yet formalised, and no formal proof uses it. That such skew braces exist is proved in Lean in Example~\ref{ex:notbiskew}}
+bi-skew if and only if $bs=0$. Proposition~\ref{prop:biskewcount} counts these skew braces.
+\lean{isBiSkew_cp2xCp_iff,isBiSkew_famOne_iff}
 \end{remark}
 
 \subsection{Beyond order \texorpdfstring{$p^3$}{p3}}
@@ -1538,6 +1574,48 @@ Theorem~\ref{thm:duality} applies without change.
 
 There are ten non-abelian groups of order $p^4$ for $p>3$. For $p=5$ we compared each of them with the abelian group that has the same number of elements of each order, by a computer count. The symmetry of $e$ holds only for the pair in Proposition~\ref{prop:cyclic}, where both sides of the formula are $11\,250\,000$. We also have a proof of this for all $p>3$, which is longer and is not included here. For $n\ge5$ there are other such pairs. An example, for $p\ge7$, is $C_{p^3}\times C_{p^2}$ and the group $C_{p^3}\rtimes C_{p^2}$ of order $p^5$ whose commutator subgroup has order $p$; here no element has order $p^{4}$. This is not formalised, and will be treated elsewhere.
 
+\subsection{The number of bi-skew braces}
+We return to order $p^3$, and count the skew braces to which Remark~\ref{rem:biskew} applies.
+
+\begin{proposition}\label{prop:biskewcount}
+Let $p>3$. The numbers of isomorphism classes of skew braces of order $p^3$ that are bi-skew are as follows.
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+$(B,+)$ & $(B,\circ)$ & All & Bi-skew\\
+\midrule
+$C_{p^3}$ & $C_{p^3}$ & $3$ & $2$\\
+$\Cpp$ & $\Cpp$ & $9$ & $7$\\
+$\Cpp$ or $M_2$ & the other of the two & $4p+1$ each & $2p+3$ each\\
+$M_2$ & $M_2$ & $(p-1)(4p+1)$ & $(p-1)(2p+3)$\\
+$C_p^3$ & $C_p^3$ & $5$ & $4$\\
+$C_p^3$ or $M_1$ & the other of the two & $2p+1$ each & $p+2$ each\\
+$M_1$ & $M_1$ & $2p^2-p+3$ & $(p-1)(p+2)$\\
+\midrule
+\multicolumn{2}{l}{Sum} & $6p^2+8p+23$ & $3p^2+8p+18$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Theorem~\ref{thm:duality} concerns the $12p+4$ skew braces whose two groups are not isomorphic. They form $6p+2$ pairs $\{B,\widehat B\}$. Here $B$ is bi-skew if and only if $\widehat B$ is bi-skew, and this holds for $6p+10$ of the $12p+4$ skew braces.
+\lean{isBiSkew_twist_iff}
+\notlean{the numbers of bi-skew ones. They would need the lists of representatives as separate statements. They were checked by computer for $p=5$. The numbers of all skew braces, and that $B$ is bi-skew if and only if $\widehat B$ is, are proved in Lean}
+\end{proposition}
+\begin{proof}
+\emph{The cyclic case.} In the notation of the proof of Theorem~\ref{thm:cyclic}, $\lambda_u=\beta^k$ for $u=s_k(\beta)$. If $\beta^p=1$, then only $k$ modulo $p$ matters, and $k\equiv u\pmod p$. So \eqref{eq:biskew} holds. If $\beta=1+pm$ with $p\nmid m$, then $\beta$ has order $p^2$, and $s_k(\beta)\equiv k+pm\frac{k(k-1)}2\pmod{p^2}$ is not additive in $k$ modulo $p^2$. So \eqref{eq:biskew} fails.
+
+\emph{The additive groups $\Cpp$ and $C_p^3$.} We count the representatives with $bs\neq0$ in Tables~\ref{tab:orbits} and~\ref{tab:elemorbits}. In Table~\ref{tab:orbits} there are $2$ with $c=s$ and $2(p-1)$ with $c\neq s$. In Table~\ref{tab:elemorbits} there is one with $c=s$, and there are $(p-2)+1$ with $c\neq s$.
+
+\emph{The additive groups $M_2$ and $M_1$, family} (I). In the proof of Lemma~\ref{lem:transport}(iii) the element $[u,\lambda_u]$ is written as $v\mapsto u*\mu_u(v)$ with $\mu_u=D_u^{-1}\lambda_u$. So the maps of the skew brace with addition $*$ are the $\mu_u$. As $D_u=(\frac y2,0,-\frac x2)$, we get from \eqref{eq:mul} that $\mu_u$ is given by the formula for $\lambda$ with the parameters
+\[
+\bigl(a+\tfrac b2,\;b,\;c+\tfrac12,\;s-\tfrac12,\;t\bigr).
+\]
+The classes modulo $Z$ add in the same way for $*$ and for $+$. So the calculation in Remark~\ref{rem:biskew} shows that the skew brace is bi-skew if and only if $b(s-\frac12)=0$. Let $b\neq0$, so $t=0$. By \eqref{eq:conj} with $n=1$, and by Lemma~\ref{lem:elemconj} with $e=ln$, the group $K$ does not change $c$ and $s$, we can make $a=0$, and $b$ is changed to $b/l^2$ or to $bn/l^2$, respectively. So for each value of $\delta=c-s$ there are $2p$ classes with $b\neq0$ for $M_2$, and $p$ for $M_1$. Of these, $2$ and $1$ have $s=\frac12$. By Propositions~\ref{prop:M2orbits} and~\ref{prop:M1one}, the number of bi-skew classes for each $\delta$ is $4p+1-2(p-1)=2p+3$ and $2p+1-(p-1)=p+2$.
+
+\emph{Family} (II). Here $D_\rho=1$, so $\mu_\rho=\lambda_\rho=(\frac r\kappa,\frac1\kappa,0)$, and the third entry of $\mu_\sigma$ is $\frac12$. By \eqref{eq:mul}, $\mu_\rho$ and $\mu_\sigma$ do not commute. But $\rho*\sigma=\sigma*\rho$, so \eqref{eq:biskew} fails.
+
+\emph{The last statement.} The skew brace $\widehat B$ has the same maps $\lambda_a$ as $B$. These depend only on the class of $a$ modulo $Z$, and modulo $Z$ the two additions agree. So \eqref{eq:biskew} holds for $B$ if and only if it holds for $\widehat B$. The numbers follow from the table.
+\end{proof}
+
 \section{A geometric view}\label{sec:geometry}
 \notlean{this section is an interpretation, and no formal proof uses it}
 
@@ -1651,7 +1729,7 @@ enumeration. These two values and the other values for $p\le3$ are not formalise
 \section{The formal proof}\label{sec:lean}
 
 The formalisation uses Lean~4 \cite{Lean4} and Mathlib \cite{Mathlib}.
-The files are public at \url{https://github.com/zenouz-ai/skew-braces-p3}. This paper describes version 1.1.0. All versions are archived at \url{https://doi.org/10.5281/zenodo.25665168}.
+The files are public at \url{https://github.com/zenouz-ai/skew-braces-p3}. This paper describes version 1.2.0. All versions are archived at \url{https://doi.org/10.5281/zenodo.25665168}.
 The versions are Lean 4.38.0-rc2 and the matching release of Mathlib.
 We state what it proves, and how the formal statements relate to the ones in this paper. These are the main formal theorems.
 \begin{center}\small
@@ -1671,7 +1749,9 @@ Proposition \ref{prop:orders}, $(B,+)$ abelian & \nolinkurl{orderOf_circElem}\\
 Proposition \ref{prop:form} & \nolinkurl{existsUnique_isDual}\\
 Proposition \ref{prop:fibre} & \nolinkurl{ePrime_M1_CpCubed_eq_card_altForms},\\
  & \nolinkurl{ePrime_M2_Cp2xCp_eq_card_altForms}\\
+Lemma \ref{lem:Zann}, $Z=\Ann(B)$ & \nolinkurl{annihilator_eq_center}\\
 Lemma \ref{lem:biskew} & \nolinkurl{isBiSkew_iff}\\
+Remark \ref{rem:biskew} & \nolinkurl{isBiSkew_cp2xCp_iff}, \nolinkurl{isBiSkew_famOne_iff}\\
 Proposition \ref{prop:dual} & \nolinkurl{exists_braceIso_swap_dual}\\
 Proposition \ref{prop:fail} & \nolinkurl{eTilde_CpFourth_M1xCp_lt}, \nolinkurl{card_mulAut_mul_hgsCount_lt}\\
 Proposition \ref{prop:cyclic} & \nolinkurl{symmetry_of_cyclic_index_p}\\
@@ -1698,7 +1778,9 @@ pairwise non-isomorphic is deduced from the orders of their automorphism groups.
 \item In Theorem~\ref{thm:duality}, the bijection and the properties of $\widehat B$ are proved in Lean as in Section~\ref{sec:duality}. The text uses Proposition~\ref{prop:orders} to see that the two groups have the same exponent. The formal proof takes this from the zero entries in
 Theorem~\ref{thm:main}. The Lean theorems for \eqref{eq:sym} are deduced from the values in Theorem~\ref{thm:main}, as a check. A general theorem, that both formulas follow when all skew braces concerned have duals, is proved separately (\nolinkurl{hgsCount_eq_of_hasDuals}), and it is used for Propositions~\ref{prop:fibre} and~\ref{prop:cyclic}.
 \item In Proposition~\ref{prop:form} the formal proof does not use that the forms are a group of order $p$. For the existence it takes a class in $B/Z$ that is fixed by all $\lambda_a$, and chooses the form so that this class commutes with a second generator. For the uniqueness it uses the argument of the uniqueness statement in the proof of Proposition~\ref{prop:fail}. The formal statement is about alternating maps $B\times B\to\Ann(B)$ that vanish on their own values and are invariant under all $\lambda_a$. That $\omega\neq0$ is not stated separately.
-\item Lemma~\ref{lem:Zann} is used in Lean only in the form needed for Proposition~\ref{prop:form}, and is not stated separately. Remark~\ref{rem:biskew} is not formalised. Nor are the other remarks: the finer symmetry for each $m$ in Section~\ref{sec:duality}, and the examples in the introduction and in Section~\ref{sec:small}. Of the values for $p\le3$, exactly the two values of $e'$ and the two values of $e$ in Proposition~\ref{prop:three} are formalised. That $B$ is bi-skew in Proposition~\ref{prop:dual} is formalised.
+\item In Lemma~\ref{lem:Zann} the formal statement is $Z=\Ann(B)$. It is deduced from Proposition~\ref{prop:form}, whose formal proof finds a central subgroup in the annihilator directly. That $B/Z$ is elementary abelian is not stated.
+\item In Proposition~\ref{prop:biskewcount} the numbers of bi-skew ones are not formalised. The criterion behind them, Remark~\ref{rem:biskew}, is formalised for the additive groups $\Cpp$ and $C_p^3$.
+\item The other remarks are not formalised: the duality with generators and the finer symmetry for each $m$ in Section~\ref{sec:duality}, and the examples in the introduction and in Section~\ref{sec:small}. Of the values for $p\le3$, exactly the two values of $e'$ and the two values of $e$ in Proposition~\ref{prop:three} are formalised.
 \item Proposition~\ref{prop:orders} is formalised if $(B,+)$ is abelian, and not in general. This case is what the formal proof of Proposition~\ref{prop:fail} uses. There the uniqueness statement is proved with a fixed point of the $p$-group $(B,\circ)$ on $B/R$, where $R$ is the radical of the form. The skew brace that is missed is given by an explicit formula for $\lambda$, and not by generators. The numbers for $p=5$ after the proof are not formalised.
 \item In Proposition~\ref{prop:fibre} the text gives a bijection and counts $\Omega$ directly. The formal proof shows $|\Omega|\,|\Aut P|=|\Aut A|$ by counting isomorphisms, and then uses the duality and the orders of the automorphism groups.
 \item In Example~\ref{ex:notbiskew} the formulas are formalised, but not that $Z$ is the set of all $(z;0,0)$ and that $k$ is additive for $\circ$. That $B$ is not bi-skew is proved with Lemma~\ref{lem:biskew}.
@@ -1717,10 +1799,10 @@ member of family (II).
 \end{itemize}
 
 \subsection*{Status of this paper}\label{sec:status}
-This paper is a preprint. It has not been peer reviewed, and its author is still reviewing it. As with other work done in this new way, some arguments may need to be explained better: Lean shows that a statement is true, but it does not show a reader why. The reader can rely on the following.
+This paper is a preprint and has not been peer reviewed. The reader can rely on the following.
 \begin{enumerate}
 \item \emph{Proved in Lean:} Theorems \ref{thm:main} and \ref{thm:duality}, and every statement that has a green label with the name of a Lean theorem, except for what an orange label says, and with the differences described above. For these, what remains to be judged is whether the formal statement says what is meant.
-\item \emph{Proved on paper only:} Proposition~\ref{prop:orders} if $(B,+)$ is not abelian, Lemma~\ref{lem:Zann} as a separate statement, Example~\ref{ex:p2}, Sections~\ref{sec:pairs}, \ref{sec:coh} and~\ref{sec:geometry}, the representatives in Tables~\ref{tab:orbits} and~\ref{tab:elemorbits} and the invariants in Proposition~\ref{prop:M1two} (Lean proves the numbers of orbits), the two values $48$ and $96$ after Proposition~\ref{prop:three}, and the remarks and examples listed above. These arguments need the most care from a reader. Theorems \ref{thm:main} and \ref{thm:duality} do not depend on them in Lean.
+\item \emph{Proved on paper only:} Proposition~\ref{prop:orders} if $(B,+)$ is not abelian, the second half of Lemma~\ref{lem:Zann}, Example~\ref{ex:p2}, the numbers of bi-skew skew braces in Proposition~\ref{prop:biskewcount}, Sections~\ref{sec:pairs}, \ref{sec:coh} and~\ref{sec:geometry}, the representatives in Tables~\ref{tab:orbits} and~\ref{tab:elemorbits} and the invariants in Proposition~\ref{prop:M1two} (Lean proves the numbers of orbits), the two values $48$ and $96$ after Proposition~\ref{prop:three}, and the remarks and examples listed above. These arguments need the most care from a reader. Theorems \ref{thm:main} and \ref{thm:duality} do not depend on them in Lean.
 \item \emph{Computed only:} the numbers for $p=5$ at order $p^4$ (the longer proof that we mention there is not published, so it should not be relied on), and the values for $p\le3$ that are not in Section~\ref{sec:small}. The latter are also in \cite{NZ18}.
 \item \emph{Announced only:} the example of order $p^5$ after Proposition~\ref{prop:cyclic}. Its proof is not published yet, so it should not be relied on.
 \item \emph{Quoted from the literature:} Theorem~\ref{thm:byott}, which relates regular subgroups to field extensions, and the standard theorems that the paper proofs name, such as those of Hall, Lazard and Engel, and the table of Schur multipliers in Section~\ref{sec:coh}.

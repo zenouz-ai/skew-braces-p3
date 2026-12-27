@@ -7,7 +7,7 @@ set_option linter.style.header false
 /-!
 # Groups of order `p^(k+1)` with a cyclic subgroup of index `p`
 
-Let `Q` be a non-cyclic group of order `p^(k+1)`, `2 ≤ k < p`, with an element `x` of order `p^k`. Then the set of
+Let `Q` be a non-cyclic group of order `p^(k+1)`, `p > 2`, `k ≥ 2`, with an element `x` of order `p^k`. Then the set of
 `p`-th powers is the subgroup `⟨x^p⟩`. It has index `p²` and is central, and all commutators lie in its subgroup of
 order `p`. Up to isomorphism there is one such group that is commutative and one that is not.
 -/
@@ -20,47 +20,54 @@ namespace SkewBraces
 
 variable {p k : ℕ} [Fact p.Prime] {Q : Type*} [Group Q]
 
-/-- If `y` acts on an abelian normal subgroup `N` of order `p^k`, `k < p`, and `y^p ∈ N`, then `[y, g]^p = 1` for `g ∈ N`. Proof:
-let `d = y - 1` in `End N`. Then `0 = y^p - 1 = d (1 + y + ... + y^(p-1))`, and the sum is `p` times a unit. -/
-theorem commutator_pow_eq_one (N : Subgroup Q) [N.Normal] [IsMulCommutative N] (hcard : Nat.card N = p ^ k)
-    (hk : k < p) {y g : Q} (hy : y ^ p ∈ N) (hg : g ∈ N) : ⁅y, g⁆ ^ p = 1 := by
+/-- For odd `p`, if `r^p ≡ 1 mod p^(k+1)`, then `r ≡ 1 mod p^k`. -/
+theorem pow_dvd_sub_one_of_pow (hp2 : 2 < p) {r : ℤ} (h : (p : ℤ) ^ (k + 1) ∣ r ^ p - 1) : (p : ℤ) ^ k ∣ r - 1 := by
   have hp : p.Prime := Fact.out
-  let _ : CommGroup N := { (inferInstance : Group N) with mul_comm := IsMulCommutative.is_comm.comm }
-  let L : Q →* AddMonoid.End (Additive N) :=
-    { toFun := fun q => (MonoidHom.toAdditive (MulAut.conjNormal q : MulAut N).toMonoidHom : Additive N →+ Additive N)
-      map_one' := AddMonoidHom.ext fun v => DFunLike.congr_fun (map_one (MulAut.conjNormal (H := N))) v.toMul
-      map_mul' := fun a b => AddMonoidHom.ext fun v =>
-        DFunLike.congr_fun (map_mul (MulAut.conjNormal (H := N)) a b) v.toMul }
-  have hf : L y ^ p = 1 := by
-    rw [← map_pow]
-    refine AddMonoidHom.ext fun v => Subtype.ext ?_
-    change y ^ p * (v.toMul : Q) * (y ^ p)⁻¹ = v.toMul
-    rw [mul_inv_eq_iff_eq_mul]
-    exact congrArg Subtype.val (mul_comm (⟨y ^ p, hy⟩ : N) v.toMul)
-  have hd := pow_eq_zero_of_card hp (V := Additive N) hcard
-    (isNilpotent_sub_one (V := Additive N) (f := L y) (k := 1) hp hcard (by rw [pow_one, hf]))
-  obtain ⟨u, hu, hsum⟩ := exists_isUnit_geom_sum hp hk hd 1
-  rw [pow_one, sub_add_cancel] at hsum
-  have h := mul_geom_sum (L y) p
-  rw [hsum, hf, sub_self, ← mul_assoc, hu.mul_left_eq_zero] at h
-  have h1 := DFunLike.congr_fun h (Additive.ofMul ⟨g, hg⟩)
-  rw [← (Nat.cast_commute p _).eq] at h1
-  have h2 : ((L y - 1) (Additive.ofMul ⟨g, hg⟩)).toMul ^ p = 1 :=
-    (congrArg Additive.toMul (AddMonoid.End.natCast_apply p _)).symm.trans h1
-  have h3 : (((L y - 1) (Additive.ofMul ⟨g, hg⟩)).toMul : Q) = ⁅y, g⁆ := div_eq_mul_inv (y * g * y⁻¹) g
-  rw [← h3]; exact congrArg Subtype.val h2
+  have h1 : (p : ℤ) ∣ r - 1 := by
+    have h2 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mpr ((dvd_pow_self (p : ℤ) k.succ_ne_zero).trans h)
+    refine (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp ?_
+    push_cast at h2 ⊢
+    rwa [ZMod.pow_card] at h2
+  have h3 : ¬ (p : ℤ) ∣ r := fun hr => by
+    have h4 : (p : ℤ) ∣ 1 := by simpa using dvd_sub hr h1
+    exact hp.one_lt.ne' (by exact_mod_cast Int.eq_one_of_dvd_one (by positivity) h4)
+  have h5 := Int.emultiplicity_pow_sub_pow hp (hp.odd_of_ne_two (by omega)) h1 h3 p
+  rw [one_pow, (Nat.finiteMultiplicity_iff.mpr ⟨hp.ne_one, hp.pos⟩).emultiplicity_self] at h5
+  rw [pow_dvd_iff_le_emultiplicity, h5, Nat.cast_add, Nat.cast_one] at h
+  exact pow_dvd_iff_le_emultiplicity.mpr ((ENat.add_le_add_iff_right (by simp)).mp h)
+
+/-- Let `p` be odd, `⟨x⟩` normal of order `p^(k+1)` and `y^p ∈ ⟨x⟩`. Then `[y, x]^p = 1`. -/
+theorem commutator_pow_eq_one (hp2 : 2 < p) {x y : Q} [hn : (Subgroup.zpowers x).Normal] (hx : orderOf x = p ^ (k + 1))
+    (hy : y ^ p ∈ Subgroup.zpowers x) : ⁅y, x⁆ ^ p = 1 := by
+  obtain ⟨r, hr⟩ := hn.conj_mem x (Subgroup.mem_zpowers x) y
+  change x ^ r = y * x * y⁻¹ at hr
+  have h1 : ∀ j : ℕ, y ^ j * x * (y ^ j)⁻¹ = x ^ r ^ j := fun j => by
+    induction j with
+    | zero => simp
+    | succ j ih =>
+      rw [pow_succ', mul_inv_rev, show y * y ^ j * x * ((y ^ j)⁻¹ * y⁻¹) = y * (y ^ j * x * (y ^ j)⁻¹) * y⁻¹ by group, ih,
+        ← conj_zpow, ← hr, ← zpow_mul, pow_succ']
+  obtain ⟨i, hi⟩ := hy
+  have h2 : x ^ (r ^ p - 1) = 1 := by
+    rw [zpow_sub_one, ← h1 p, ← show x ^ i = y ^ p from hi]; group
+  have h3 := orderOf_dvd_iff_zpow_eq_one.mpr h2
+  rw [hx, Nat.cast_pow] at h3
+  obtain ⟨j, hj⟩ := pow_dvd_sub_one_of_pow hp2 h3
+  rw [commutatorElement_def, ← hr, ← zpow_sub_one, hj, ← zpow_natCast, ← zpow_mul]
+  refine orderOf_dvd_iff_zpow_eq_one.mp ⟨j, ?_⟩
+  rw [hx]; push_cast; ring
 
 private theorem zpow_eq_one_of_cast {w : Q} (hw : w ^ p = 1) {i : ℤ} (hi : (i : ZMod p) = 0) : w ^ i = 1 := by
   obtain ⟨t, rfl⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd i p).mp hi
   rw [zpow_mul, zpow_natCast, hw, one_zpow]
 
-/-- A non-cyclic group of order `p^(k+1)`, `2 ≤ k < p`, with an element `x` of order `p^k`. -/
+/-- A non-cyclic group of order `p^(k+1)`, `p > 2`, `k ≥ 2`, with an element `x` of order `p^k`. -/
 structure IsMaxCyclic (p k : ℕ) {Q : Type*} [Group Q] (x : Q) : Prop where
   card : Nat.card Q = p ^ (k + 1)
   order : orderOf x = p ^ k
   not_cyclic : ¬ IsCyclic Q
   two_le : 2 ≤ k
-  lt : k < p
+  two_lt : 2 < p
 
 namespace IsMaxCyclic
 variable {x : Q} (h : IsMaxCyclic p k x)
@@ -117,8 +124,8 @@ theorem powers_le_center : Subgroup.zpowers (x ^ p) ≤ Subgroup.center Q := by
   have := h.normal
   rw [Subgroup.zpowers_le, Subgroup.mem_center_iff]
   intro y
-  have hc := commutator_pow_eq_one (Subgroup.zpowers x) ((Nat.card_zpowers x).trans h.order) h.lt (y := y)
-    (h.index ▸ Subgroup.pow_index_mem _ y) (Subgroup.mem_zpowers x)
+  obtain ⟨m, hm⟩ : ∃ m, k = m + 1 := ⟨k - 1, by have := h.two_le; omega⟩
+  have hc := commutator_pow_eq_one h.two_lt (y := y) (hm ▸ h.order) (h.index ▸ Subgroup.pow_index_mem _ y)
   have hm : ⁅y, x⁆ ∈ Subgroup.zpowers x := by
     rw [commutatorElement_def]
     exact mul_mem (this.conj_mem _ (Subgroup.mem_zpowers x) y) (inv_mem (Subgroup.mem_zpowers x))
@@ -148,7 +155,7 @@ theorem commutator_pow (a b : Q) : ⁅a, b⁆ ^ p = 1 := by
   exact right_eq_mul.mp h2
 
 theorem mul_pow (a b : Q) : (a * b) ^ p = a ^ p * b ^ p := by
-  obtain ⟨t, ht⟩ := (Fact.out : p.Prime).dvd_choose_self (by decide : 2 ≠ 0) (h.two_le.trans_lt h.lt)
+  obtain ⟨t, ht⟩ := (Fact.out : p.Prime).dvd_choose_self (by decide : 2 ≠ 0) h.two_lt
   rw [mul_pow_of_commutator_central (h.commutator_central b a), ht, pow_mul, h.commutator_pow, one_pow, mul_one]
 
 theorem pow_eq_one (b : Q) : b ^ p ^ k = 1 := by
@@ -196,7 +203,7 @@ theorem of_orderOf {R : Type*} [Group R] (e : R ≃ Q) (he : ∀ r, orderOf (e r
     IsMaxCyclic p k (e.symm x) := by
   have := h.finite
   have := Finite.of_equiv Q e.symm
-  refine ⟨(Nat.card_congr e).trans h.card, by rw [← he, e.apply_symm_apply, h.order], fun hc => ?_, h.two_le, h.lt⟩
+  refine ⟨(Nat.card_congr e).trans h.card, by rw [← he, e.apply_symm_apply, h.order], fun hc => ?_, h.two_le, h.two_lt⟩
   obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := R)
   exact h.not_cyclic (isCyclic_of_orderOf_eq_card (e g) ((he g).trans (hg.trans (Nat.card_congr e))))
 
@@ -300,9 +307,9 @@ instance : Finite (Cyc (p ^ k) ⋊[φ] Cyc p) :=
 theorem orderOf_semiGen : orderOf (semiGen φ) = p ^ k :=
   (orderOf_injective _ SemidirectProduct.inl_injective _).trans (orderOf_gen _)
 
-theorem isMaxCyclic_semi (hk2 : 2 ≤ k) (hk : k < p) (h : φ = 1 ∨ ¬ ∀ a b : Cyc (p ^ k) ⋊[φ] Cyc p, a * b = b * a) :
+theorem isMaxCyclic_semi (hk2 : 2 ≤ k) (hp2 : 2 < p) (h : φ = 1 ∨ ¬ ∀ a b : Cyc (p ^ k) ⋊[φ] Cyc p, a * b = b * a) :
     IsMaxCyclic p k (semiGen φ) := by
-  refine ⟨card_semi φ, orderOf_semiGen φ, fun hc => ?_, hk2, hk⟩
+  refine ⟨card_semi φ, orderOf_semiGen φ, fun hc => ?_, hk2, hp2⟩
   rcases h with rfl | h
   · have hp : p.Prime := Fact.out
     obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := Cyc (p ^ k) ⋊[(1 : Cyc p →* MulAut (Cyc (p ^ k)))] Cyc p)

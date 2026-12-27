@@ -40,6 +40,7 @@ import SkewBraces.DualClasses
 import SkewBraces.TheoremB
 import SkewBraces.Fibre
 import SkewBraces.NotBiSkew
+import SkewBraces.BiSkewP3
 import SkewBraces.ElementOrders
 import SkewBraces.CyclicIndexP
 import SkewBraces.DualityCyclic
