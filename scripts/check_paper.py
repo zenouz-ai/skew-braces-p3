@@ -3,6 +3,7 @@
 
 \\lean{A,B}: every name must exist and use only the standard axioms.
 \\leandraft{A,B}: every name must exist and still depend on `sorry`.
+Every numbered statement must have \\lean, \\leandraft or \\notlean (not in Lean, with the reason).
 Run after `lake build`. With --pdf, also compile the paper.
 """
 import re, subprocess, sys
@@ -35,6 +36,12 @@ for n in proved + draft:
         axioms[n] = printed[min(full, key=len)]
 
 bad = []
+statements = re.findall(r"\\begin\{(maintheorem|theorem|proposition|lemma|corollary|example|remark|definition)\}(.*?)\\end\{\1\}",
+                        body, re.S)
+for kind, text in statements:
+    if not re.search(r"\\(lean|leandraft|notlean)\{", text):
+        label = re.search(r"\\label\{([^}]*)\}", text)
+        bad.append(f"{kind} {label[1] if label else text[:60]!r}: no \\lean or \\notlean")
 for n in proved:
     if n not in axioms:
         bad.append(f"{n}: not found in Lean")
@@ -46,6 +53,7 @@ for n in draft:
     elif "sorryAx" not in axioms[n]:
         bad.append(f"{n}: now proved in Lean, so write its proof and change the tag to \\lean")
 print("\n".join(bad))
+print(f"{len(statements)} statements, all labelled" if not any("no \\lean" in b for b in bad) else "Statements without a label")
 print(f"{len(proved)} names proved, {len(draft)} drafts, {body.count(chr(92) + 'openproof{')} open proofs in the paper")
 if bad:
     sys.exit("FAIL")

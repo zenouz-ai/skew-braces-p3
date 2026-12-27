@@ -3,16 +3,18 @@
 % HOW TO KEEP IT UP TO DATE
 %   \lean{A,B}       these Lean theorems are proved, without sorry
 %   \leandraft{A,B}  these are stated in Lean, still with sorry
+%   \notlean{...}    this statement, or this part of it, is not in Lean, with the reason
 %   \openproof{...}  a proof that is not written here yet
+% Every numbered statement needs \lean or \notlean.
 % When a proof is finished in Lean: replace \openproof by the proof, change
 % \leandraft to \lean, and run  python3 scripts/check_paper.py
-% It fails if a tag does not match the state of Lean.
+% It fails if a tag does not match the state of Lean, or if a statement has no tag.
 % \workingfalse hides the tags, and stops with an error if an \openproof is left.
 \documentclass[11pt]{amsart}
 \usepackage[margin=2.7cm]{geometry}
 \usepackage{amssymb,mathtools,booktabs,enumitem,xcolor}
 \usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
-\newif\ifworking \workingfalse
+\newif\ifworking \workingtrue
 \emergencystretch=4em
 
 \newtheorem{theorem}{Theorem}[section]
@@ -31,6 +33,7 @@
 \newcommand{\leantag}[3]{\ifworking{\footnotesize\color{#1}\ [#2: \nolinkurl{#3}]}\else\ifhmode\unskip\fi\fi}
 \newcommand{\lean}[1]{\leantag{green!35!black}{Lean}{#1}}
 \newcommand{\leandraft}[1]{\leantag{orange!75!black}{Lean draft}{#1}}
+\newcommand{\notlean}[1]{\ifworking{\footnotesize\color{orange!75!black}\ [Not in Lean: #1]}\else\ifhmode\unskip\fi\fi}
 \newcommand{\openproof}[1]{\ifworking\par\medskip\noindent
   \fcolorbox{orange!75!black}{orange!6}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
   \small\textbf{Proof to be added when it is formalised.} #1}}\par\medskip
@@ -195,6 +198,8 @@ to~\ref{sec:M1} treat the five additive groups. In each case we first conjugate 
 unitriangular matrices. Then we read off the parameters, and count orbits. Section~\ref{sec:first} shows all steps of this method for groups of order $p^2$, where they take one page. We recommend to read it first. A reader who is interested only in the duality can go from Section~\ref{sec:prelim} directly to Section~\ref{sec:duality}, which uses only
 a few short facts from the sections in between. Section~\ref{sec:geometry} describes the results in geometric language, and is not used elsewhere.
 
+Every numbered statement has a label. A green label gives the names of the Lean theorems that prove it. An orange label says what is not proved in Lean, and why. Section~\ref{sec:lean} gives the details.
+
 \section{Skew braces and regular subgroups}\label{sec:prelim}
 
 We recall the standard dictionary and fix notation. All groups are finite.
@@ -227,6 +232,7 @@ Let $e'(G,N)$ be the number of these subgroups themselves.
 
 \begin{theorem}[Greither--Pareigis \cite{GP87}, Byott \cite{Byo96}]\label{thm:byott}
 If $|G|=|N|$, then $\displaystyle e(G,N)=\frac{|\Aut G|}{|\Aut N|}\,e'(G,N)$.
+\notlean{quoted from the literature. It needs Hopf--Galois theory for field extensions. In Lean the formula is the definition of $e(G,N)$}
 \end{theorem}
 
 \subsection{Reduction to a Sylow subgroup}
@@ -269,10 +275,12 @@ Table~\ref{tab:main} falls into three blocks: the two groups of a skew brace alw
 
 \begin{proposition}\label{prop:orders}
 Let $B$ be a skew brace of order $p^n$ with $n<p$. Then every element of $B$ has the same order in $(B,+)$ and in $(B,\circ)$.
+\lean{orderOf_circElem}
+\notlean{the case that $(B,+)$ is not abelian. It needs P.~Hall's theory of regular $p$-groups, and no formal proof uses it}
 \end{proposition}
 This is known. It follows from the correspondence of Trappeniers between skew braces and post-Lie rings \cite[Theorem~1.1 and Proposition~5.13]{Tra24}. If $(B,+)$ is abelian, it holds for every $n$, provided that the rank of $(B,+)$ is less than $p-1$ \cite{Bac16,CDC21}. We give a direct proof with groups only.
 
-\emph{The case that $(B,+)$ is abelian.} \lean{orderOf_circElem} This case needs only a formula. Let $a\in B$ and $\alpha=\lambda_a$, and let $q=p^k$ with $k\ge1$. The $q$-th power of $a$ in $(B,\circ)$ is
+\emph{The case that $(B,+)$ is abelian.} This case needs only a formula. Let $a\in B$ and $\alpha=\lambda_a$, and let $q=p^k$ with $k\ge1$. The $q$-th power of $a$ in $(B,\circ)$ is
 \[
 a+\alpha(a)+\dots+\alpha^{q-1}(a)=qa+\binom q2(\alpha-1)(a)+\binom q3(\alpha-1)^2(a)+\dots+\binom qn(\alpha-1)^{n-1}(a).
 \]
@@ -326,6 +334,7 @@ regular subgroups in $N\rtimes P$, with one parameter $b$.
 To count all regular subgroups, note that for $b\neq0$ the maps $\lambda_u$ of $H_b$ fix exactly one line through $0$, the line $x=0$. There are $p+1$ lines, and all look the same. So $e'(C_p^2,C_p^2)=1+(p+1)(p-1)=p^2$.
 
 \emph{A curve.} For $b=1$ the powers of $(1,0)$ for $\circ$ are the points $\bigl(x,\frac{x(x-1)}2\bigr)$. They lie on a parabola. This is where the terms $\frac{x(x-1)}2$ in the formulas below come from.
+\notlean{it shows the method in a small case, and no formal proof uses it}
 \end{example}
 
 \section{Additive group \texorpdfstring{$C_{p^3}$}{C(p3)}}\label{sec:cyclic}
@@ -558,6 +567,7 @@ squares. There are three classes, with representatives $0,1,\nu$.
 Table~\ref{tab:orbits} lists representatives for the $\Aut(N)$-orbits on the regular subgroups of $\Hol(N)$, without
 repetition. There are $9$ orbits with $c=s$ and $4p+1$ orbits with $c\neq s$.
 \lean{card_orbits_of_eq,card_orbits_of_ne}
+\notlean{the list of representatives as a separate statement. They are used in the proof of the numbers}
 \end{theorem}
 
 \begin{table}[ht]
@@ -961,6 +971,7 @@ points.
 Let $p>3$. Table~\ref{tab:elemorbits} lists representatives for the $\GL_3(\F)$-orbits on the regular subgroups of $\Hol(V)$, without repetition. There
 are $5$ orbits of type $C_p^3$ and $2p+1$ orbits of type $M_1$.
 \lean{eTilde_CpCubed_CpCubed,card_famOneOrbits_of_ne,eTilde_M1_CpCubed}
+\notlean{the list of representatives as a separate statement, as in Theorem~\ref{thm:orbits}}
 \end{theorem}
 
 \begin{table}[ht]
@@ -1105,6 +1116,7 @@ For $d=0$ we use $\tau_1$ again, with $\rho$ in place of $pe_1$. As in Section~\
 \begin{proposition}\label{prop:M1two}
 Under $K$, family \textup{(II)} has $4$ classes. They are given by the class of $\kappa$ in $\F^\times/(\F^\times)^2$ and by whether $w=0$.
 \lean{card_famTwoOrbitsA}
+\notlean{the description of the classes as a separate statement. It is used in the proof of the number $4$}
 \end{proposition}
 \begin{proof}
 Suppose that $\alpha\in K$ sends a member $H$ of family (II) to another. Both fix only the line of $V/Z$ spanned by $\tau$, so $\alpha$ is given by
@@ -1143,6 +1155,8 @@ $\et(M_1,M_1)=(p-1)(2p+1)+4=2p^2-p+3$.
 We prove Theorem~\ref{thm:duality}, derive the formula for $e$ from it, and show where the symmetry stops. Section~\ref{sec:pairs} describes which groups are exchanged, and Section~\ref{sec:coh} explains the same in the language of cohomology. A reader who wants only the proof needs Lemmas~\ref{lem:twist} and~\ref{lem:Zann} and Proposition~\ref{prop:form}: we can change the addition by a form, the form lives on a quotient of order $p^2$, and exactly one form exchanges the two groups.
 
 \subsection{Pairs of groups}\label{sec:pairs}
+\notlean{this subsection is an explanation, and no formal proof uses it}
+
 We first explain which groups are exchanged. Let $p$ be odd, and let $E$ be a non-cyclic group of order $p^3$, written additively. It has a central subgroup $Z$ of order $p$ with $E/Z\cong C_p^2$. Two maps describe $E$: the power map $\pi:E/Z\to Z$, which sends the class of $x$ to $px$, and the commutator
 $c:E/Z\times E/Z\to Z$. The first is linear, because $p(x+y)$ and $px+py$ differ by $\pm\binom p2c(x,y)=0$, and the second is an alternating form. Whether they are zero determines the group:
 \begin{center}
@@ -1159,6 +1173,8 @@ So each row consists of a non-abelian group and its abelian version, in which th
 The duality keeps the row and exchanges the two columns: it makes the non-abelian operation abelian, and the abelian one non-abelian. The method is to keep the maps $\lambda_a$ of the skew brace and to change its addition by an alternating form.
 
 \subsection{The cohomology behind the pairs}\label{sec:coh}
+\notlean{this subsection is an explanation, and no formal proof uses it}
+
 This subsection is for orientation. It assumes no knowledge of cohomology, and the proofs below do not use it. All coefficients are in $\F$, with trivial action.
 
 \emph{Extensions and cocycles.} Let $Q$ be a finite group, written multiplicatively. We want to describe all groups $E$ with a central subgroup $\F$ and $E/\F\cong Q$. If we choose a representative in $E$ for each element of $Q$, then every element of $E$ is a pair $(z,q)$ with $z\in\F$ and $q\in Q$, and
@@ -1244,6 +1260,7 @@ Let $p>3$, and let $B$ be a skew brace of order $p^3$ whose groups $(B,+)$ and $
 
 \begin{lemma}\label{lem:Zann}
 $Z\le\Ann(B)$, and $B/Z$ is elementary abelian of order $p^2$ for both operations.
+\notlean{not yet a separate statement. What is needed from it is proved inside the formal proof of Proposition~\ref{prop:form}}
 \end{lemma}
 \begin{proof}
 Let $(B,+)$ be non-abelian. Every $\lambda_a$ maps its centre $Z$ to itself. As $a\mapsto\lambda_a$ is a homomorphism on a $p$-group and $|Z|=p$, every $\lambda_a$ is the identity on $Z$. For $z\in Z$ and $a\in B$ we have $z\circ a=a\circ z$, because $(B,\circ)$ is abelian. This says $z+\lambda_z(a)=a+z$,
@@ -1342,6 +1359,7 @@ u\odot u'&=\bigl(z+z'+\tfrac12(xy'+yx'+xx');\;x+x',\;y+y'+xx'\bigr).
 \end{align*}
 The first is a Heisenberg group, and the second is visibly commutative. By Remark~\ref{rem:biskew} below, $B$ is not bi-skew.
 \lean{NotBiSkew.circ_pt,NotBiSkew.circComm_pt,NotBiSkew.circComm_twist_pt,NotBiSkew.circComm_not_additive,NotBiSkew.form_isDual,NotBiSkew.dual_mul_pt,NotBiSkew.dual_circ_pt,NotBiSkew.not_isBiSkew,NotBiSkew.nonempty_mulEquiv_M1}
+\notlean{that $Z$ is the set of all $(z;0,0)$, and that $k$ is additive for $\circ$. The other statements do not need this}
 \end{example}
 
 \subsection{When the operations can simply be exchanged}
@@ -1368,6 +1386,7 @@ At order $p^3$ not all skew braces are bi-skew. Let $N$ be $\Cpp$ or $C_p^3$, an
 \eqref{eq:mul}, the first entries of $\lambda(x',y')\lambda(x,y)$ and $\lambda(x+x',y+y')$ differ by $bs\,xx'$, and the other entries agree. So $B$ is
 bi-skew if and only if $bs=0$. By Tables~\ref{tab:orbits} and~\ref{tab:elemorbits}, among the $4p+1$ isomorphism classes with groups $(B,\circ)\cong M_2$ and $(B,+)\cong\Cpp$ there are $2p-2$ that are not
 bi-skew, and among the $2p+1$ with groups $M_1$ and $C_p^3$ there are $p-1$.
+\notlean{not yet formalised, and no formal proof uses it. That such skew braces exist is proved in Lean in Example~\ref{ex:notbiskew}}
 \end{remark}
 
 \subsection{Beyond order \texorpdfstring{$p^3$}{p3}}
@@ -1520,6 +1539,8 @@ Theorem~\ref{thm:duality} applies without change.
 There are ten non-abelian groups of order $p^4$ for $p>3$. For $p=5$ we compared each of them with the abelian group that has the same number of elements of each order, by a computer count. The symmetry of $e$ holds only for the pair in Proposition~\ref{prop:cyclic}, where both sides of the formula are $11\,250\,000$. We also have a proof of this for all $p>3$, which is longer and is not included here. For $n\ge5$ there are other such pairs. An example, for $p\ge7$, is $C_{p^3}\times C_{p^2}$ and the group $C_{p^3}\rtimes C_{p^2}$ of order $p^5$ whose commutator subgroup has order $p$; here no element has order $p^{4}$. This is not formalised, and will be treated elsewhere.
 
 \section{A geometric view}\label{sec:geometry}
+\notlean{this section is an interpretation, and no formal proof uses it}
+
 The parameters in Sections~\ref{sec:mixed} to~\ref{sec:M1} have a geometric meaning. We describe it here, because it suggests what to do for larger groups. Nothing in this section is used in the proofs above.
 
 \subsection{Regular subgroups as points of a variety}
@@ -1698,7 +1719,7 @@ member of family (II).
 \subsection*{Status of this paper}\label{sec:status}
 This paper is a preprint. It has not been peer reviewed, and its author is still reviewing it. As with other work done in this new way, some arguments may need to be explained better: Lean shows that a statement is true, but it does not show a reader why. The reader can rely on the following.
 \begin{enumerate}
-\item \emph{Proved in Lean:} Theorems \ref{thm:main} and \ref{thm:duality}, and every statement that is marked in the \LaTeX{} source with the name of a Lean theorem, with the differences described above. For these, what remains to be judged is whether the formal statement says what is meant.
+\item \emph{Proved in Lean:} Theorems \ref{thm:main} and \ref{thm:duality}, and every statement that has a green label with the name of a Lean theorem, except for what an orange label says, and with the differences described above. For these, what remains to be judged is whether the formal statement says what is meant.
 \item \emph{Proved on paper only:} Proposition~\ref{prop:orders} if $(B,+)$ is not abelian, Lemma~\ref{lem:Zann} as a separate statement, Example~\ref{ex:p2}, Sections~\ref{sec:pairs}, \ref{sec:coh} and~\ref{sec:geometry}, the representatives in Tables~\ref{tab:orbits} and~\ref{tab:elemorbits} and the invariants in Proposition~\ref{prop:M1two} (Lean proves the numbers of orbits), the two values $48$ and $96$ after Proposition~\ref{prop:three}, and the remarks and examples listed above. These arguments need the most care from a reader. Theorems \ref{thm:main} and \ref{thm:duality} do not depend on them in Lean.
 \item \emph{Computed only:} the numbers for $p=5$ at order $p^4$ (the longer proof that we mention there is not published, so it should not be relied on), and the values for $p\le3$ that are not in Section~\ref{sec:small}. The latter are also in \cite{NZ18}.
 \item \emph{Announced only:} the example of order $p^5$ after Proposition~\ref{prop:cyclic}. Its proof is not published yet, so it should not be relied on.
