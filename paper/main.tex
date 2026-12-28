@@ -229,7 +229,7 @@ translations, and $\circ$ is the addition of $N$.
 The map $H\mapsto(N,+,\circ)$ given by \eqref{eq:lambda} is a bijection from the regular subgroups of $\Hol(N)$ to the
 skew braces with additive group $(N,+)$, and $(N,\circ)\cong H$. Two of these skew braces are isomorphic if and only if
 the regular subgroups are conjugate under $\Aut(N)$.
-\lean{braceOfRegular_toSubgroup,toSubgroup_braceOfRegular,autConj_iff_nonempty_braceIso}
+\lean{braceOfRegular_toSubgroup,toSubgroup_braceOfRegular,autConj_iff_nonempty_braceIso,circMulEquiv}
 \end{theorem}
 
 Hence $\et(G,N)$ is the number of $\Aut(N)$-orbits of regular subgroups of $\Hol(N)$ isomorphic to $G$.
@@ -528,7 +528,7 @@ relations of $M_2$.
 
 \begin{corollary}\label{cor:eprime}
 We have $e'(\Cpp,N)=(2p-1)p^2$ and $e'(M_2,N)=(2p-1)(p-1)p^2$, and $e'(G,N)=0$ for every other $G$.
-\lean{ePrime_Cp2xCp_Cp2xCp,ePrime_M2_Cp2xCp}
+\lean{ePrime_Cp2xCp_Cp2xCp,ePrime_M2_Cp2xCp,ePrime_eq_zero_Cp2xCp}
 \end{corollary}
 
 Together with Theorem~\ref{thm:byott} and $|\Aut(\Cpp)|=(p-1)\,|\Aut(M_2)|$, this proves the statements about $e$ in
@@ -545,7 +545,7 @@ b'=\frac{bn}{l^2},\qquad t'=\frac{tl}{n^2},\qquad c'=\frac cn-\frac{tm}{n^2},\qq
 a'=\frac al-\frac{(c+s)m}{ln}+\frac{tm^2}{ln^2}+\frac{b(c-s)}{2l}\Bigl(\frac1l-1\Bigr)+\frac{rb}{l^2}.
 \end{gathered}
 \end{equation}
-\lean{autMat_mul_sylAut_mul_inv,autConj_cp2xCpSubgroup_iff}
+\lean{autMat_mul_sylAut_mul_inv,cp2xCpSubgroup_map_conj,autConj_cp2xCpSubgroup_iff}
 \end{proposition}
 \begin{proof}
 Evaluating both sides on $e_1$ and $e_2$, one finds
@@ -575,7 +575,7 @@ squares. There are three classes, with representatives $0,1,\nu$.
 \begin{theorem}\label{thm:orbits}
 Table~\ref{tab:orbits} lists representatives for the $\Aut(N)$-orbits on the regular subgroups of $\Hol(N)$, without
 repetition. There are $9$ orbits with $c=s$ and $4p+1$ orbits with $c\neq s$.
-\lean{card_orbits_of_eq,card_orbits_of_ne}
+\lean{autConj_cp2xCpSubgroup_iff,card_orbits_of_eq,card_orbits_of_ne}
 \notlean{the list of representatives as a separate statement. They are used in the proof of the numbers}
 \end{theorem}
 
@@ -709,6 +709,7 @@ The regular subgroups are the $H(a,b,c,s,t)$ of Theorem~\ref{thm:family}. Put $\
 \begin{proposition}\label{prop:M2orbits}
 For each $d\in\F$, the regular subgroups with $\delta=d$ form $4p+1$ orbits under $K$. So there are $4p+1$ orbits with $c=s$, and $(p-1)(4p+1)$ orbits with $c\neq s$.
 \lean{card_m2Orbits_of_eq,card_m2Orbits_of_ne,card_quot_fiber,card_quot_ne_zero}
+\notlean{the number for each single $d\neq0$ as a separate statement. It is a private lemma in the proof of the total}
 \end{proposition}
 \begin{proof}
 \emph{The case $d\neq0$.} By Theorem~\ref{thm:orbits} there are $4p+1$ orbits of $\Aut(N^+)$ with $\delta\neq0$. We show that each of them contains exactly one orbit of $K$ with $\delta=d$. It contains a subgroup with $\delta=d$, because we can rescale $\delta$ by the choice of $n$. If it contains two such subgroups, then an automorphism $\alpha$ takes one to the other. It divides $\delta=d\neq0$ by $n$ and does not change it. So $n=1$ and $\alpha\in K$.
@@ -867,7 +868,7 @@ Let $p$ be odd, and let $H$ be a regular subgroup of $\Hol(V)$.
 \item $H$ is conjugate under $\GL_3(\F)$ to a member of family \textup{(I)}.
 \item If $c\neq s$ or $at-cs\neq0$, then $Z$ is the only line that $H(a,b,c,s,t)$ fixes.
 \end{enumerate}
-\lean{exists_fixesLine,exists_autConj_famOne,eq_lineZ_of_fixesLine}
+\lean{exists_fixesLine,existsUnique_fixesLine_of_not_comm,exists_autConj_famOne,eq_lineZ_of_fixesLine}
 \end{lemma}
 \begin{proof}
 (i) By Lemma~\ref{lem:sylow} we may assume that $H\le V\rtimes P$. Family (I) fixes $Z$. In family (II), $H$ contains $[\tau+r\rho,1]$, and every
@@ -957,7 +958,8 @@ a'=\frac e{l^2}\Bigl(a-\frac{(c+s)m}n+\frac{b(c-s)}2\Bigl(\frac1l-1\Bigr)\Bigr)+
 \end{enumerate}
 Conversely, for $b=0$ every $\alpha$ in \eqref{eq:stab}, and for $b\neq0$ every such $\alpha$ with lower triangular $X$, sends $H(a,b,c,s,t)$ to
 the member of family \textup{(I)} given by these formulas.
-\lean{famOne_map_iff_formMat,famOne_map_lower}
+\lean{b_eq_zero_iff_conj,stabMat_b_of_map,famOne_map_iff_formMat,form_delta_of_mat,famOne_map_lower}
+\notlean{the formula for $\det D'$ as a separate statement. It is a private lemma, and it follows from the formula for $D'$}
 \end{lemma}
 \begin{proof}
 We have $b=0$ exactly when $H$ acts trivially on $V/Z$, and this does not change. As in Proposition~\ref{prop:conj},
@@ -1089,7 +1091,7 @@ Let $p>3$. Then
 \[
 e'(C_p^3,M_1)=(p^2+p-1)p^2,\qquad e'(M_1,M_1)=(2p^3-3p+1)p^2,
 \]
-and $e'(G,M_1)=0$ for every other $G$. \lean{ePrime_CpCubed_M1,ePrime_M1_M1}
+and $e'(G,M_1)=0$ for every other $G$. \lean{ePrime_CpCubed_M1,ePrime_M1_M1,ePrime_eq_zero_M1}
 \end{proposition}
 \begin{proof}
 By Proposition~\ref{prop:elemtypes} only the types $C_p^3$ and $M_1$ occur. By Proposition~\ref{prop:M1transport} we count regular subgroups $H$ of $V\rtimes K$.
@@ -1290,6 +1292,7 @@ hypotheses of Lemma~\ref{lem:twist}. We write $B^\omega$ for the resulting skew 
 \begin{proposition}\label{prop:form}
 There is exactly one form $\omega$ such that the non-abelian operation of $B$ becomes abelian in $B^\omega$. It is not $0$, and the other operation becomes non-abelian.
 \lean{existsUnique_isDual,TwistForm.IsDual.exchange}
+\notlean{that $\omega\neq0$ as a separate statement. The form $0$ changes neither operation}
 \end{proposition}
 \begin{proof}
 Let $c(a,b)=a+b-a-b$, and let $k(a,b)$ be the corresponding commutator in $(B,\circ)$. We regard them as maps $B/Z\times B/Z\to Z$. The commutator in $(B,\oplus)$ is $c+2\omega$. By \eqref{eq:odot}, the commutator in $(B,\odot)$ is
@@ -1481,7 +1484,7 @@ Let $p>3$, $A=C_p^4$ and $P=M_1\times C_p$. Then
 \lean{eTilde_CpFourth_M1xCp_lt,card_mulAut_mul_hgsCount_lt}
 \end{proposition}
 
-\emph{Why the symmetry stops.} A dual needs a form $\omega$ that is invariant under all $\lambda_a$, has values in the annihilator, and makes the non-abelian operation abelian. If $(B,+)$ is non-abelian and $(B,\circ)$ is abelian, then $-\frac12c$ is such a form, where $c$ is the commutator of $+$. If $(B,+)$ is abelian and $(B,\circ)$ is not, then at order $p^3$ the commutator
+\emph{Why the symmetry stops.} A dual needs a form $\omega$ that is invariant under all $\lambda_a$, has values in the annihilator, and makes the non-abelian operation abelian. For this pair, if $(B,+)\cong P$ and $(B,\circ)\cong A$, then $-\frac12c$ is such a form, where $c$ is the commutator of $+$. If $(B,+)$ is abelian and $(B,\circ)$ is not, then at order $p^3$ the commutator
 subgroup of $(B,\circ)$ is also contained in the annihilator (Lemma~\ref{lem:Zann}). At order $p^4$ this can fail: a commutator $w$ in $(B,\circ)$ may have $\lambda_w\neq1$. Then the maps $\lambda_a$ do not all commute, and they cannot be the maps of a skew brace in which $\circ$ is abelian. This is the obstruction that we use. It is not the only one: even if all commutators of $(B,\circ)$ lie in the annihilator, there may be no invariant form $\omega$ with $k_\omega=-k$, in the notation of Proposition~\ref{prop:form}.
 
 So the construction of Section~\ref{sec:duality} still works in one direction, but not in the other. It sends the skew braces with $(B,\circ)\cong A$ and $(B,+)\cong P$ to different skew braces with the two groups exchanged, and it misses every skew brace in which the maps $\lambda_a$ do not commute. The proof makes this precise.
@@ -1729,7 +1732,7 @@ enumeration. These two values and the other values for $p\le3$ are not formalise
 \section{The formal proof}\label{sec:lean}
 
 The formalisation uses Lean~4 \cite{Lean4} and Mathlib \cite{Mathlib}.
-The files are public at \url{https://github.com/zenouz-ai/skew-braces-p3}. This paper describes version 1.2.0. All versions are archived at \url{https://doi.org/10.5281/zenodo.25665168}.
+The files are public at \url{https://github.com/zenouz-ai/skew-braces-p3}. This paper describes version 1.2.1. All versions are archived at \url{https://doi.org/10.5281/zenodo.25665168}.
 The versions are Lean 4.38.0-rc2 and the matching release of Mathlib.
 We state what it proves, and how the formal statements relate to the ones in this paper. These are the main formal theorems.
 \begin{center}\small
@@ -1776,7 +1779,7 @@ axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
 \item Theorem~\ref{thm:main} is proved one additive group at a time, and then stated once for all $G$ and $N$ of order $p^3$. That the five groups are
 pairwise non-isomorphic is deduced from the orders of their automorphism groups.
 \item In Theorem~\ref{thm:duality}, the bijection and the properties of $\widehat B$ are proved in Lean as in Section~\ref{sec:duality}. The text uses Proposition~\ref{prop:orders} to see that the two groups have the same exponent. The formal proof takes this from the zero entries in
-Theorem~\ref{thm:main}. The Lean theorems for \eqref{eq:sym} are deduced from the values in Theorem~\ref{thm:main}, as a check. A general theorem, that both formulas follow when all skew braces concerned have duals, is proved separately (\nolinkurl{hgsCount_eq_of_hasDuals}), and it is used for Propositions~\ref{prop:fibre} and~\ref{prop:cyclic}.
+Theorem~\ref{thm:main}. The Lean theorems for \eqref{eq:sym} are deduced from the values in Theorem~\ref{thm:main}, as a check. General theorems, that the two formulas follow when all skew braces concerned have duals, are proved separately (\nolinkurl{eTilde_eq_of_hasDuals} and \nolinkurl{hgsCount_eq_of_hasDuals}). The second is used for Proposition~\ref{prop:fibre}, and both for Proposition~\ref{prop:cyclic}.
 \item In Proposition~\ref{prop:form} the formal proof does not use that the forms are a group of order $p$. For the existence it takes a class in $B/Z$ that is fixed by all $\lambda_a$, and chooses the form so that this class commutes with a second generator. For the uniqueness it uses the argument of the uniqueness statement in the proof of Proposition~\ref{prop:fail}. The formal statement is about alternating maps $B\times B\to\Ann(B)$ that vanish on their own values and are invariant under all $\lambda_a$. That $\omega\neq0$ is not stated separately.
 \item In Lemma~\ref{lem:Zann} the formal statement is $Z=\Ann(B)$. It is deduced from Proposition~\ref{prop:form}, whose formal proof finds a central subgroup in the annihilator directly. That $B/Z$ is elementary abelian is not stated.
 \item In Proposition~\ref{prop:biskewcount} the numbers of bi-skew ones are not formalised. The criterion behind them, Remark~\ref{rem:biskew}, is formalised for the additive groups $\Cpp$ and $C_p^3$.
@@ -1802,7 +1805,7 @@ member of family (II).
 This paper is a preprint and has not been peer reviewed. The reader can rely on the following.
 \begin{enumerate}
 \item \emph{Proved in Lean:} Theorems \ref{thm:main} and \ref{thm:duality}, and every statement that has a green label with the name of a Lean theorem, except for what an orange label says, and with the differences described above. For these, what remains to be judged is whether the formal statement says what is meant.
-\item \emph{Proved on paper only:} Proposition~\ref{prop:orders} if $(B,+)$ is not abelian, the second half of Lemma~\ref{lem:Zann}, Example~\ref{ex:p2}, the numbers of bi-skew skew braces in Proposition~\ref{prop:biskewcount}, Sections~\ref{sec:pairs}, \ref{sec:coh} and~\ref{sec:geometry}, the representatives in Tables~\ref{tab:orbits} and~\ref{tab:elemorbits} and the invariants in Proposition~\ref{prop:M1two} (Lean proves the numbers of orbits), the two values $48$ and $96$ after Proposition~\ref{prop:three}, and the remarks and examples listed above. These arguments need the most care from a reader. Theorems \ref{thm:main} and \ref{thm:duality} do not depend on them in Lean.
+\item \emph{Proved on paper only:} Proposition~\ref{prop:orders} if $(B,+)$ is not abelian, the second half of Lemma~\ref{lem:Zann}, Example~\ref{ex:p2}, the numbers of bi-skew skew braces in Proposition~\ref{prop:biskewcount}, Sections~\ref{sec:pairs}, \ref{sec:coh} and~\ref{sec:geometry}, the representatives in Tables~\ref{tab:orbits} and~\ref{tab:elemorbits} and the invariants in Proposition~\ref{prop:M1two} (Lean proves the numbers of orbits), what the orange labels of Propositions~\ref{prop:M2orbits} and~\ref{prop:form} and Lemma~\ref{lem:elemconj} name (short consequences of what Lean proves), the two values $48$ and $96$ after Proposition~\ref{prop:three}, and the remarks and examples listed above. These arguments need the most care from a reader. Theorems \ref{thm:main} and \ref{thm:duality} do not depend on them in Lean.
 \item \emph{Computed only:} the numbers for $p=5$ at order $p^4$ (the longer proof that we mention there is not published, so it should not be relied on), and the values for $p\le3$ that are not in Section~\ref{sec:small}. The latter are also in \cite{NZ18}.
 \item \emph{Announced only:} the example of order $p^5$ after Proposition~\ref{prop:cyclic}. Its proof is not published yet, so it should not be relied on.
 \item \emph{Quoted from the literature:} Theorem~\ref{thm:byott}, which relates regular subgroups to field extensions, and the standard theorems that the paper proofs name, such as those of Hall, Lazard and Engel, and the table of Schur multipliers in Section~\ref{sec:coh}.

@@ -216,6 +216,12 @@ private theorem isEmpty_regSub (hp : 3 < p) {G : Type*} [Group G] [Finite G]
   · exact hN ((cp2xCpSubgroup_iso_Cp2xCp p hp q hq).map e.symm.trans)
   · exact hM ((cp2xCpSubgroup_iso_M2 p hp q hq).map e.symm.trans)
 
+/-- Corollary `cor:eprime`: `e'(G, C_{p²} × C_p) = 0` for every other group `G`. -/
+theorem ePrime_eq_zero_Cp2xCp (hp : 3 < p) {G : Type*} [Group G] [Finite G]
+    (hN : ¬ Nonempty (G ≃* Cp2xCp p)) (hM : ¬ Nonempty (G ≃* M2 p)) :
+    ePrime G (Cp2xCp p) = 0 :=
+  ePrime_eq_zero_of_isEmpty (isEmpty_regSub p hp hN hM)
+
 /-- Step 12: `e(G, C_{p²} × C_p) = 0` for every other group `G`. -/
 theorem hgsCount_eq_zero_Cp2xCp (hp : 3 < p) {G : Type*} [Group G] [Finite G]
     (hN : ¬ Nonempty (G ≃* Cp2xCp p)) (hM : ¬ Nonempty (G ≃* M2 p)) :

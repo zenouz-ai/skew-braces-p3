@@ -15,7 +15,7 @@
 \begin{document}
 \begin{abstract}
 We describe how one mathematician and a group of AI agents formalised the main results of a doctoral thesis in the Lean theorem prover. The thesis classifies skew braces of order $p^3$. The work
-took six days. It gave a complete formal proof for all primes $p>3$ in about 13\,000 lines, a proof on paper that is less than a third as long as the original, corrections to two numbers in the thesis, and a new
+took six days. It gave a formal proof of the two main tables for all primes $p>3$ in about 13\,000 lines, a proof on paper that is less than a third as long as the original, corrections to two numbers in the thesis, and a new
 theorem that answers a question of the thesis. We describe the process, and report the time, the tokens, the errors and the failed runs. In our case the formal proof was not the slow part. Agents were running for one seventh of the elapsed time
 in the phase where we measured it. The rest was planning, review and merging. The main gain was not the certificate but the pressure to find a shorter argument.
 \end{abstract}
@@ -52,7 +52,7 @@ The result must hold for every prime $p>3$. A computer enumeration can check it 
 \section{The process}\label{sec:process}
 
 \subsection{Roles}
-The author chose the goals, and approved every main statement, every plan and every merge. One Claude session was the \emph{coordinator}: it wrote plans and task files, compared results with the agreed statements, merged them, and kept the records.
+The author chose the goals, and approved every main statement, every plan and every merge. A Claude session was the \emph{coordinator}; a new session took over this role between phases. The coordinator wrote plans and task files, compared results with the agreed statements, merged them, and kept the records.
 The \emph{workers} were command-line agents of four providers (OpenAI Codex, Google Antigravity with Gemini models, xAI Grok, and Claude). One further run used a Claude model through Antigravity. Each worked alone in its own copy of the repository, with a limit of about 30 minutes. Lean decided whether a proof was correct.
 
 \subsection{One cycle}
@@ -77,7 +77,7 @@ proved for $p>3$, and stated as one theorem. No gaps are left, and only the thre
 
 \subsection{Corrections}
 Table~\ref{tab:errors} lists what was wrong in the earlier sources: the thesis, the published paper on one of the five columns, and slides of later talks. The two numbers in the first row are the only wrong entries in the main tables. They were found by a direct enumeration in GAP, on the first two days, and were later proved in Lean.
-The cause was one parameter with the range $1,\dots,p-1$ instead of $0,\dots,p-1$. The small slips were found by the planning agents. Each of two agents that read the same section missed one slip that the other found.
+The cause was one parameter with the range $1,\dots,p-1$ instead of $0,\dots,p-1$. The six slips in one section and the small misprints were found by the planning agents. The slip in the slides was found by GAP and confirmed by hand, and the extra factor while an early note on the duality was checked. Each of two agents that read the same section missed one slip that the other found.
 
 \begin{table}[ht]
 \centering\small
@@ -107,7 +107,7 @@ A pass over the whole project at that time reduced it from 9\,946 to 8\,811 line
 The table for $\et$ is symmetric. The thesis observed this, explained it in part, and asked how general it is. The change of operation above suggested a reason, and the author asked the coordinator whether it explains the symmetry. The history of the answer is instructive.
 \begin{enumerate}[leftmargin=2em]
 \item The coordinator wrote a first proof by changing the addition. It covered all cases, but it was long and depended on choices of coordinates. Two agents reviewed it. They found gaps, but no false result.
-\item For the paper, the coordinator replaced it by a shorter proof that used a known correspondence with Lie rings. This needs more theory than the statement.
+\item For the paper, the coordinator replaced it by a shorter proof that used a known correspondence with post-Lie rings. This needs more theory than the statement.
 \item The author asked for an argument by group theory alone. The new proof returned to the first idea, without the choices, and takes one page. It keeps one of the maps that define the skew brace, and changes the addition by an alternating form. Exactly one form exchanges the two groups.
 \item Two agents reviewed the new proof. Both found the same false sentence in a side remark. The proof itself was correct after small gaps were filled.
 \item The theorem was then proved in Lean.
@@ -145,7 +145,7 @@ All & 68 & 9.21 & 208.9 & 199.1 & 3.29\\
 
 \subsection{The coordinator}
 The coordinator's use was not logged during the work. When the first version of the papers was complete, we computed it from the session files, which begin on 23 December: about 1.4 million output tokens, 9 million input tokens written to the cache and 210 million read from it.
-So up to then the coordinator wrote half as much as all workers together. Up to then the author typed at most about 110 messages, most of them short.
+In the providers' own counts, this is about half of the output of all workers up to then. In the same time the author typed at most about 110 messages, most of them short.
 
 \subsection{Where the time went}
 In the first column that was proved with agents, the time from the first run to the last was 7 hours 12 minutes, and agents were running for one hour of it. Planning, review, merging and waiting took the rest. Running agents in parallel saves little if this is so. For that column it saved 18 minutes
@@ -178,9 +178,9 @@ The automorphisms were familiar. But a triple of parameters looked like a new ob
 Lean cannot report such a problem, because there was no error.
 
 What helped was a translation. The author asked for a second version with the notation and the way of thinking of the thesis. In that version the triple is a product of three familiar matrices. The step about $Z$ says that one element commutes with everything, so that one can first calculate modulo this element. And the theorem that explains the symmetry of the table can be said in one sentence: keep the automorphisms, and replace the generators of one group by those of the other.
-This version did explain the theorem to the author. It is in the folder \texttt{thesis\_style} of the public repository, and can be read side by side with \cite{NZ26}.
+This version did explain the theorem to the author. Claude wrote it, and no person has reviewed its proofs. It is in the folder \texttt{thesis\_style} of the public repository, and can be read side by side with \cite{NZ26}.
 
-The translation also gave something back. One count in \cite{NZ26} needs an extra construction to treat a special case. With generators the special case disappears. So a proof that one reader finds clear can hide a simplification that another language shows.
+The translation also gave something back. Two counts in \cite{NZ26} need an extra construction to treat a special case. In the translation the parameter behind it is fixed from the start, and the special case disappears. So a proof that one reader finds clear can hide a simplification that another language shows.
 
 We conclude that an explanation is always an explanation \emph{for somebody}. This agrees with Avigad \cite{Avigad}, who describes understanding as a collection of abilities. A formal proof has no reader in mind. The person who knows what the reader does not see is the reader.
 
@@ -227,8 +227,8 @@ This section rests on one project and one reader. The remarks on the three situa
 \section{Limits}\label{sec:limits}
 This is one project, on a subject that suits the method: finite groups, explicit parameters, and a source that is almost entirely correct. The author knew the subject well. We did not compare it with a formalisation without agents, or with other ways to organise the agents. Each part was given to one agent, so the figures do not rank the providers.
 
-Some things are not formal. The theorems of Greither--Pareigis and Byott, which relate the counted objects to field extensions, are not proved in Lean: the formula that follows from them is used as the definition. For $p=2$ and $p=3$ only the two corrected values are proved. The statement on equal orders for non-abelian additive groups, the section on geometry, and several smaller statements have proofs on paper only; \cite{NZ26} gives the complete list. The symmetry formulas are proved in Lean from the values in the tables, and on paper from the new theorem. The definitions were approved by the author and compared with the thesis by agents. No independent expert in Lean has reviewed them.
-The final formal proofs were checked by Lean, but not every line was read by a person. A last pass shortened the longest file from 1\,047 to 252 lines, because its main argument became a general one that other files use too. Other files can probably be shortened as well.
+Some things are not formal. The theorems of Greither--Pareigis and Byott, which relate the counted objects to field extensions, are not proved in Lean: the formula that follows from them is used as the definition. For $p=2$ and $p=3$ only the two corrected values are proved. The statement on equal orders for non-abelian additive groups, the section on geometry, and several smaller statements have proofs on paper only; \cite{NZ26} gives the complete list. The symmetry formulas are proved in Lean from the values in the tables, and on paper from the new theorem. A separate Lean theorem derives them whenever all skew braces concerned have duals; it is not used for the tables. The definitions were approved by the author and compared with the thesis by agents. No independent expert in Lean has reviewed them.
+The final formal proofs were checked by Lean, but not every line was read by a person. A last pass moved the main argument of the longest file, which had 1\,047 lines, into two shared files that other proofs use too. The file itself now has 252 lines. Other files can probably be shortened as well.
 
 Both papers are preprints and have not been peer reviewed. \cite{NZ26} lists which statements are proved in Lean and which on paper only.
 Since the Lean files are public, another mathematician can run them, and can use an AI system to go through any step that is not clear. We see this as a new way to read a proof, but not as a substitute for a referee.

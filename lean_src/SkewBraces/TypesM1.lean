@@ -380,6 +380,12 @@ private theorem isEmpty_regSub_M1 (hp : 3 < p) {G : Type*} [Group G] [Finite G]
   exact (mulEquiv_CpCubed_or_M1_of_isRegular p hp (e H).val.property.1).elim
     (fun h => hC ⟨f.symm.trans h.some⟩) (fun h => hM ⟨f.symm.trans h.some⟩)
 
+/-- Proposition `prop:M1eprime`: `e'(G, M₁) = 0` when `G` is neither `C_p³` nor `M₁`. -/
+theorem ePrime_eq_zero_M1 (hp : 3 < p) {G : Type*} [Group G] [Finite G]
+    (hC : ¬ Nonempty (G ≃* CpCubed p)) (hM : ¬ Nonempty (G ≃* M1 p)) :
+    ePrime G (M1 p) = 0 :=
+  ePrime_eq_zero_of_isEmpty (isEmpty_regSub_M1 p hp hC hM)
+
 /-- `e(G, M₁) = 0` when `G` is neither `C_p³` nor `M₁`. -/
 theorem hgsCount_eq_zero_M1 (hp : 3 < p) {G : Type*} [Group G] [Finite G]
     (hC : ¬ Nonempty (G ≃* CpCubed p)) (hM : ¬ Nonempty (G ≃* M1 p)) :

@@ -49,7 +49,8 @@ No proof uses `sorry`, and only the axioms `propext`, `Classical.choice` and `Qu
 
 ## Status
 
-The two papers are preprints and have not been peer reviewed. The third text, in the style of the thesis, was written by an AI system for reading side by side, and has not been reviewed.
+The two papers are preprints and have not been peer reviewed. The third text, in the style of the thesis, was written by an AI system for reading side by side. Only AI systems have reviewed it.
+In version 1.2.1 the labels in the first paper and in the third text say more exactly what Lean proves, three small Lean theorems are new, and some sentences are corrected. No theorem or number changed.
 The statements proved on paper only are listed under "Status of this paper" in Section 11 of the first paper, and need the most care. To study a proof, open the Lean theorem named in the paper and follow it step by step, also with the help of an AI system.
 Questions, corrections and simpler proofs are welcome as [issues](https://github.com/zenouz-ai/skew-braces-p3/issues).
 
@@ -97,4 +98,4 @@ The formal proofs were written by AI agents (Claude, Codex, Gemini and Grok) und
 
 ## Licence
 
-The code is under the [Apache License 2.0](LICENSE). The two papers are © the author.
+The code is under the [Apache License 2.0](LICENSE). The three texts are © the author.

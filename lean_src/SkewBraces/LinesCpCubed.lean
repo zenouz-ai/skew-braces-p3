@@ -156,6 +156,26 @@ theorem exists_fixesLine {H : Subgroup (Hol (CpCubed p))} (hp : 2 < p)
       obtain rfl := (mem_famTwo p hp k r q w z x y β).mp hv
       simp [u, triAut_apply]
 
+/-- Lemma `lem:line`(i): a non-abelian regular subgroup fixes exactly one line. -/
+theorem existsUnique_fixesLine_of_not_comm (hp : 2 < p) {H : Subgroup (Hol (CpCubed p))}
+    (hH : IsRegular H) (hnc : ¬ ∀ a b : H, a * b = b * a) :
+    ∃! L : {L : Subgroup (CpCubed p) // Nat.card L = p}, FixesLine p L.val H := by
+  obtain ⟨L, hL, hfix⟩ := exists_fixesLine p hp hH
+  have hcardH : Nat.card H = p ^ 3 := (card_eq_of_isRegular hH).trans (card_CpCubed p)
+  have hcen := card_center_eq_prime p hcardH hnc
+  have eq_cen (M : Subgroup (CpCubed p)) (hM : Nat.card M = p) (hMfix : FixesLine p M H) :
+      M.map SemidirectProduct.inl = (Subgroup.center H).map H.subtype := by
+    refine Subgroup.eq_of_le_of_card_ge (fun _ ⟨m, hm, hx⟩ => ?_) ?_
+    · refine ⟨⟨SemidirectProduct.inl m, (hMfix m hm).1⟩,
+        Subgroup.mem_center_iff.mpr fun ⟨g, hg⟩ => Subtype.ext <|
+          SemidirectProduct.ext (by simp [(hMfix m hm).2 g hg, mul_comm]) (by simp), hx⟩
+    · rw [← Nat.card_congr (M.equivMapOfInjective _ SemidirectProduct.inl_injective).toEquiv,
+        ← Nat.card_congr ((Subgroup.center H).equivMapOfInjective _ H.subtype_injective).toEquiv,
+        hM, hcen]
+  exact ⟨⟨L, hL⟩, hfix, fun ⟨K, hK⟩ hKfix => Subtype.ext <|
+    Subgroup.map_injective SemidirectProduct.inl_injective
+      ((eq_cen K hK hKfix).trans (eq_cen L hL hfix).symm)⟩
+
 /-- The equations for the points of the fixed lines of a member of family I. -/
 theorem fixed_point_famOne (hp : 2 < p) (q : Cp2xCpParam p) (z x y : ZMod p) :
     (SemidirectProduct.inl (pt p z x y) ∈ famOne p hp q ∧

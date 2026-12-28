@@ -49,7 +49,7 @@
 \begin{abstract}
 The paper \emph{Skew braces of order $p^3$: a uniform classification, a duality, and a formal proof} (``the first paper'') gives short proofs that were found with AI systems. Its main results were first obtained in the author's thesis, by a different way of working: with generators of regular subgroups, explicit matrices, and cases according to the size of the image in the automorphism group.
 
-Here we prove the same results again in the language of the thesis. Where the thesis has a proof, we follow its organisation and shorten it. Where the thesis has no proof, as for the symmetry of the tables, we give one with the same tools. This leads to a simple description of the duality: if a regular subgroup is written as $\langle e_1X,e_2Y\rangle$ with automorphisms $X$ and $Y$, then its dual is $\langle\sigma X,\tau Y\rangle$, where $\sigma,\tau$ are the generators of the non-abelian group. After each result we compare the two proofs. At the end we collect what this says about possible generalisations.
+Here we prove the same results again in the language of the thesis. Where the thesis has a proof, we follow its organisation and shorten it. Where the thesis has no proof, as for the symmetry of the tables, we give one with the same tools. This leads to a simple description of the duality: if a non-abelian regular subgroup is normalised in a suitable way and written as $\langle e_1X,e_2Y\rangle$ with automorphisms $X$ and $Y$, then its dual is $\langle\sigma X,\tau Y\rangle$, where $\sigma,\tau$ are the generators of the non-abelian group. After each result we compare the two proofs. At the end we collect what this says about possible generalisations.
 \end{abstract}
 \maketitle
 \tableofcontents
@@ -150,7 +150,7 @@ For $M_2$ we also write $\rho=\sigma^p$, so that $\tau\sigma=\rho\sigma\tau$ in 
 |\Aut C_{p^3}|=(p-1)p^2,\quad|\Aut(\Cpp)|=(p-1)^2p^3,\quad|\Aut M_2|=(p-1)p^3,\\
 |\Aut C_p^3|=(p^3-1)(p^3-p)(p^3-p^2),\quad|\Aut M_1|=(p^2-1)(p-1)p^3 .
 \end{gather*}
-The numbers of skew braces and Hopf--Galois structures are in Table~\ref{tab:sum}.
+The numbers of skew braces and of regular subgroups are in Table~\ref{tab:sum}.
 
 \begin{table}[ht]\centering\small
 \begin{tabular}{llllll}
@@ -237,7 +237,7 @@ This is Section 4.1 of the thesis. Let $N=\Z/p^n$ with $p>2$, written additively
 \begin{theorem}[Thesis; Rump \cite{Rum07b}, Kohl \cite{Koh98}]\label{thm:cyc}
 Let $p>2$. The regular subgroups of $\Hol(C_{p^n})$ are $G_\beta=\gen{1\beta}$ with $\beta\in\gen\alpha$. All of them are cyclic. So $e(C_{p^n},C_{p^n})=p^{n-1}$ and $\et(C_{p^n},C_{p^n})=n$. For each $m=0,\dots,n-1$ there is one skew brace with $|\Th(G)|=p^m$, given by $\gen{1\alpha^{p^{n-1-m}}}$.
 \lean{eTilde_Cp3_Cp3,hgs_Cp3_Cp3,eTilde_eq_zero_Cp3,hgsCount_eq_zero_Cp3}
-\notlean{the case $n\neq3$. It is a known result}
+\notlean{the cases $n\neq3$ and $p=3$, the list of the regular subgroups, and the numbers for each $|\Th(G)|$. These are known results}
 \end{theorem}
 \begin{proof}
 By \eqref{eq:holmul}, $(1\beta)^r=(1+\beta+\dots+\beta^{r-1})\,\beta^r$. Write $s_r$ for the number in brackets. As $\beta\equiv1$ modulo $p$ and $p>2$, the numbers $s_r$ and $r$ are divisible by the same powers of $p$, up to $p^n$. So the elements $(1\beta)^r$ with $0\le r<p^n$ lie over different points. Hence $G_\beta$ is transitive. Since $\beta^{p^{n}}=1$, it has order $p^n$, so it is regular and cyclic.
@@ -292,6 +292,7 @@ Let $p>3$, $v\in N$ and $\alpha=\alpha_1^{a_1}\alpha_2^{a_2}\alpha_3^{a_3}$.
 \end{equation}
 \end{enumerate}
 \lean{hol_cp2xCp_pow_p,autMat_mul_sylAut_mul_inv}
+\notlean{\textup{(i)} as a separate statement. It is a one-line calculation}
 \end{lemma}
 \begin{proof}
 (i) Each $\alpha_i$ changes $e_1$ by $pe_1$ or $e_2$, and $p$ times these is $0$. The second statement follows from \eqref{eq:holmul}.
@@ -499,7 +500,8 @@ We have $\Aut(M_2)=K$, if both groups are regarded as groups of permutations of 
 \[
 \Hol(M_2)=M_2\,K=N\,K\ \le\ \Hol(\Cpp).
 \]
-\lean{exists_holTransport,exists_regSubTransport}
+\lean{exists_holTransport,exists_regSubTransport,exists_regSub_M2_equiv}
+\notlean{the equality $\Aut(M_2)=K$ as a separate statement. It is a private lemma}
 \end{lemma}
 \begin{proof}
 Let $\beta\in\Aut(N)$. Both $\beta\sigma\beta^{-1}$ and the element of $M_2$ over the same point $\beta(e_1)=b_1e_1+b_3e_2$ are known. By \eqref{eq:conjalpha},
@@ -526,7 +528,8 @@ with $(a,b,c,s,t)\in\F^5$, without repetition. Moreover
 (\tau Y)(\sigma X)=\rho^{\,s-c+1}\,(\sigma X)(\tau Y) .
 \end{equation}
 So $G\cong\Cpp$ if $c-s=1$, and $G\cong M_2$ if $c-s\neq1$. Hence $e'(\Cpp,M_2)=(2p-1)p^2$ and $e'(M_2,M_2)=(2p-1)(p-1)p^2$.
-\lean{exists_regSub_M2_equiv,ePrime_M2}
+\lean{exists_regSub_M2_equiv,ePrime_M2,ePrime_Cp2xCp_Cp2xCp,ePrime_M2_Cp2xCp}
+\notlean{the form with the generators $\sigma X,\tau Y$ and formula \eqref{eq:comm2}. Lean transports the parameters from $\Hol(\Cpp)$}
 \end{theorem}
 \begin{proof}
 By \eqref{eq:shift} and \eqref{eq:rel}, $\gen{e_1X_+,e_2Y_+}$ with parameters $(a_+,b_+,c_+,s_+,t_+)$ is $\gen{\sigma X,\tau Y}$ with
@@ -630,7 +633,7 @@ The sum is $2p+p+(p-1)+2=4p+1$. By Theorem~\ref{thm:m2} the type is $\Cpp$ for $
 In the thesis the numbers are $5+4(p-1)=4p+1$ and $1+(5p-6)+4(p-1)^2=4p^2-3p-1$, for $|\Th_M(G)|=1,p,p^2$. With Byott's formula and $|\Aut(\Cpp)|=(p-1)|\Aut M_2|$ we get $e(\Cpp,M_2)=e(M_2,M_2)=(2p-1)(p-1)p^2$.
 
 \begin{compare}
-Proposition~\MP{prop:M2orbits} of the first paper treats the value $q=0$ of $\delta=c-s$ separately, with a map $\tau_d$ that shifts $c-s$. The proof here does not need this map: the count is the same for every value of $q$, with no case distinction in $q$. This is a small simplification, and it came from working with generators.
+Proposition~\MP{prop:M2orbits} of the first paper treats the value $0$ of its difference $\delta=c-s$ separately, with a map $\tau_d$ that shifts $c-s$. In the letters used here this value is $q=1$. The proof here fixes $c-s$ from the start, so it does not need this map, and the count is the same for every value of $q$. This is a small simplification, and it came from working with generators.
 \end{compare}
 
 \section{\texorpdfstring{$N=C_p^3$}{N = C(p)3}}\label{sec:elem}
@@ -659,7 +662,8 @@ So $NP$ is the group of all upper unitriangular $4\times4$ matrices, and a regul
 
 \begin{lemma}[Thesis, (4.28)]\label{lem:expp}
 Let $p>3$. Every element of $p$-power order in $\Hol(C_p^3)$ has order $1$ or $p$. So every regular subgroup is isomorphic to $C_p^3$ or $M_1$.
-\lean{mulEquiv_CpCubed_or_M1_of_isRegular}
+\lean{hol_pow_prime_eq_one,mulEquiv_CpCubed_or_M1_of_isRegular}
+\notlean{the first sentence for elements outside $NP$. Every element of $p$-power order is conjugate to one in $NP$}
 \end{lemma}
 \begin{proof}
 The element is conjugate to a matrix $M=1+J$ as in \eqref{eq:four}, where $J$ is strictly upper triangular of size $4$. So $J^4=0$, and $M^p=1+\binom p1J+\binom p2J^2+\binom p3J^3=1$. A group of order $p^3$ and exponent $p$ is $C_p^3$ or $M_1$.
@@ -711,7 +715,7 @@ In the form \eqref{eq:four} the two generators are
 \[
 e_3X=\begin{pmatrix}1&c&a&0\\0&1&b&0\\0&0&1&1\\0&0&0&1\end{pmatrix},\qquad e_2Y=\begin{pmatrix}1&t&s&0\\0&1&0&1\\0&0&1&0\\0&0&0&1\end{pmatrix},\qquad e_1=\begin{pmatrix}1&0&0&1\\0&1&0&0\\0&0&1&0\\0&0&0&1\end{pmatrix}.
 \]
-So $c$ is the entry of $e_3X$ above the diagonal in the first row, and $s$ is the entry of $e_2Y$ to the right of it. The commutator of the two matrices has the entry $\pm(c-s)$ in the corner, and it has $\pm bt$ next to the corner. This is a picture of the whole classification: \emph{the entry next to the corner must vanish, and the entry in the corner decides the type.}
+So $c$ is the entry of $e_3X$ above the diagonal in the first row, and $s$ is the entry of $e_2Y$ to the right of it. The two products of these matrices differ by $c-s$ in the corner, and by $bt$ next to it, up to sign. This is a picture of the whole classification: \emph{the entry next to the corner must vanish, and the entry in the corner decides the type.}
 
 \begin{compare}
 This is family (I) of Theorem~\MP{thm:families} of the first paper. The function there, $\lambda(z;x,y)=(ax+sy+b(c-s)\frac{x(x-1)}2,\,bx,\,cx+ty)$, is the matrix part of $e_1^{k}(e_3X)^x(e_2Y)^{j}$ with $j=y-b\frac{x(x-1)}2$. The first paper also lists the regular subgroups of $NP$ that do not contain $e_1$, and calls them family (II). For $N=C_p^3$ they are conjugate to groups that contain $e_1$, by Lemma~\ref{lem:nop3}, so we do not need them here. We need them for $M_1$, and we find them in Theorem~\ref{thm:m1}.
@@ -786,7 +790,8 @@ b'=\frac{bn}{l^2},\qquad c'=\frac{e}{ln}c,\qquad s'=\frac e{ln}s,
 and we can choose $f_2$ so that $a'=0$.
 \end{enumerate}
 In both cases $c'-s'=\dfrac{e}{\det B_1}(c-s)$.
-\lean{famOne_map_iff_formMat,famOne_map_lower}
+\lean{b_eq_zero_iff_conj,stabMat_b_of_map,famOne_map_iff_formMat,form_delta_of_mat,famOne_map_lower}
+\notlean{the formula for $B_0'$, and the choice of $f_2$ as a separate statement}
 \end{proposition}
 \begin{proof}
 (i) The automorphism of the element of $G$ over $w=xe_3+ye_2$ is $A_1^{ax+sy}A_3^{cx+ty}$. It sends $w'=x'e_3+y'e_2$ to $w'+(w^{\mathsf T}Dw')e_1$, where $w$ and $w'$ are written as columns $(x,y)^{\mathsf T}$. After conjugation the automorphism over $X_1w$ adds $e\,(w^{\mathsf T}Dw')e_1$ to $X_1w'$. So $D'$ satisfies $(X_1w)^{\mathsf T}D'(X_1w')=e\,w^{\mathsf T}Dw'$. The formula for $B_0$ follows by taking inverses, and it is \eqref{eq:B0conj} if $e=l$. For $2\times2$ matrices the alternating part of $X_1^{-\mathsf T}DX_1^{-1}$ is the one of $D$ divided by $\det X_1$, and this gives $c'-s'$.
@@ -974,7 +979,7 @@ So $\et(C_p^3,M_1)=2p+1$ and $\et(M_1,M_1)=(p-1)(2p+1)+4=2p^2-p+3$.
 
 Let $b=0$. We split $D=\sm{a&c\\s&t}$ into the symmetric matrix $D_0=\sm{a&(c+s)/2\\(c+s)/2&t}$ and the alternating part $\frac{c-s}2\sm{0&1\\-1&0}$. The second part does not change. The first changes to $e\,X_1^{-\mathsf T}D_0X_1^{-1}$ with $e=\det X_1$. So $\det D_0$ is invariant. If $D_0=0$, there is one class. If $D_0\neq0$, choose a column $v$ with $v^{\mathsf T}D_0v=\varepsilon_0\neq0$ and a column $v'\neq0$ with $v'^{\mathsf T}D_0v=0$, scaled so that $\det(v\,|\,v')=\varepsilon_0$. For $X_1^{-1}=(v\,|\,v')$ we have $e=\varepsilon_0^{-1}$ and get $D_0'=\sm{1&0\\0&\det D_0}$. So there are $p$ classes, one for each value of $\det D_0$. The sum is $p+1+p=2p+1$.
 
-\emph{$\rho\notin G$.} The matrix $B$ must map the line spanned by $e_2$ in $N/\gen{e_1}$ to itself, so it is upper triangular, with diagonal entries $e=ln$, $n$, $l$. In \eqref{eq:fam2} we use $f_2$ to make $r=0$, so that $e_2\in G$, and $f_3$ to make $q=0$. A diagonal matrix changes $\kappa e_1A_2$ to $ln\kappa\,e_1A_2^{n/l}$. The power with exponent $l/n$ is $l^2\kappa\,e_1A_2$. It changes $e_3A_1^w$ to $le_3A_1^{nw}$. The power with exponent $1/l$ is $e_3A_1^{nw/l}$, up to a multiple of $e_1$, which we remove with $f_3$ again. So $\kappa$ becomes $1$ or $\delta$ with $l$, and $w$ becomes $0$ or $1$ with $n$. The entry of $B$ above the diagonal in the last two rows adds a multiple of $e_2\in G$ to the second generator, so it does not change $\kappa$ and $w$. Hence the four groups are not conjugate.
+\emph{$\rho\notin G$.} The matrix $B$ must map the line spanned by $e_2$ in $N/\gen{e_1}$ to itself, so it is upper triangular, with diagonal entries $e=ln$, $n$, $l$. In \eqref{eq:fam2} we use $f_2$ to make $r=0$, so that $e_2\in G$, and $f_3$ to make $q=0$. A diagonal matrix changes $\kappa e_1A_2$ to $ln\kappa\,e_1A_2^{n/l}$. The power with exponent $l/n$ is $l^2\kappa\,e_1A_2$. It changes $e_3A_1^w$ to $le_3A_1^{nw}$. The power with exponent $1/l$ is $e_3A_1^{nw/l}$, up to a multiple of $e_1$, which we remove with $f_3$ again. So $\kappa$ becomes $1$ or $\delta$ with $l$, and $w$ becomes $0$ or $1$ with $n$. The entry of $B$ above the diagonal in the last two rows adds a multiple of $e_2\in G$ to the second generator, so it does not change $\kappa$ and $w$. The entries $f_2$ and $f_3$ do not change them either. If $B$ maps one of the four groups to another, then the new group contains $B(e_2)=ne_2+f_2e_1$ and $e_2$, but not $e_1$, so $f_2=0$. And $f_3$ only adds a multiple of $e_1$ to the second generator. Hence the four groups are not conjugate.
 
 The types follow from Theorem~\ref{thm:m1}.
 \end{proof}
@@ -1173,9 +1178,9 @@ So for every such $M$ the regular subgroups of $\Hol(M)$ are the regular subgrou
 \subsection{Four steps for another group}
 Let $M$ be a $p$-group of class $2$, $p$ odd. The method of Sections~\ref{sec:m2} and~\ref{sec:m1} becomes the following.
 \begin{enumerate}[leftmargin=2em]
-\item Find the regular subgroups of $\Hol(M^+)$ with $\Th(G)$ in a Sylow $p$-subgroup $P$ of $\Aut(M^+)$. Write them with generators $e_iX_i$, where $e_i$ are generators of $M^+$.
+\item Find the regular subgroups of $\Hol(M^+)$ with $\Th(G)$ in a Sylow $p$-subgroup $P$ of $\Aut(M^+)$ that contains a Sylow $p$-subgroup of $\Aut(M)$. Write them with generators $e_iX_i$, where $e_i$ are generators of $M^+$.
 \item Keep those for which all $X_i$ are automorphisms of $M$.
-\item Write the generators in the letters of $M$, with $\sigma_i=e_ic_i$ and $c_i$ the inner automorphism of $e_i^{1/2}$. The commutators of the $\sigma_iX_i$ are those of the $e_iX_i$ in $M^+$. So the type of $G$ does not have to be calculated again.
+\item Write the generators in the letters of $M$, with $\sigma_i=e_ic_i$ and $c_i$ the inner automorphism of $e_i^{1/2}$. Then $e_iX_i=\sigma_i(c_i^{-1}X_i)$. This is the same subgroup $G$, so its type does not have to be calculated again.
 \item Find the classes under $\Aut(M)$, which is smaller than $\Aut(M^+)$.
 \end{enumerate}
 The abelian group $M^+$ is the only one for which the first step has to be done. At order $p^4$, $p>3$, six of the ten non-abelian groups have class $2$. The other four have class $3$. For them \eqref{eq:baer} does not give an abelian group, and one needs the longer formula of Lazard, which works for class less than $p$.

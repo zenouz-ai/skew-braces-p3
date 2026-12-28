@@ -4,13 +4,14 @@
 \\lean{A,B}: every name must exist and use only the standard axioms.
 \\leandraft{A,B}: every name must exist and still depend on `sorry`.
 Every numbered statement must have \\lean, \\leandraft or \\notlean (not in Lean, with the reason).
-Run after `lake build`. A path ending in .tex checks that paper instead. With --pdf, also compile the paper.
+Run after `lake build`. A path ending in .tex checks that paper instead. With --pdf, also compile that paper.
 """
 import re, subprocess, sys
 from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
-tex = re.sub(r"(?<!\\)%.*", "", (Path(next((a for a in sys.argv[1:] if a.endswith(".tex")), root / "paper/main.tex"))).read_text())
+paper = Path(next((a for a in sys.argv[1:] if a.endswith(".tex")), root / "paper/main.tex"))
+tex = re.sub(r"(?<!\\)%.*", "", paper.read_text())
 body = tex.split(r"\begin{document}", 1)[1]
 
 
@@ -58,5 +59,5 @@ print(f"{len(proved)} names proved, {len(draft)} drafts, {body.count(chr(92) + '
 if bad:
     sys.exit("FAIL")
 if "--pdf" in sys.argv:
-    subprocess.run(["tectonic", "main.tex"], check=True, cwd=root / "paper")
+    subprocess.run(["tectonic", paper.name], check=True, cwd=paper.resolve().parent)
 print("PASS")
